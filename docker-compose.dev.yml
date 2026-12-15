@@ -1,0 +1,21 @@
+# Local development only: the EasyLife Postgres. The account service runs from accounts.dev.yml.
+#   docker compose -f docker-compose.dev.yml up -d
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: easylife
+      POSTGRES_PASSWORD: easylife
+      POSTGRES_DB: easylife
+    ports:
+      - "127.0.0.1:5439:5432"
+    volumes:
+      - devdb:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U easylife -d easylife"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  devdb:
