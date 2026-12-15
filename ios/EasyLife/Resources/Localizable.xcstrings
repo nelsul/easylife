@@ -11,6 +11,46 @@
         }
       }
     },
+    "%lld days before": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld day before"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld days before"
+                }
+              }
+            }
+          }
+        },
+        "pt-BR": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld dia antes"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld dias antes"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld people in this house": {
       "localizations": {
         "en": {
@@ -71,6 +111,86 @@
         }
       }
     },
+    "Add": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adicionar"
+          }
+        }
+      }
+    },
+    "Add item": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adicionar item"
+          }
+        }
+      }
+    },
+    "Add to the list": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pôr na lista"
+          }
+        }
+      }
+    },
+    "Add what you have in the fridge and the pantry. Quantity and expiry are optional.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adicione o que tem na geladeira e na despensa. Quantidade e validade são opcionais."
+          }
+        }
+      }
+    },
+    "Add what you need, or send items running low from the stock.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adicione o que precisa, ou mande do estoque o que está acabando."
+          }
+        }
+      }
+    },
+    "Added by %@": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adicionado por %@"
+          }
+        }
+      }
+    },
+    "All": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tudo"
+          }
+        }
+      }
+    },
+    "Amount": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quantidade"
+          }
+        }
+      }
+    },
     "Approve": {
       "localizations": {
         "pt-BR": {
@@ -111,6 +231,16 @@
         }
       }
     },
+    "Below the minimum, or marked by hand, the item shows as running low.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abaixo do mínimo, ou marcado à mão, o item aparece como acabando."
+          }
+        }
+      }
+    },
     "Cancel": {
       "localizations": {
         "pt-BR": {
@@ -131,6 +261,36 @@
         }
       }
     },
+    "Category": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Categoria"
+          }
+        }
+      }
+    },
+    "Choose icon": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escolher ícone"
+          }
+        }
+      }
+    },
+    "Cleaning": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Limpeza"
+          }
+        }
+      }
+    },
     "Close": {
       "localizations": {
         "pt-BR": {
@@ -147,6 +307,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Em breve."
+          }
+        }
+      }
+    },
+    "Couldn't read that photo.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não deu para ler essa foto."
+          }
+        }
+      }
+    },
+    "Create a house first": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crie uma casa primeiro"
           }
         }
       }
@@ -181,6 +361,16 @@
         }
       }
     },
+    "Dairy and eggs": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Laticínios e ovos"
+          }
+        }
+      }
+    },
     "Decline": {
       "localizations": {
         "pt-BR": {
@@ -191,12 +381,152 @@
         }
       }
     },
+    "Delete": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apagar"
+          }
+        }
+      }
+    },
+    "Deleting a place keeps its items, in no place.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ao apagar um local, os itens dele continuam, sem local."
+          }
+        }
+      }
+    },
+    "Didn't find it? Use an emoji or a photo of your own.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não achou? Use um emoji ou uma foto sua."
+          }
+        }
+      }
+    },
     "Done": {
       "localizations": {
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "OK"
+          }
+        }
+      }
+    },
+    "Drinks": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bebidas"
+          }
+        }
+      }
+    },
+    "Edit item": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Editar item"
+          }
+        }
+      }
+    },
+    "Emoji": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Emoji"
+          }
+        }
+      }
+    },
+    "Expired": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vencido"
+          }
+        }
+      }
+    },
+    "Expires on": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vence em"
+          }
+        }
+      }
+    },
+    "Expiring": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vencendo"
+          }
+        }
+      }
+    },
+    "Expiry date": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Validade"
+          }
+        }
+      }
+    },
+    "Expiry warning": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aviso de validade"
+          }
+        }
+      }
+    },
+    "Finish shopping": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Finalizar compra"
+          }
+        }
+      }
+    },
+    "Freezer": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Freezer"
+          }
+        }
+      }
+    },
+    "Fridge": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geladeira"
           }
         }
       }
@@ -261,6 +591,26 @@
         }
       }
     },
+    "Hygiene": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Higiene"
+          }
+        }
+      }
+    },
+    "In the cart": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No carrinho"
+          }
+        }
+      }
+    },
     "In the house": {
       "localizations": {
         "pt-BR": {
@@ -301,6 +651,26 @@
         }
       }
     },
+    "Item icon": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ícone do item"
+          }
+        }
+      }
+    },
+    "Items show as expiring this many days before their date.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os itens aparecem como vencendo esses dias antes da data."
+          }
+        }
+      }
+    },
     "Join": {
       "localizations": {
         "pt-BR": {
@@ -331,12 +701,32 @@
         }
       }
     },
+    "L": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L"
+          }
+        }
+      }
+    },
     "Link": {
       "localizations": {
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Link"
+          }
+        }
+      }
+    },
+    "Meat and fish": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carnes e peixes"
           }
         }
       }
@@ -351,12 +741,52 @@
         }
       }
     },
+    "Minimum quantity": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quantidade mínima"
+          }
+        }
+      }
+    },
+    "NFC-e QR code": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "QR da NFC-e"
+          }
+        }
+      }
+    },
+    "Name": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nome"
+          }
+        }
+      }
+    },
     "New house": {
       "localizations": {
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Nova casa"
+          }
+        }
+      }
+    },
+    "New item": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Novo item"
           }
         }
       }
@@ -371,12 +801,102 @@
         }
       }
     },
+    "New place, like “Laundry shelf”": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Novo local, como “Armário da área”"
+          }
+        }
+      }
+    },
+    "No unit": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sem unidade"
+          }
+        }
+      }
+    },
+    "No, just take them off the list": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não, só tirar da lista"
+          }
+        }
+      }
+    },
+    "Not low": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não está acabando"
+          }
+        }
+      }
+    },
+    "Nothing in stock yet": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nada no estoque ainda"
+          }
+        }
+      }
+    },
+    "Nowhere in particular": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sem local"
+          }
+        }
+      }
+    },
     "Open house": {
       "localizations": {
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Abrir a casa"
+          }
+        }
+      }
+    },
+    "Optional.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opcional."
+          }
+        }
+      }
+    },
+    "Other": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Outros"
+          }
+        }
+      }
+    },
+    "Other items": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Outros itens"
           }
         }
       }
@@ -401,12 +921,172 @@
         }
       }
     },
+    "Pantry": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Despensa"
+          }
+        }
+      }
+    },
+    "Photo": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foto"
+          }
+        }
+      }
+    },
+    "Place": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Local"
+          }
+        }
+      }
+    },
+    "Places": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Locais"
+          }
+        }
+      }
+    },
+    "Places and warnings": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Locais e avisos"
+          }
+        }
+      }
+    },
+    "Produce": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hortifrúti"
+          }
+        }
+      }
+    },
     "Profile": {
       "localizations": {
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Perfil"
+          }
+        }
+      }
+    },
+    "Put %lld on the list": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Put %lld on the list"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Put %lld on the list"
+                }
+              }
+            }
+          }
+        },
+        "pt-BR": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Pôr %lld na lista"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Pôr %lld na lista"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Put in the cart": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pôr no carrinho"
+          }
+        }
+      }
+    },
+    "Put the %lld items in the stock?": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Put the item in the stock?"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Put the %lld items in the stock?"
+                }
+              }
+            }
+          }
+        },
+        "pt-BR": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Pôr o item no estoque?"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Pôr os %lld itens no estoque?"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Quantity": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quantidade"
           }
         }
       }
@@ -421,6 +1101,16 @@
         }
       }
     },
+    "Receipt photo": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foto da nota"
+          }
+        }
+      }
+    },
     "Recipes": {
       "localizations": {
         "pt-BR": {
@@ -431,12 +1121,92 @@
         }
       }
     },
+    "Rename": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Renomear"
+          }
+        }
+      }
+    },
+    "Rename place": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Renomear local"
+          }
+        }
+      }
+    },
     "Request sent. The house's owner needs to approve it.": {
       "localizations": {
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Pedido enviado. O dono da casa precisa aprovar."
+          }
+        }
+      }
+    },
+    "Running low": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acabando"
+          }
+        }
+      }
+    },
+    "Running low or expiring": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acabando ou vencendo"
+          }
+        }
+      }
+    },
+    "Save": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salvar"
+          }
+        }
+      }
+    },
+    "Search the stock": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buscar no estoque"
+          }
+        }
+      }
+    },
+    "Search: milk, rice, bread…": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buscar: leite, arroz, pão…"
+          }
+        }
+      }
+    },
+    "See stock": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ver estoque"
           }
         }
       }
@@ -511,12 +1281,82 @@
         }
       }
     },
+    "Take out of the cart": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tirar do carrinho"
+          }
+        }
+      }
+    },
+    "The list is empty": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A lista está vazia"
+          }
+        }
+      }
+    },
     "The owner already invited you: you can come in.": {
       "localizations": {
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "O dono já convidou você: pode entrar."
+          }
+        }
+      }
+    },
+    "The stock and the list belong to a house.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O estoque e a lista são de uma casa."
+          }
+        }
+      }
+    },
+    "To the list": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para a lista"
+          }
+        }
+      }
+    },
+    "Type one emoji.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Digite um emoji."
+          }
+        }
+      }
+    },
+    "Unit": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unidade"
+          }
+        }
+      }
+    },
+    "Use": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usar"
           }
         }
       }
@@ -571,6 +1411,16 @@
         }
       }
     },
+    "Yes, put them in the stock": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sim, pôr no estoque"
+          }
+        }
+      }
+    },
     "You're already in this house.": {
       "localizations": {
         "pt-BR": {
@@ -597,6 +1447,146 @@
           "stringUnit": {
             "state": "translated",
             "value": "Os amigos da sua conta nelsul.com aparecem aqui."
+          }
+        }
+      }
+    },
+    "bottles": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "garrafas"
+          }
+        }
+      }
+    },
+    "boxes": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "caixas"
+          }
+        }
+      }
+    },
+    "cans": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "latas"
+          }
+        }
+      }
+    },
+    "dozen": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "dúzias"
+          }
+        }
+      }
+    },
+    "g": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "g"
+          }
+        }
+      }
+    },
+    "items": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "itens"
+          }
+        }
+      }
+    },
+    "kg": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "kg"
+          }
+        }
+      }
+    },
+    "ml": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ml"
+          }
+        }
+      }
+    },
+    "on the list": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "na lista"
+          }
+        }
+      }
+    },
+    "packs": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "pacotes"
+          }
+        }
+      }
+    },
+    "to buy": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "para comprar"
+          }
+        }
+      }
+    },
+    "units": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "unidades"
+          }
+        }
+      }
+    },
+    "until %@": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "até %@"
+          }
+        }
+      }
+    },
+    "🍎": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "🍎"
           }
         }
       }

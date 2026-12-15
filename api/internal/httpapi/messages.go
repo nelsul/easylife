@@ -24,6 +24,12 @@ var messages = map[string]message{
 	domain.ErrNotFriends.Code:          {403, "Você só pode convidar amigos.", "You can only invite friends."},
 	domain.ErrAlreadyMember.Code:       {409, "Essa pessoa já está na casa.", "They're already in this house."},
 	domain.ErrLinkExpired.Code:         {410, "Esse link não vale mais. Peça um novo ao dono da casa.", "This link no longer works. Ask the house's owner for a new one."},
+	domain.ErrItemName.Code:            {400, "Dê um nome ao item, com até 80 letras.", "Give the item a name of up to 80 characters."},
+	domain.ErrBadItem.Code:             {400, "Algum campo do item não está certo. Confira e tente de novo.", "Something in the item isn't right. Check it and try again."},
+	domain.ErrLocationName.Code:        {400, "Dê um nome ao local, com até 40 letras.", "Give the place a name of up to 40 characters."},
+	domain.ErrBuiltInLocation.Code:     {409, "Geladeira, freezer e despensa não podem ser renomeados nem apagados.", "The fridge, freezer and pantry can't be renamed or deleted."},
+	domain.ErrExpiringDays.Code:        {400, "Escolha de 0 a 30 dias.", "Choose 0 to 30 days."},
+	domain.ErrBadPhoto.Code:            {400, "A foto precisa ser um JPEG de até 1 MB.", "The photo must be a JPEG of up to 1 MB."},
 	"bad_request":                      {400, "Pedido inválido.", "Invalid request."},
 	"server":                           {500, "Algo deu errado do nosso lado. Tente de novo.", "Something went wrong on our side. Try again."},
 }

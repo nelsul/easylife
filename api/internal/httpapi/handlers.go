@@ -55,13 +55,28 @@ func (s *Server) handleGetHouse(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, 200, house(h))
 }
 
+// handleUpdateHouse changes the fields sent: the name, the warning before expiry, or both.
 func (s *Server) handleUpdateHouse(w http.ResponseWriter, r *http.Request) {
-	var in houseInput
+	var in struct {
+		Name         *string `json:"name"`
+		ExpiringDays *int    `json:"expiring_days"`
+	}
 	if err := readJSON(r, &in); err != nil {
 		s.writeError(w, r, err)
 		return
 	}
-	h, err := s.Houses.Rename(r.Context(), currentUser(r).ID, chi.URLParam(r, "id"), in.Name)
+	if in.Name == nil && in.ExpiringDays == nil {
+		s.writeError(w, r, errBadRequest)
+		return
+	}
+	user, id := currentUser(r).ID, chi.URLParam(r, "id")
+	h, err := s.Houses.Get(r.Context(), user, id)
+	if err == nil && in.Name != nil {
+		h, err = s.Houses.Rename(r.Context(), user, id, *in.Name)
+	}
+	if err == nil && in.ExpiringDays != nil {
+		h, err = s.Houses.SetExpiringDays(r.Context(), user, id, *in.ExpiringDays)
+	}
 	if err != nil {
 		s.writeError(w, r, err)
 		return

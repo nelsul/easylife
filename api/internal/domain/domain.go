@@ -44,7 +44,12 @@ type House struct {
 	CreatedAt   time.Time
 	Role        Role // the role of the person asking
 	MemberCount int
+	// ExpiringDays is how many days before its expiry date an item counts as expiring.
+	ExpiringDays int
 }
+
+// DefaultExpiringDays is a new house's warning before expiry.
+const DefaultExpiringDays = 3
 
 // Member is a person in a house.
 type Member struct {

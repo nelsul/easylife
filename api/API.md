@@ -21,6 +21,12 @@ Apps on people's phones run older versions: **add fields, never rename or remove
 | `not_friends` | 403 | Only friends (at the account service) can be invited |
 | `already_member` | 409 | The person is already in the house |
 | `link_expired` | 410 | The link is older than 7 days, or the owner made a new one |
+| `item_name` | 400 | An item needs a name of 1 to 80 characters |
+| `bad_item` | 400 | A category, unit, icon, place, date or number the API doesn't take |
+| `location_name` | 400 | A place needs a name of 1 to 40 characters |
+| `built_in_location` | 409 | The fridge, freezer and pantry can't be renamed or deleted |
+| `expiring_days` | 400 | The expiry warning is 0 to 30 days |
+| `bad_photo` | 400 | A photo must be a JPEG of at most 1 MiB |
 | `bad_request` | 400 | The body isn't valid JSON |
 | `server` | 500 | Something failed on the server |
 
@@ -30,7 +36,7 @@ Apps on people's phones run older versions: **add fields, never rename or remove
 
 **Person**: `{"id", "name", "handle", "avatar_url"}`. `id` is EasyLife's id for the person (not the account service's).
 
-**House**: `{"id", "name", "role", "member_count", "created_at"}`. `role` is the caller's: `owner` or `member`.
+**House**: `{"id", "name", "role", "member_count", "created_at", "expiring_days"}`. `role` is the caller's: `owner` or `member`. `expiring_days` is how many days before its expiry date an item counts as expiring (3 by default).
 
 **Member**: a Person plus `{"role", "joined_at"}`.
 
@@ -61,7 +67,7 @@ Body `{"name"}`. Creates a house with the caller as its owner. `201` with the Ho
 The House.
 
 ### `PATCH /houses/{id}`
-Body `{"name"}`. Owner only. `200` with the House.
+Body `{"name"}`, `{"expiring_days"}` (0 to 30) or both. Owner only. `200` with the House.
 
 ### `DELETE /houses/{id}`
 Owner only. Deletes the house and everything in it. `204`.
@@ -133,3 +139,93 @@ Takes back the caller's own request. `204`.
 ### The link's page
 
 `GET https://easylife.nelsul.com/join/{code}` (outside `/api`, no login) is an HTML page, in Portuguese or English by `Accept-Language`, with a button that opens `easylife://join/{code}` in the app. It says nothing about the house.
+
+## Stock and the shopping list
+
+Any member of a house changes them. Every change is announced to the house (see "Live changes").
+
+### Shapes
+
+**Location**: `{"id", "kind", "name"}`. `kind` is `fridge`, `freezer` or `pantry` (every house has these three; the apps name them in the person's language, and `name` is empty) or `custom` (made by people, with a `name`).
+
+**Item fields**, shared by stock and list items: `{"name", "category", "icon", "quantity", "unit"}`.
+
+- `category`: `produce`, `dairy_eggs`, `meat_fish`, `pantry`, `drinks`, `cleaning`, `hygiene` or `other` (the default). Apps treat a category they don't know as `other`.
+- `icon`: `icon:<name>` (one of the app's food icons, `design/icons/<name>.svg`), `emoji:<emoji>`, `photo:<id>` (a picture uploaded to the house, below) or empty.
+- `quantity`: a number or `null`. `unit`: `un`, `g`, `kg`, `ml`, `l`, `pack`, `box`, `dozen`, `can`, `bottle` or empty.
+
+**StockItem**: the item fields plus `{"id", "location_id", "expires_on", "min_quantity", "marked_low", "low", "expiring", "expired", "updated_at"}`.
+
+- `location_id`: a Location's id, or `null` for none.
+- `expires_on`: `YYYY-MM-DD` or `null`.
+- `min_quantity`: a number or `null`. `marked_low`: set by hand.
+- Worked out by the API: `low` (marked by hand, or `quantity` below `min_quantity`), `expiring` (expires within the house's `expiring_days`, or already did), `expired` (before today).
+
+**ListItem**: the item fields plus `{"id", "in_cart", "stock_item_id", "added_by": Person, "created_at"}`. `stock_item_id` links the stock item it restocks, or is `null`.
+
+### Places
+
+#### `GET /houses/{id}/locations`
+`{"locations": [Location]}`: the fridge, freezer and pantry first, then the house's own places by name.
+
+#### `POST /houses/{id}/locations`
+Body `{"name"}`. `201` with the Location.
+
+#### `PATCH /houses/{id}/locations/{locationId}`
+Body `{"name"}`. Custom places only (`built_in_location` for the others). `204`.
+
+#### `DELETE /houses/{id}/locations/{locationId}`
+Custom places only. Its items stay, with `location_id` `null`. `204`.
+
+### Stock
+
+#### `GET /houses/{id}/stock`
+`{"items": [StockItem], "expiring_days"}`, by name.
+
+#### `POST /houses/{id}/stock`
+Body: the item fields plus `location_id`, `expires_on`, `min_quantity`, `marked_low`, all optional. `201` with the StockItem.
+
+#### `PUT /houses/{id}/stock/{itemId}`
+The same body; replaces every field. `200` with the StockItem.
+
+#### `POST /houses/{id}/stock/{itemId}/low`
+Body `{"low": true|false}`: marks or unmarks it as running low by hand. `200` with the StockItem.
+
+#### `DELETE /houses/{id}/stock/{itemId}`
+`204`.
+
+#### `POST /houses/{id}/stock/{itemId}/to-list`
+Puts it on the shopping list, linked to it (without a quantity), unless a list item already restocks it. `200` with that ListItem.
+
+### The shopping list
+
+#### `GET /houses/{id}/list`
+`{"items": [ListItem]}`, oldest first.
+
+#### `POST /houses/{id}/list`
+Body: the item fields plus `stock_item_id` (optional). `201` with the ListItem.
+
+#### `PUT /houses/{id}/list/{itemId}`
+The same body; replaces every field. `200` with the ListItem.
+
+#### `POST /houses/{id}/list/{itemId}/cart`
+Body `{"in_cart": true|false}`. `204`.
+
+#### `DELETE /houses/{id}/list/{itemId}`
+`204`.
+
+#### `POST /houses/{id}/list/finish`
+Body `{"to_stock": true|false}`. Takes every item in the cart off the list. With `to_stock`, each also goes into the stock: onto the stock item it restocks, else onto one with the same name (ignoring case), else as a new item (in no place). On an existing item, the quantity is added when the units match and replaced when they don't, and `marked_low` is cleared. The apps ask which the person wants. `{"finished": <items>}`.
+
+### Photos
+
+#### `POST /houses/{id}/photos`
+Body: a JPEG (`Content-Type: image/jpeg`), at most 1 MiB. The apps send a 512 px square. `201` with `{"id", "icon"}`, where `icon` is `photo:<id>`, ready for an item.
+
+#### `GET /houses/{id}/photos/{photoId}`
+A `302` to a link that works for an hour. Members only. Pictures are kept when their item changes or goes (a list item and its stock item may share one).
+
+## Live changes
+
+#### `GET /houses/{id}/events`
+Server-Sent Events (`text/event-stream`) for one house, members only. Each change sends `event: <topic>` with `data: {}`, where `topic` is `stock` (places and stock), `list` or `house`; the app reloads that part. The stream starts with `: connected` and sends `: ping` every 25 seconds. When it drops, the app reconnects and reloads everything, since changes may have been missed.

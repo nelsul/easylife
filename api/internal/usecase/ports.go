@@ -39,6 +39,7 @@ type HouseRepository interface {
 	// GetForUser is one house as userID sees it, or domain.ErrNotFound when they aren't in it.
 	GetForUser(ctx context.Context, houseID, userID string) (domain.House, error)
 	Rename(ctx context.Context, houseID, name string) error
+	SetExpiringDays(ctx context.Context, houseID string, days int) error
 	Delete(ctx context.Context, houseID string) error
 	// Members is everyone in a house, the owner first.
 	Members(ctx context.Context, houseID string) ([]domain.Member, error)
@@ -72,4 +73,61 @@ type JoinRepository interface {
 	DeleteLink(ctx context.Context, houseID string) error
 	// HouseByCode finds the house of a link code (expired or not), or domain.ErrNotFound.
 	HouseByCode(ctx context.Context, code string) (string, domain.Link, error)
+}
+
+// Events tells the apps that have a house open that something in it changed, so they reload
+// that part at once (the shopping list is used by two people in the same market).
+type Events interface {
+	// Publish announces a change to topic ("stock", "list" or "house") in a house.
+	Publish(houseID, topic string)
+}
+
+// PhotoStore keeps the pictures people take (an item's own photo), in an S3 bucket.
+type PhotoStore interface {
+	Put(ctx context.Context, key string, data []byte, contentType string) error
+	// URL is a short-lived link to read a picture.
+	URL(ctx context.Context, key string) (string, error)
+	Delete(ctx context.Context, key string) error
+}
+
+// StockMove is what finishing a shopping trip does to one item in the cart: update a stock item
+// or add a new one. Either may be nil when the item only leaves the list.
+type StockMove struct {
+	ListItemID string
+	Update     *domain.StockItem
+	New        *domain.StockItem
+}
+
+// StockRepository stores a house's places, stock and shopping list. Every method is scoped to
+// houseID, and answers domain.ErrNotFound for ids of another house.
+type StockRepository interface {
+	Locations(ctx context.Context, houseID string) ([]domain.Location, error)
+	AddLocation(ctx context.Context, houseID, name string) (domain.Location, error)
+	Location(ctx context.Context, houseID, locationID string) (domain.Location, error)
+	RenameLocation(ctx context.Context, houseID, locationID, name string) error
+	// DeleteLocation removes a place; its items stay, in no place.
+	DeleteLocation(ctx context.Context, houseID, locationID string) error
+
+	Stock(ctx context.Context, houseID string) ([]domain.StockItem, error)
+	StockItem(ctx context.Context, houseID, itemID string) (domain.StockItem, error)
+	// FindStock is the stock item with this name (ignoring case), or nil.
+	FindStock(ctx context.Context, houseID, name string) (*domain.StockItem, error)
+	AddStock(ctx context.Context, houseID string, item domain.StockItem, by string) (domain.StockItem, error)
+	UpdateStock(ctx context.Context, houseID string, item domain.StockItem) (domain.StockItem, error)
+	DeleteStock(ctx context.Context, houseID, itemID string) error
+
+	List(ctx context.Context, houseID string) ([]domain.ListItem, error)
+	ListItem(ctx context.Context, houseID, itemID string) (domain.ListItem, error)
+	// ListItemForStock is the list item that restocks a stock item, or nil.
+	ListItemForStock(ctx context.Context, houseID, stockItemID string) (*domain.ListItem, error)
+	AddToList(ctx context.Context, houseID string, item domain.ListItem, by string) (domain.ListItem, error)
+	UpdateListItem(ctx context.Context, houseID string, item domain.ListItem) (domain.ListItem, error)
+	SetInCart(ctx context.Context, houseID, itemID string, inCart bool) error
+	DeleteListItem(ctx context.Context, houseID, itemID string) error
+	// FinishShopping applies the moves and takes their items off the list, all or nothing.
+	FinishShopping(ctx context.Context, houseID string, moves []StockMove, by string) error
+
+	// AddPhoto records a picture stored for a house; PhotoInHouse checks one belongs to it.
+	AddPhoto(ctx context.Context, houseID, photoID, by string) error
+	PhotoInHouse(ctx context.Context, houseID, photoID string) (bool, error)
 }

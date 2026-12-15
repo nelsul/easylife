@@ -13,6 +13,8 @@ final class AppModel: ObservableObject {
 	@Published private(set) var invites: [HouseInvite] = []
 	/// A link's code waiting to be shown: opened while signed out, or just now.
 	@Published var joinCode: String?
+	/// The open house's stock and list, kept live.
+	@Published private(set) var store: HouseStore?
 	@Published var error: String?
 	/// The open house, kept between launches.
 	@Published var currentHouseID: String? {
@@ -55,6 +57,7 @@ final class AppModel: ObservableObject {
 	}
 
 	func loadMembers() async {
+		syncStore()
 		guard let house = currentHouse else {
 			members = []
 			return
@@ -73,6 +76,24 @@ final class AppModel: ObservableObject {
 		let house = try await API.createHouse(name: name)
 		houses.append(house)
 		await open(house)
+	}
+
+	/// Keeps a store for the open house: a new one when the house changes.
+	private func syncStore() {
+		guard store?.house.id != currentHouse?.id else { return }
+		store?.stopListening()
+		store = currentHouse.map(HouseStore.init)
+		if let store {
+			Task {
+				await store.load()
+				store.listen()
+			}
+		}
+	}
+
+	/// The app came to the front or went away: live changes only while it's in front.
+	func setActive(_ active: Bool) {
+		if active { store?.listen() } else { store?.stopListening() }
 	}
 
 	/// A house's link was opened (easylife://join/<code>).
@@ -121,6 +142,8 @@ final class AppModel: ObservableObject {
 		houses = []
 		members = []
 		invites = []
+		store?.stopListening()
+		store = nil
 		phase = .signedOut
 	}
 }

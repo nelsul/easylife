@@ -56,3 +56,38 @@ import Testing
 	#expect(link?.url.absoluteString == "https://easylife.nelsul.com/join/abcdefgh23")
 	#expect(try HTTP.decode(Out.self, from: Data(#"{"link": null}"#.utf8)).link == nil)
 }
+
+@Test func decodesStockAndList() throws {
+	let stock = try HTTP.decode(StockList.self, from: Data("""
+	{"items": [{"id": "s1", "name": "Milk", "category": "dairy_eggs", "icon": "icon:milk", "quantity": 1, "unit": "l",
+	  "location_id": "loc1", "expires_on": "2026-12-17", "min_quantity": 2, "marked_low": false, "low": true,
+	  "expiring": true, "expired": false, "updated_at": "2026-12-15T20:00:00Z"},
+	 {"id": "s2", "name": "Bolo", "category": "toys", "icon": "", "quantity": null, "unit": "", "location_id": null,
+	  "expires_on": null, "min_quantity": null, "marked_low": true, "low": true, "expiring": false, "expired": false,
+	  "updated_at": "2026-12-15T20:00:00Z"}], "expiring_days": 3}
+	""".utf8))
+	#expect(stock.expiringDays == 3)
+	let milk = stock.items[0]
+	#expect(milk.fields.category == .dairyEggs && milk.fields.unit == .l && milk.fields.itemIcon == .symbol("milk"))
+	#expect(milk.low && milk.expiring && milk.locationID == "loc1")
+	#expect(milk.expiryDate.map { Calendar(identifier: .gregorian).component(.day, from: $0) } == 17)
+	// A category or unit from a newer API falls back instead of failing the whole list.
+	#expect(stock.items[1].fields.category == .other && stock.items[1].fields.unit == nil)
+
+	struct Out: Decodable { let items: [ListItem] }
+	let list = try HTTP.decode(Out.self, from: Data("""
+	{"items": [{"id": "l1", "name": "Café", "category": "pantry", "icon": "emoji:☕️", "quantity": null, "unit": "",
+	  "in_cart": true, "stock_item_id": null, "added_by": {"id": "u1", "name": "Ana", "handle": "ana", "avatar_url": ""},
+	  "created_at": "2026-12-15T20:00:00Z"}]}
+	""".utf8)).items
+	#expect(list[0].inCart && list[0].fields.itemIcon == .emoji("☕️") && list[0].addedBy?.handle == "ana")
+}
+
+@Test func encodesItemsAsTheAPIReadsThem() throws {
+	var item = StockItem(fields: ItemFields(name: "Rice", category: .pantry, icon: .symbol("rice"), quantity: 1, unit: .kg), minQuantity: 0.5)
+	item.expiryDate = StockItem.day.date(from: "2027-01-02")
+	let json = try JSONSerialization.jsonObject(with: HTTP.body(item)) as! [String: Any]
+	#expect(json["name"] as? String == "Rice" && json["category"] as? String == "pantry" && json["unit"] as? String == "kg")
+	#expect(json["icon"] as? String == "icon:rice" && json["expires_on"] as? String == "2027-01-02" && json["min_quantity"] as? Double == 0.5)
+	#expect(ItemIcon("photo:abc") == .photo("abc") && ItemIcon("weird") == .none && ItemIcon.emoji("🍎").raw == "emoji:🍎")
+}

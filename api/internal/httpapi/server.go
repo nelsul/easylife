@@ -21,6 +21,9 @@ type Server struct {
 	Sessions *usecase.Sessions
 	Houses   *usecase.Houses
 	Joining  *usecase.Joining
+	Stock    *usecase.Stock
+	// Hub passes changes to the apps that have a house open; it is also Stock's Events.
+	Hub *Hub
 	// PublicURL is where the API is reached from outside (https://easylife.nelsul.com), for links.
 	PublicURL string
 	Log       *slog.Logger
@@ -69,6 +72,29 @@ func (s *Server) Handler() http.Handler {
 			r.Get("/join/{code}", s.handlePreviewJoin)
 			r.Post("/join/{code}", s.handleRequestJoin)
 			r.Delete("/requests/{houseId}", s.handleWithdrawRequest)
+
+			// Live changes to a house (Server-Sent Events).
+			r.Get("/houses/{id}/events", s.handleEvents)
+
+			// Places, stock and the shopping list. Any member changes them.
+			r.Get("/houses/{id}/locations", s.handleLocations)
+			r.Post("/houses/{id}/locations", s.handleAddLocation)
+			r.Patch("/houses/{id}/locations/{locationId}", s.handleRenameLocation)
+			r.Delete("/houses/{id}/locations/{locationId}", s.handleDeleteLocation)
+			r.Get("/houses/{id}/stock", s.handleStock)
+			r.Post("/houses/{id}/stock", s.handleAddStock)
+			r.Put("/houses/{id}/stock/{itemId}", s.handleUpdateStock)
+			r.Delete("/houses/{id}/stock/{itemId}", s.handleDeleteStock)
+			r.Post("/houses/{id}/stock/{itemId}/low", s.handleMarkLow)
+			r.Post("/houses/{id}/stock/{itemId}/to-list", s.handleStockToList)
+			r.Get("/houses/{id}/list", s.handleList)
+			r.Post("/houses/{id}/list", s.handleAddToList)
+			r.Post("/houses/{id}/list/finish", s.handleFinishShopping)
+			r.Put("/houses/{id}/list/{itemId}", s.handleUpdateListItem)
+			r.Delete("/houses/{id}/list/{itemId}", s.handleDeleteListItem)
+			r.Post("/houses/{id}/list/{itemId}/cart", s.handleSetInCart)
+			r.Post("/houses/{id}/photos", s.handleAddPhoto)
+			r.Get("/houses/{id}/photos/{photoId}", s.handlePhoto)
 		})
 	})
 	return r
@@ -127,15 +153,16 @@ func person(u domain.User) personJSON {
 }
 
 type houseJSON struct {
-	ID          string    `json:"id"`
-	Name        string    `json:"name"`
-	Role        string    `json:"role"`
-	MemberCount int       `json:"member_count"`
-	CreatedAt   time.Time `json:"created_at"`
+	ID           string    `json:"id"`
+	Name         string    `json:"name"`
+	Role         string    `json:"role"`
+	MemberCount  int       `json:"member_count"`
+	CreatedAt    time.Time `json:"created_at"`
+	ExpiringDays int       `json:"expiring_days"`
 }
 
 func house(h domain.House) houseJSON {
-	return houseJSON{ID: h.ID, Name: h.Name, Role: string(h.Role), MemberCount: h.MemberCount, CreatedAt: h.CreatedAt}
+	return houseJSON{ID: h.ID, Name: h.Name, Role: string(h.Role), MemberCount: h.MemberCount, CreatedAt: h.CreatedAt, ExpiringDays: h.ExpiringDays}
 }
 
 type memberJSON struct {

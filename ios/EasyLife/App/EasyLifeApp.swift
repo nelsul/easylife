@@ -1,14 +1,26 @@
 import SwiftUI
+import UIKit
 
 @main
 struct EasyLifeApp: App {
 	@StateObject private var model = AppModel()
+	@Environment(\.scenePhase) private var scenePhase
+
+	init() {
+		// Navigation titles in Nunito, like the app's other titles.
+		let nunito = { (size: CGFloat, weight: UIFont.Weight) in
+			UIFont(descriptor: UIFontDescriptor(fontAttributes: [.family: "Nunito", .traits: [UIFontDescriptor.TraitKey.weight: weight]]), size: size)
+		}
+		UINavigationBar.appearance().largeTitleTextAttributes = [.font: nunito(34, .heavy)]
+		UINavigationBar.appearance().titleTextAttributes = [.font: nunito(17, .bold)]
+	}
 
 	var body: some Scene {
 		WindowGroup {
 			RootView()
 				.environmentObject(model)
 				.tint(Theme.accent)
+				.onChange(of: scenePhase) { model.setActive($0 == .active) }
 		}
 	}
 }

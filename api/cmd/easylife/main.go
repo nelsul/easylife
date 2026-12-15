@@ -16,6 +16,7 @@ import (
 
 	"github.com/nelsul/easylife/api/internal/adapter/accounts"
 	"github.com/nelsul/easylife/api/internal/adapter/postgres"
+	"github.com/nelsul/easylife/api/internal/adapter/s3"
 	"github.com/nelsul/easylife/api/internal/httpapi"
 	"github.com/nelsul/easylife/api/internal/usecase"
 )
@@ -28,6 +29,8 @@ type config struct {
 	AccountsToken string
 	// Where people reach the API, for the links the app shares.
 	PublicURL string
+	// The bucket for pictures: Cloudflare R2 in production, SeaweedFS locally.
+	S3 s3.Config
 }
 
 func loadConfig() (config, error) {
@@ -40,6 +43,21 @@ func loadConfig() (config, error) {
 	}
 	if c.PublicURL == "" {
 		c.PublicURL = "https://easylife.nelsul.com"
+	}
+	c.S3 = s3.Config{
+		Endpoint:     os.Getenv("S3_ENDPOINT"),
+		AccessKey:    os.Getenv("S3_ACCESS_KEY"),
+		SecretKey:    os.Getenv("S3_SECRET_KEY"),
+		Bucket:       os.Getenv("S3_BUCKET"),
+		UseSSL:       os.Getenv("S3_USE_SSL") != "false",
+		Region:       os.Getenv("S3_REGION"),
+		CreateBucket: os.Getenv("S3_CREATE_BUCKET") == "true",
+	}
+	if c.S3.Region == "" {
+		c.S3.Region = "auto"
+	}
+	if c.S3.Endpoint == "" || c.S3.AccessKey == "" || c.S3.SecretKey == "" || c.S3.Bucket == "" {
+		return c, errors.New("S3_ENDPOINT, S3_ACCESS_KEY, S3_SECRET_KEY and S3_BUCKET are required")
 	}
 	if c.Addr == "" {
 		c.Addr = ":8080"
@@ -78,6 +96,11 @@ func run(log *slog.Logger) error {
 		return fmt.Errorf("migrate: %w", err)
 	}
 
+	photos, err := s3.New(ctx, cfg.S3)
+	if err != nil {
+		return fmt.Errorf("storage: %w", err)
+	}
+	hub := httpapi.NewHub()
 	directory := accounts.New(cfg.AccountsURL, cfg.AccountsToken)
 	users := &postgres.Users{DB: db}
 	houses := &postgres.Houses{DB: db}
@@ -85,6 +108,8 @@ func run(log *slog.Logger) error {
 		Sessions:  &usecase.Sessions{Accounts: directory, Users: users},
 		Houses:    &usecase.Houses{Repo: houses},
 		Joining:   &usecase.Joining{Houses: houses, Joins: &postgres.Joins{DB: db}, Accounts: directory, Users: users},
+		Stock:     &usecase.Stock{Houses: houses, Repo: &postgres.Stock{DB: db}, Events: hub, Photos: photos},
+		Hub:       hub,
 		PublicURL: cfg.PublicURL,
 		Log:       log,
 	}
