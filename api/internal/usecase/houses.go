@@ -46,6 +46,23 @@ func (h *Houses) Rename(ctx context.Context, userID, houseID, name string) (doma
 	return house, nil
 }
 
+// SetExpiringDays changes how many days before its expiry date an item counts as expiring.
+// Only the owner may.
+func (h *Houses) SetExpiringDays(ctx context.Context, userID, houseID string, days int) (domain.House, error) {
+	house, err := h.owned(ctx, userID, houseID)
+	if err != nil {
+		return domain.House{}, err
+	}
+	if days < 0 || days > domain.ExpiringDaysMax {
+		return domain.House{}, domain.ErrExpiringDays
+	}
+	if err := h.Repo.SetExpiringDays(ctx, houseID, days); err != nil {
+		return domain.House{}, err
+	}
+	house.ExpiringDays = days
+	return house, nil
+}
+
 // Delete removes a house and everything in it. Only the owner may.
 func (h *Houses) Delete(ctx context.Context, userID, houseID string) error {
 	if _, err := h.owned(ctx, userID, houseID); err != nil {

@@ -6,7 +6,7 @@ Guide for AI coding agents working in this repo.
 
 **EasyLife** helps a household with its groceries: what is still in the fridge and pantry, what to buy at the market, how much each thing cost at each market, what to cook with what's at home, and photos of the food people made and ate, shared with friends like a WhatsApp status. The owner is Nelson.
 
-Status: the API and the iOS app have their base: sign-in through the account service, houses and their members. The design is on a claude.ai canvas; its page with the mix of proposals A and B is the **approved** look. The app icon is chosen (below).
+Status: built so far, in the API and the iOS app: sign-in through the account service, houses and their members (invites and links), the stock and the shopping list (live between the house's people), places, food icons and item photos. The design is on a claude.ai canvas; its page with the mix of proposals A and B is the **approved** look. The app icon is chosen (below).
 
 | Part | What | Stack |
 |---|---|---|
@@ -27,9 +27,11 @@ Status: the API and the iOS app have their base: sign-in through the account ser
 ## Features
 
 - **Houses.** A person creates a house and brings others in (family, partner) in two ways: the owner **invites a friend** (friends from the account service), who **accepts or declines**; or the owner shares the house's **link**, and whoever opens it **asks to join** and the **owner approves**. A link works for **7 days** (a new one replaces it). It opens a page on `easylife.nelsul.com/join/<code>` that hands the code to the app through the `easylife://` scheme (no Universal Links). A person can be in **several houses** and switches between them in the app; each house has its own stock, shopping list and spending. Roles: the **owner** invites and removes people and deletes the house; **members** edit stock, the list and receipts.
-- **Stock** (fridge and pantry). Each item can have quantity, unit and expiry date, **all optional**. Items are added by hand or from a **photo** (of the fridge, pantry or groceries) read by AI. An item is **running low** when it falls below its **optional minimum quantity**, or when anyone in the house **marks it by hand**.
+- **Stock** (fridge and pantry). Each item can have quantity, unit and expiry date, **all optional**. Items are added by hand or from a **photo** (of the fridge, pantry or groceries) read by AI. An item is **running low** when it falls below its **optional minimum quantity**, or when anyone in the house **marks it by hand**. It is **expiring** this many days before its date: **3 by default, set per house** by the owner.
+- **Places**: every house has a **fridge, a freezer and a pantry**, and people **add their own** (a name). Deleting a place keeps its items, in no place.
+- **Categories**: the five food ones (produce, dairy and eggs, meat and fish, pantry, drinks) and **cleaning, hygiene and other**.
 - **Food icons.** Every item shows an icon from the app's own set of food icons (flat drawings, a background colour per category), which will keep growing. If none fits, the person picks an **emoji** or uses **their own photo**.
-- **Shopping list**, shared by the house and updated in **real time**: when someone ticks an item, everyone with the list open sees it at once (two people in the same market).
+- **Shopping list**, shared by the house and updated in **real time**: when someone ticks an item, everyone with the list open sees it at once (two people in the same market). Finishing a trip **without a receipt asks** whether the items in the cart go into the stock or only leave the list.
 - **Receipts and price history.** A receipt comes in as a **photo** (read by AI, any state) or by the **NFC-e QR code** (the receipt fetched from SEFAZ). Each state has its own SEFAZ site: start with **Amazonas, São Paulo and Paraná** (Nelson said "Curitiba"), others later. Every purchase keeps its market, items and prices, so prices can be compared over time and **by market**. After a receipt is read, the person **reviews** the items; on confirming, they go into the stock and leave the shopping list.
 - **Recipes** suggested from what's in the stock, with step-by-step instructions, from **EasyLife's own recipe base**; when nothing fits, **AI generates** one.
   - Every recipe has its **author**. People write their recipes and add **photos** of them.
@@ -62,7 +64,7 @@ Nelson wants to be asked whenever something isn't decided. If a choice isn't wri
 ### Test locally first
 
 ```bash
-docker compose -f docker-compose.dev.yml up -d           # Postgres on :5439
+docker compose -f docker-compose.dev.yml up -d           # Postgres on :5439, SeaweedFS S3 on :8339
 docker compose -f accounts.dev.yml up -d --build         # account service on :8092 (internal :8093)
 ./dev.sh                                                 # API on :8102
 curl -H 'Authorization: Bearer tok-ana' http://localhost:8102/api/houses
@@ -97,7 +99,12 @@ In the code:
 | `api/internal/httpapi/` | Routes, handlers, the JSON shapes and the messages in pt-BR and English (`messages.go`) |
 | `api/cmd/easylife/` | `main`: reads the config and wires adapters into use cases |
 
+| `api/internal/adapter/s3/` | Pictures in the R2 bucket (SeaweedFS locally) |
+
 Tests: the rules with in-memory fakes in `usecase/`; the HTTP API against a real Postgres in `httpapi/` (skipped without `TEST_DATABASE_URL`).
+
+- **Live changes** are Server-Sent Events from an in-memory hub (`httpapi/events.go`, the `usecase.Events` port): fine for the one API process in production. More processes would need a shared channel (Postgres `LISTEN`/`NOTIFY`).
+- **Item photos** go through the API (512 px JPEGs, at most 1 MiB) and are read through a members-only redirect to a short-lived link. They're kept when their item changes or goes.
 
 The AI provider today is **Gemini**, behind ports such as a receipt reader, a stock photo reader and a recipe generator; Nelson may replace it. Only the adapter knows Gemini exists. The apps never call Gemini or hold its key: they send the photo to the API.
 
@@ -136,4 +143,4 @@ On the iPhones that have them (the app works without them on older ones):
 ### Design files
 
 - `design/app-icon.svg`: the app icon, square and full-bleed (iOS rounds the corners itself).
-- `design/icons/`: the food icons, one 64×64 SVG each, named by food in English (`apple.svg`, `beans.svg`). Each is drawn on a transparent background; the app puts it on its category's colour.
+- `design/icons/`: the food icons, one 64×64 SVG each, named by food in English (`apple.svg`, `beans.svg`). Each is drawn on a transparent background; the app puts it on its category's colour. To add one: draw it in the same flat style, run `ios/scripts/sync-icons.sh`, and add it to `ios/EasyLife/UI/FoodIcons.swift` with its category and its Portuguese and English names.

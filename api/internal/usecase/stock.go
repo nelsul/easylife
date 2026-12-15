@@ -1,0 +1,442 @@
+package usecase
+
+import (
+	"context"
+	"crypto/rand"
+	"fmt"
+	"strings"
+	"time"
+
+	"github.com/nelsul/easylife/api/internal/domain"
+)
+
+// Stock is a house's places, its stock and its shopping list. Every member may change them;
+// each change is announced to the house (Events), so open apps reload at once.
+type Stock struct {
+	Houses HouseRepository
+	Repo   StockRepository
+	Events Events
+	Photos PhotoStore
+	// Now is the clock; tests replace it.
+	Now func() time.Time
+}
+
+func (s *Stock) now() time.Time {
+	if s.Now != nil {
+		return s.Now()
+	}
+	return time.Now()
+}
+
+// member checks userID is in the house, and answers the house as they see it.
+func (s *Stock) member(ctx context.Context, userID, houseID string) (domain.House, error) {
+	return s.Houses.GetForUser(ctx, houseID, userID)
+}
+
+func (s *Stock) publish(houseID, topic string) {
+	if s.Events != nil {
+		s.Events.Publish(houseID, topic)
+	}
+}
+
+// checkIcon makes sure a photo icon is one of this house's pictures.
+func (s *Stock) checkIcon(ctx context.Context, houseID, icon string) error {
+	id, ok := strings.CutPrefix(icon, "photo:")
+	if !ok {
+		return nil
+	}
+	in, err := s.Repo.PhotoInHouse(ctx, houseID, id)
+	if err != nil {
+		return err
+	}
+	if !in {
+		return domain.ErrBadItem
+	}
+	return nil
+}
+
+// Places
+
+func (s *Stock) Locations(ctx context.Context, userID, houseID string) ([]domain.Location, error) {
+	if _, err := s.member(ctx, userID, houseID); err != nil {
+		return nil, err
+	}
+	return s.Repo.Locations(ctx, houseID)
+}
+
+func (s *Stock) AddLocation(ctx context.Context, userID, houseID, name string) (domain.Location, error) {
+	if _, err := s.member(ctx, userID, houseID); err != nil {
+		return domain.Location{}, err
+	}
+	name, err := domain.CleanLocationName(name)
+	if err != nil {
+		return domain.Location{}, err
+	}
+	loc, err := s.Repo.AddLocation(ctx, houseID, name)
+	if err == nil {
+		s.publish(houseID, "stock")
+	}
+	return loc, err
+}
+
+func (s *Stock) customLocation(ctx context.Context, userID, houseID, locationID string) error {
+	if _, err := s.member(ctx, userID, houseID); err != nil {
+		return err
+	}
+	loc, err := s.Repo.Location(ctx, houseID, locationID)
+	if err != nil {
+		return err
+	}
+	if loc.Kind != domain.LocationCustom {
+		return domain.ErrBuiltInLocation
+	}
+	return nil
+}
+
+func (s *Stock) RenameLocation(ctx context.Context, userID, houseID, locationID, name string) error {
+	if err := s.customLocation(ctx, userID, houseID, locationID); err != nil {
+		return err
+	}
+	name, err := domain.CleanLocationName(name)
+	if err != nil {
+		return err
+	}
+	if err := s.Repo.RenameLocation(ctx, houseID, locationID, name); err != nil {
+		return err
+	}
+	s.publish(houseID, "stock")
+	return nil
+}
+
+func (s *Stock) DeleteLocation(ctx context.Context, userID, houseID, locationID string) error {
+	if err := s.customLocation(ctx, userID, houseID, locationID); err != nil {
+		return err
+	}
+	if err := s.Repo.DeleteLocation(ctx, houseID, locationID); err != nil {
+		return err
+	}
+	s.publish(houseID, "stock")
+	return nil
+}
+
+// Stock
+
+// StockView is the house's stock with what the apps highlight: running low, expiring.
+type StockView struct {
+	Items        []domain.StockItem
+	ExpiringDays int
+	Today        time.Time
+}
+
+func (s *Stock) Stock(ctx context.Context, userID, houseID string) (StockView, error) {
+	house, err := s.member(ctx, userID, houseID)
+	if err != nil {
+		return StockView{}, err
+	}
+	items, err := s.Repo.Stock(ctx, houseID)
+	return StockView{Items: items, ExpiringDays: house.ExpiringDays, Today: s.now()}, err
+}
+
+func (s *Stock) checkStock(ctx context.Context, houseID string, item domain.StockItem) (domain.StockItem, error) {
+	item, err := item.Clean()
+	if err != nil {
+		return item, err
+	}
+	if err := s.checkIcon(ctx, houseID, item.Icon); err != nil {
+		return item, err
+	}
+	if item.LocationID != "" {
+		if _, err := s.Repo.Location(ctx, houseID, item.LocationID); err != nil {
+			return item, domain.ErrBadItem
+		}
+	}
+	return item, nil
+}
+
+func (s *Stock) AddStock(ctx context.Context, userID, houseID string, item domain.StockItem) (domain.StockItem, error) {
+	if _, err := s.member(ctx, userID, houseID); err != nil {
+		return item, err
+	}
+	item, err := s.checkStock(ctx, houseID, item)
+	if err != nil {
+		return item, err
+	}
+	out, err := s.Repo.AddStock(ctx, houseID, item, userID)
+	if err == nil {
+		s.publish(houseID, "stock")
+	}
+	return out, err
+}
+
+// UpdateStock replaces a stock item's fields with item's.
+func (s *Stock) UpdateStock(ctx context.Context, userID, houseID string, item domain.StockItem) (domain.StockItem, error) {
+	if _, err := s.member(ctx, userID, houseID); err != nil {
+		return item, err
+	}
+	if _, err := s.Repo.StockItem(ctx, houseID, item.ID); err != nil {
+		return item, err
+	}
+	item, err := s.checkStock(ctx, houseID, item)
+	if err != nil {
+		return item, err
+	}
+	out, err := s.Repo.UpdateStock(ctx, houseID, item)
+	if err != nil {
+		return out, err
+	}
+	s.publish(houseID, "stock")
+	return out, nil
+}
+
+// MarkLow marks (or unmarks) a stock item as running low by hand.
+func (s *Stock) MarkLow(ctx context.Context, userID, houseID, itemID string, low bool) (domain.StockItem, error) {
+	if _, err := s.member(ctx, userID, houseID); err != nil {
+		return domain.StockItem{}, err
+	}
+	item, err := s.Repo.StockItem(ctx, houseID, itemID)
+	if err != nil {
+		return item, err
+	}
+	item.MarkedLow = low
+	out, err := s.Repo.UpdateStock(ctx, houseID, item)
+	if err == nil {
+		s.publish(houseID, "stock")
+	}
+	return out, err
+}
+
+func (s *Stock) DeleteStock(ctx context.Context, userID, houseID, itemID string) error {
+	if _, err := s.member(ctx, userID, houseID); err != nil {
+		return err
+	}
+	if err := s.Repo.DeleteStock(ctx, houseID, itemID); err != nil {
+		return err
+	}
+	s.publish(houseID, "stock")
+	return nil
+}
+
+// StockToList puts a stock item on the shopping list, linked to it, unless it's there already.
+func (s *Stock) StockToList(ctx context.Context, userID, houseID, itemID string) (domain.ListItem, error) {
+	if _, err := s.member(ctx, userID, houseID); err != nil {
+		return domain.ListItem{}, err
+	}
+	item, err := s.Repo.StockItem(ctx, houseID, itemID)
+	if err != nil {
+		return domain.ListItem{}, err
+	}
+	if on, err := s.Repo.ListItemForStock(ctx, houseID, itemID); err != nil || on != nil {
+		if on != nil {
+			return *on, nil
+		}
+		return domain.ListItem{}, err
+	}
+	fields := item.ItemFields
+	fields.Quantity = nil // how much to buy is the shopper's call
+	out, err := s.Repo.AddToList(ctx, houseID, domain.ListItem{ItemFields: fields, StockItemID: item.ID}, userID)
+	if err == nil {
+		s.publish(houseID, "list")
+	}
+	return out, err
+}
+
+// The shopping list
+
+func (s *Stock) List(ctx context.Context, userID, houseID string) ([]domain.ListItem, error) {
+	if _, err := s.member(ctx, userID, houseID); err != nil {
+		return nil, err
+	}
+	return s.Repo.List(ctx, houseID)
+}
+
+func (s *Stock) checkListItem(ctx context.Context, houseID string, item domain.ListItem) (domain.ListItem, error) {
+	fields, err := item.ItemFields.Clean()
+	if err != nil {
+		return item, err
+	}
+	item.ItemFields = fields
+	if err := s.checkIcon(ctx, houseID, item.Icon); err != nil {
+		return item, err
+	}
+	if item.StockItemID != "" {
+		if _, err := s.Repo.StockItem(ctx, houseID, item.StockItemID); err != nil {
+			return item, domain.ErrBadItem
+		}
+	}
+	return item, nil
+}
+
+func (s *Stock) AddToList(ctx context.Context, userID, houseID string, item domain.ListItem) (domain.ListItem, error) {
+	if _, err := s.member(ctx, userID, houseID); err != nil {
+		return item, err
+	}
+	item, err := s.checkListItem(ctx, houseID, item)
+	if err != nil {
+		return item, err
+	}
+	out, err := s.Repo.AddToList(ctx, houseID, item, userID)
+	if err == nil {
+		s.publish(houseID, "list")
+	}
+	return out, err
+}
+
+func (s *Stock) UpdateListItem(ctx context.Context, userID, houseID string, item domain.ListItem) (domain.ListItem, error) {
+	if _, err := s.member(ctx, userID, houseID); err != nil {
+		return item, err
+	}
+	if _, err := s.Repo.ListItem(ctx, houseID, item.ID); err != nil {
+		return item, err
+	}
+	item, err := s.checkListItem(ctx, houseID, item)
+	if err != nil {
+		return item, err
+	}
+	out, err := s.Repo.UpdateListItem(ctx, houseID, item)
+	if err != nil {
+		return out, err
+	}
+	s.publish(houseID, "list")
+	return out, nil
+}
+
+func (s *Stock) SetInCart(ctx context.Context, userID, houseID, itemID string, inCart bool) error {
+	if _, err := s.member(ctx, userID, houseID); err != nil {
+		return err
+	}
+	if err := s.Repo.SetInCart(ctx, houseID, itemID, inCart); err != nil {
+		return err
+	}
+	s.publish(houseID, "list")
+	return nil
+}
+
+func (s *Stock) DeleteListItem(ctx context.Context, userID, houseID, itemID string) error {
+	if _, err := s.member(ctx, userID, houseID); err != nil {
+		return err
+	}
+	if err := s.Repo.DeleteListItem(ctx, houseID, itemID); err != nil {
+		return err
+	}
+	s.publish(houseID, "list")
+	return nil
+}
+
+// FinishShopping takes the items in the cart off the list. With toStock, each also goes into the
+// stock: onto the stock item it restocks (or one with the same name), else as a new item.
+// Answers how many items left the list.
+func (s *Stock) FinishShopping(ctx context.Context, userID, houseID string, toStock bool) (int, error) {
+	if _, err := s.member(ctx, userID, houseID); err != nil {
+		return 0, err
+	}
+	list, err := s.Repo.List(ctx, houseID)
+	if err != nil {
+		return 0, err
+	}
+	var moves []StockMove
+	for _, li := range list {
+		if !li.InCart {
+			continue
+		}
+		move := StockMove{ListItemID: li.ID}
+		if toStock {
+			if move.Update, move.New, err = s.restock(ctx, houseID, li); err != nil {
+				return 0, err
+			}
+		}
+		moves = append(moves, move)
+	}
+	if len(moves) == 0 {
+		return 0, nil
+	}
+	if err := s.Repo.FinishShopping(ctx, houseID, moves, userID); err != nil {
+		return 0, err
+	}
+	s.publish(houseID, "list")
+	if toStock {
+		s.publish(houseID, "stock")
+	}
+	return len(moves), nil
+}
+
+// restock is what one bought item does to the stock.
+func (s *Stock) restock(ctx context.Context, houseID string, li domain.ListItem) (update, add *domain.StockItem, err error) {
+	var target *domain.StockItem
+	if li.StockItemID != "" {
+		if item, err := s.Repo.StockItem(ctx, houseID, li.StockItemID); err == nil {
+			target = &item
+		} else if err != domain.ErrNotFound {
+			return nil, nil, err
+		}
+	}
+	if target == nil {
+		if target, err = s.Repo.FindStock(ctx, houseID, li.Name); err != nil {
+			return nil, nil, err
+		}
+	}
+	if target == nil {
+		return nil, &domain.StockItem{ItemFields: li.ItemFields}, nil
+	}
+	item := *target
+	item.MarkedLow = false
+	switch {
+	case li.Quantity == nil:
+		// Bought, amount unknown: the stock keeps its number.
+	case item.Quantity != nil && item.Unit == li.Unit:
+		q := *item.Quantity + *li.Quantity
+		item.Quantity = &q
+	default:
+		item.Quantity, item.Unit = li.Quantity, li.Unit
+	}
+	return &item, nil, nil
+}
+
+// Photos
+//
+// Pictures are small (the apps send 512 px JPEGs) and are kept when an item changes or goes: a
+// list item and the stock item it restocks share one, and an old link should keep working.
+
+// PhotoMax is the largest picture the apps send: they shrink it to 512 px first.
+const PhotoMax = 1 << 20
+
+// AddPhoto stores a picture for the house and answers its id, for an item's icon ("photo:<id>").
+func (s *Stock) AddPhoto(ctx context.Context, userID, houseID string, jpeg []byte) (string, error) {
+	if _, err := s.member(ctx, userID, houseID); err != nil {
+		return "", err
+	}
+	if len(jpeg) == 0 || len(jpeg) > PhotoMax || len(jpeg) < 3 || jpeg[0] != 0xFF || jpeg[1] != 0xD8 || jpeg[2] != 0xFF {
+		return "", domain.ErrBadPhoto
+	}
+	id := newUUID()
+	if err := s.Photos.Put(ctx, photoKey(houseID, id), jpeg, "image/jpeg"); err != nil {
+		return "", err
+	}
+	return id, s.Repo.AddPhoto(ctx, houseID, id, userID)
+}
+
+// PhotoURL is a short-lived link to one of the house's pictures.
+func (s *Stock) PhotoURL(ctx context.Context, userID, houseID, photoID string) (string, error) {
+	if _, err := s.member(ctx, userID, houseID); err != nil {
+		return "", err
+	}
+	in, err := s.Repo.PhotoInHouse(ctx, houseID, photoID)
+	if err != nil {
+		return "", err
+	}
+	if !in {
+		return "", domain.ErrNotFound
+	}
+	return s.Photos.URL(ctx, photoKey(houseID, photoID))
+}
+
+func photoKey(houseID, photoID string) string {
+	return fmt.Sprintf("houses/%s/photos/%s.jpg", houseID, photoID)
+}
+
+func newUUID() string {
+	b := make([]byte, 16)
+	_, _ = rand.Read(b)
+	b[6] = b[6]&0x0f | 0x40
+	b[8] = b[8]&0x3f | 0x80
+	return fmt.Sprintf("%x-%x-%x-%x-%x", b[0:4], b[4:6], b[6:8], b[8:10], b[10:])
+}

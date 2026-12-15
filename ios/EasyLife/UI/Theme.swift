@@ -53,15 +53,18 @@ enum Type {
 	}
 }
 
-extension Color {
+// nonisolated: SwiftUI resolves dynamic colours off the main thread, so the provider below must not
+// inherit the target's default main-actor isolation (it crashed the app when it did).
+nonisolated extension Color {
 	init(hex: UInt32) {
 		self.init(.sRGB, red: Double((hex >> 16) & 0xFF) / 255, green: Double((hex >> 8) & 0xFF) / 255, blue: Double(hex & 0xFF) / 255)
 	}
 
 	/// A colour that follows light and dark mode.
 	init(light: UInt32, dark: UInt32) {
-		self.init(UIColor { traits in
-			UIColor(Color(hex: traits.userInterfaceStyle == .dark ? dark : light))
+		self.init(uiColor: UIColor { traits in
+			let hex = traits.userInterfaceStyle == .dark ? dark : light
+			return UIColor(red: CGFloat((hex >> 16) & 0xFF) / 255, green: CGFloat((hex >> 8) & 0xFF) / 255, blue: CGFloat(hex & 0xFF) / 255, alpha: 1)
 		})
 	}
 }

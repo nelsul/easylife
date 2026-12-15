@@ -4,6 +4,7 @@ enum Tab: Hashable { case home, list, stock, recipes }
 
 /// The app's tabs, under a floating bar with the receipt reader in the middle.
 struct MainTabs: View {
+	@EnvironmentObject private var model: AppModel
 	@State private var tab: Tab = .home
 	@State private var scanning = false
 
@@ -11,15 +12,15 @@ struct MainTabs: View {
 		ZStack(alignment: .bottom) {
 			Group {
 				switch tab {
-				case .home: HomeView()
-				case .list: ComingSoon(title: "Shopping list")
-				case .stock: ComingSoon(title: "Stock")
+				case .home: HomeView(tab: $tab)
+				case .list:
+					if let store = model.store { ShoppingListView(store: store) } else { NoHouse() }
+				case .stock:
+					if let store = model.store { StockView(store: store) } else { NoHouse() }
 				case .recipes: ComingSoon(title: "Recipes")
 				}
 			}
 			.frame(maxWidth: .infinity, maxHeight: .infinity)
-			// Room for the floating bar, so the last card scrolls clear of it.
-			.safeAreaInset(edge: .bottom) { Color.clear.frame(height: 76) }
 
 			TabBar(tab: $tab, scan: { scanning = true })
 				.padding(.horizontal, 20)
@@ -74,6 +75,14 @@ private struct TabBar: View {
 	}
 }
 
+extension View {
+	/// Room under a scrolling screen for the floating tab bar, so its last row scrolls clear of it.
+	/// Each screen adds it to its own scroll view: an inset outside a NavigationStack doesn't reach it.
+	func tabBarClearance() -> some View {
+		safeAreaInset(edge: .bottom) { Color.clear.frame(height: 84) }
+	}
+}
+
 /// Liquid Glass on iOS 26 and later; a white capsule with a soft shadow before.
 private struct BarBackground: ViewModifier {
 	func body(content: Content) -> some View {
@@ -84,6 +93,23 @@ private struct BarBackground: ViewModifier {
 				.background(Theme.card, in: Capsule())
 				.shadow(color: .black.opacity(0.10), radius: 14, y: 8)
 		}
+	}
+}
+
+/// The stock and the list need a house first.
+struct NoHouse: View {
+	var body: some View {
+		VStack(spacing: 10) {
+			Text("Create a house first")
+				.font(Type.display(24))
+				.foregroundColor(Theme.text)
+			Text("The stock and the list belong to a house.")
+				.font(Type.text(16))
+				.foregroundColor(Theme.muted)
+		}
+		.padding(24)
+		.frame(maxWidth: .infinity, maxHeight: .infinity)
+		.background(Theme.bg.ignoresSafeArea())
 	}
 }
 

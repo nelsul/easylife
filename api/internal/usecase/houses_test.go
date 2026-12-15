@@ -51,6 +51,8 @@ func (m *memHouses) Rename(_ context.Context, houseID, name string) error {
 	return nil
 }
 
+func (m *memHouses) SetExpiringDays(context.Context, string, int) error { return nil }
+
 func (m *memHouses) Delete(_ context.Context, houseID string) error {
 	delete(m.names, houseID)
 	delete(m.members, houseID)

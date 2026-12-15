@@ -12,26 +12,29 @@ import (
 type Houses struct{ DB *pgxpool.Pool }
 
 func (h *Houses) Create(ctx context.Context, name, ownerID string) (domain.House, error) {
-	house := domain.House{Name: name, Role: domain.RoleOwner, MemberCount: 1}
+	house := domain.House{Name: name, Role: domain.RoleOwner, MemberCount: 1, ExpiringDays: domain.DefaultExpiringDays}
 	err := pgx.BeginFunc(ctx, h.DB, func(tx pgx.Tx) error {
 		err := tx.QueryRow(ctx, `INSERT INTO houses (name, created_by) VALUES ($1, $2) RETURNING id, created_at`,
 			name, ownerID).Scan(&house.ID, &house.CreatedAt)
 		if err != nil {
 			return err
 		}
-		_, err = tx.Exec(ctx, `INSERT INTO house_members (house_id, user_id, role) VALUES ($1, $2, 'owner')`, house.ID, ownerID)
+		if _, err = tx.Exec(ctx, `INSERT INTO house_members (house_id, user_id, role) VALUES ($1, $2, 'owner')`, house.ID, ownerID); err != nil {
+			return err
+		}
+		_, err = tx.Exec(ctx, `INSERT INTO house_locations (house_id, kind) VALUES ($1, 'fridge'), ($1, 'freezer'), ($1, 'pantry')`, house.ID)
 		return err
 	})
 	return house, err
 }
 
-const houseColumns = `h.id, h.name, h.created_at, m.role,
+const houseColumns = `h.id, h.name, h.created_at, m.role, h.expiring_days,
 	(SELECT count(*) FROM house_members c WHERE c.house_id = h.id)`
 
 func scanHouse(row pgx.Row) (domain.House, error) {
 	var house domain.House
 	var role string
-	err := row.Scan(&house.ID, &house.Name, &house.CreatedAt, &role, &house.MemberCount)
+	err := row.Scan(&house.ID, &house.Name, &house.CreatedAt, &role, &house.ExpiringDays, &house.MemberCount)
 	house.Role = domain.Role(role)
 	return house, err
 }
@@ -67,6 +70,11 @@ func (h *Houses) GetForUser(ctx context.Context, houseID, userID string) (domain
 
 func (h *Houses) Rename(ctx context.Context, houseID, name string) error {
 	_, err := h.DB.Exec(ctx, `UPDATE houses SET name = $2, updated_at = now() WHERE id = $1`, houseID, name)
+	return err
+}
+
+func (h *Houses) SetExpiringDays(ctx context.Context, houseID string, days int) error {
+	_, err := h.DB.Exec(ctx, `UPDATE houses SET expiring_days = $2, updated_at = now() WHERE id = $1`, houseID, days)
 	return err
 }
 

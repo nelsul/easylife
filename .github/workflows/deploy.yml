@@ -39,14 +39,23 @@ jobs:
         env:
           POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
           ACCOUNTS_TOKEN: ${{ secrets.ACCOUNTS_TOKEN }}
+          S3_ENDPOINT: ${{ secrets.S3_ENDPOINT }}
+          S3_ACCESS_KEY: ${{ secrets.S3_ACCESS_KEY }}
+          S3_SECRET_KEY: ${{ secrets.S3_SECRET_KEY }}
+          # Not a secret: as a secret, "easylife" would be masked in every log and in the URL.
+          S3_BUCKET: ${{ vars.S3_BUCKET }}
         run: |
           umask 077
-          for v in POSTGRES_PASSWORD ACCOUNTS_TOKEN; do
+          for v in POSTGRES_PASSWORD ACCOUNTS_TOKEN S3_ENDPOINT S3_ACCESS_KEY S3_SECRET_KEY S3_BUCKET; do
             [ -n "${!v}" ] || { echo "::error::secret $v is empty"; exit 1; }
           done
           {
             printf 'POSTGRES_PASSWORD=%s\n' "$POSTGRES_PASSWORD"
             printf 'ACCOUNTS_TOKEN=%s\n' "$ACCOUNTS_TOKEN"
+            printf 'S3_ENDPOINT=%s\n' "$S3_ENDPOINT"
+            printf 'S3_ACCESS_KEY=%s\n' "$S3_ACCESS_KEY"
+            printf 'S3_SECRET_KEY=%s\n' "$S3_SECRET_KEY"
+            printf 'S3_BUCKET=%s\n' "$S3_BUCKET"
           } > .env
 
       - name: Set up SSH (pinned host key)

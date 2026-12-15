@@ -3,6 +3,7 @@ import SwiftUI
 
 /// The home tab: the app's name, the open house, a greeting and the house's people.
 struct HomeView: View {
+	@Binding var tab: Tab
 	@EnvironmentObject private var model: AppModel
 	@State private var creating = false
 	@State private var inviting: House?
@@ -16,6 +17,9 @@ struct HomeView: View {
 					.foregroundColor(Theme.text)
 				ForEach(model.invites) { invite in
 					InviteCard(invite: invite)
+				}
+				if let store = model.store {
+					HomeSummary(store: store, tab: $tab)
 				}
 				if let house = model.currentHouse {
 					HouseCard(house: house, members: model.members) { inviting = house }
@@ -31,6 +35,7 @@ struct HomeView: View {
 			.padding(.horizontal, 20)
 			.padding(.top, 8)
 		}
+		.tabBarClearance()
 		.background(Theme.bg.ignoresSafeArea())
 		.refreshable { await model.load() }
 		.sheet(isPresented: $creating) { NewHouseView() }
@@ -181,6 +186,63 @@ private struct FirstHouseCard: View {
 			Button("Create house", action: create)
 				.buttonStyle(SoftButtonStyle())
 				.padding(.top, 14)
+		}
+	}
+}
+
+/// The open house at a glance: the list's size, what's in stock, and what's running low or expiring.
+private struct HomeSummary: View {
+	@ObservedObject var store: HouseStore
+	@Binding var tab: Tab
+
+	var body: some View {
+		VStack(spacing: 16) {
+			HStack(spacing: 12) {
+				tile("Shopping list", "\(store.toBuy.count)", "to buy", Theme.sky, Theme.skyInk) { tab = .list }
+				tile("Stock", "\(store.stock.count)", "items", Theme.mint, Theme.mintInk) { tab = .stock }
+			}
+			if !store.lowOrExpiring.isEmpty { attention }
+		}
+	}
+
+	private func tile(_ title: LocalizedStringKey, _ number: String, _ caption: LocalizedStringKey, _ bg: Color, _ fg: Color, action: @escaping () -> Void) -> some View {
+		Button(action: action) {
+			VStack(alignment: .leading, spacing: 2) {
+				Text(title).font(Type.text(13, .semibold)).foregroundColor(fg)
+				Spacer(minLength: 12)
+				Text(verbatim: number).font(Type.display(32)).foregroundColor(Theme.text)
+				Text(caption).font(Type.text(12, .medium)).foregroundColor(fg)
+			}
+			.padding(.horizontal, 16)
+			.padding(.vertical, 14)
+			.frame(maxWidth: .infinity, minHeight: 112, alignment: .leading)
+			.background(bg, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+		}
+		.buttonStyle(.plain)
+	}
+
+	private var attention: some View {
+		let items = Array(store.lowOrExpiring.prefix(4))
+		let missing = store.lowOrExpiring.filter { !store.isOnList($0) }
+		return Card {
+			HStack {
+				Text("Running low or expiring")
+					.font(Type.text(15, .semibold))
+					.foregroundColor(Theme.text)
+				Spacer()
+				Button("See stock") { tab = .stock }
+					.font(Type.text(13, .medium))
+					.foregroundColor(Theme.accent)
+					.frame(minHeight: 44)
+			}
+			ForEach(items) { item in
+				StockRow(item: item, houseID: store.houseID, onList: store.isOnList(item))
+			}
+			if !missing.isEmpty {
+				Button("Put \(missing.count) on the list") { Task { await store.putOnList(missing) } }
+					.buttonStyle(SoftButtonStyle())
+					.padding(.top, 8)
+			}
 		}
 	}
 }

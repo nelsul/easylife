@@ -29,8 +29,10 @@ public struct House: Codable, Sendable, Hashable, Identifiable {
 	public let role: Role
 	public let memberCount: Int
 	public let createdAt: Date
+	/// How many days before its expiry date an item counts as expiring (missing from older APIs).
+	public let expiringDays: Int?
 
-	enum CodingKeys: String, CodingKey { case id, name, role, memberCount = "member_count", createdAt = "created_at" }
+	enum CodingKeys: String, CodingKey { case id, name, role, memberCount = "member_count", createdAt = "created_at", expiringDays = "expiring_days" }
 }
 
 /// Someone in a house (api/API.md, "Member").

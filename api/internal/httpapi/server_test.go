@@ -12,6 +12,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -148,6 +149,32 @@ type testServer struct {
 	as       func(handle string) client
 	accounts fakeAccounts
 	joining  *usecase.Joining
+	stock    *usecase.Stock
+	photos   *fakePhotos
+}
+
+// fakePhotos keeps pictures in memory; their links point at a made-up host.
+type fakePhotos struct {
+	mu   sync.Mutex
+	data map[string][]byte
+}
+
+func (f *fakePhotos) Put(_ context.Context, key string, data []byte, _ string) error {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.data[key] = data
+	return nil
+}
+
+func (f *fakePhotos) URL(_ context.Context, key string) (string, error) {
+	return "https://photos.example.test/" + key, nil
+}
+
+func (f *fakePhotos) Delete(_ context.Context, key string) error {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	delete(f.data, key)
+	return nil
 }
 
 func newTestServer(t *testing.T, handles ...string) func(handle string) client {
@@ -160,7 +187,12 @@ func newTestServerWith(t *testing.T, handles ...string) *testServer {
 	users := &postgres.Users{DB: db}
 	houses := &postgres.Houses{DB: db}
 	joining := &usecase.Joining{Houses: houses, Joins: &postgres.Joins{DB: db}, Accounts: accounts, Users: users}
+	hub := NewHub()
+	photos := &fakePhotos{data: map[string][]byte{}}
+	stock := &usecase.Stock{Houses: houses, Repo: &postgres.Stock{DB: db}, Events: hub, Photos: photos}
 	s := &Server{
+		Stock:     stock,
+		Hub:       hub,
 		Sessions:  &usecase.Sessions{Accounts: accounts, Users: users},
 		Houses:    &usecase.Houses{Repo: houses},
 		Joining:   joining,
@@ -169,7 +201,7 @@ func newTestServerWith(t *testing.T, handles ...string) *testServer {
 	}
 	srv := httptest.NewServer(s.Handler())
 	t.Cleanup(srv.Close)
-	return &testServer{accounts: accounts, joining: joining, as: func(handle string) client {
+	return &testServer{accounts: accounts, joining: joining, stock: stock, photos: photos, as: func(handle string) client {
 		c := client{t: t, url: srv.URL}
 		if handle != "" {
 			c.token = "tok-" + handle
@@ -238,3 +270,5 @@ func TestHouses(t *testing.T) {
 		t.Fatalf("after delete: %d", code)
 	}
 }
+
+func decode(res *http.Response, out any) error { return json.NewDecoder(res.Body).Decode(out) }

@@ -8,5 +8,8 @@
 cd "$(dirname "$0")/api"
 export DATABASE_URL=postgres://easylife:easylife@127.0.0.1:5439/easylife
 export ACCOUNTS_INTERNAL_URL=http://127.0.0.1:8093 ACCOUNTS_TOKEN=dev-internal-token
+# SeaweedFS from docker-compose.dev.yml, standing in for R2.
+export S3_ENDPOINT=127.0.0.1:8339 S3_ACCESS_KEY=easylife S3_SECRET_KEY=easylife-dev-secret
+export S3_BUCKET=easylife S3_USE_SSL=false S3_REGION=us-east-1 S3_CREATE_BUCKET=true
 export ADDR=0.0.0.0:8102 PUBLIC_URL=http://localhost:8102
 exec go run ./cmd/easylife
