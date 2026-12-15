@@ -1,0 +1,64 @@
+# The iOS project, generated with XcodeGen (`xcodegen generate` in ios/). The .xcodeproj is not in git:
+# this file is the source of truth, so agents and people edit text, never project.pbxproj.
+name: EasyLife
+options:
+  bundleIdPrefix: com.nelsul
+  deploymentTarget:
+    iOS: "16.0"
+  createIntermediateGroups: true
+  developmentLanguage: en
+  xcodeVersion: "27.2"
+packages:
+  EasyLifeKit:
+    path: EasyLifeKit
+configFiles:
+  Debug: Config/Debug.xcconfig
+  Release: Config/Release.xcconfig
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor
+    SWIFT_APPROACHABLE_CONCURRENCY: YES
+    SWIFT_STRICT_CONCURRENCY: complete
+    TARGETED_DEVICE_FAMILY: "1"
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    LOCALIZATION_PREFERS_STRING_CATALOGS: YES
+    SWIFT_EMIT_LOC_STRINGS: YES
+targets:
+  EasyLife:
+    type: application
+    platform: iOS
+    sources:
+      - path: EasyLife
+    dependencies:
+      - package: EasyLifeKit
+      # Linked so Xcode's App Intents metadata step finds it instead of warning on every build.
+      - sdk: AppIntents.framework
+    info:
+      path: EasyLife/Info.plist
+      properties:
+        CFBundleDisplayName: EasyLife
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleLocalizations: [en, pt-BR]
+        EasyLifeAPIBaseURL: $(EASYLIFE_API_BASE_URL)
+        AccountsBaseURL: $(ACCOUNTS_BASE_URL)
+        UIAppFonts: [Nunito.ttf, Inter.ttf]
+        ITSAppUsesNonExemptEncryption: false
+        LSRequiresIPhoneOS: true
+        UILaunchScreen:
+          UIColorName: LaunchBackground
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        # iPhone only (TARGETED_DEVICE_FAMILY 1), but the validator asks for every orientation on
+        # iPad unless the app requires full screen.
+        UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.nelsul.easylife
+        PRODUCT_NAME: EasyLife
+        MARKETING_VERSION: "0.1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        CODE_SIGN_STYLE: Automatic

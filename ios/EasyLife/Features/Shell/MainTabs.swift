@@ -1,0 +1,106 @@
+import SwiftUI
+
+enum Tab: Hashable { case home, list, stock, recipes }
+
+/// The app's tabs, under a floating bar with the receipt reader in the middle.
+struct MainTabs: View {
+	@State private var tab: Tab = .home
+	@State private var scanning = false
+
+	var body: some View {
+		ZStack(alignment: .bottom) {
+			Group {
+				switch tab {
+				case .home: HomeView()
+				case .list: ComingSoon(title: "Shopping list")
+				case .stock: ComingSoon(title: "Stock")
+				case .recipes: ComingSoon(title: "Recipes")
+				}
+			}
+			.frame(maxWidth: .infinity, maxHeight: .infinity)
+			// Room for the floating bar, so the last card scrolls clear of it.
+			.safeAreaInset(edge: .bottom) { Color.clear.frame(height: 76) }
+
+			TabBar(tab: $tab, scan: { scanning = true })
+				.padding(.horizontal, 20)
+				.padding(.bottom, 8)
+		}
+		.sheet(isPresented: $scanning) {
+			ComingSoon(title: "Read a receipt")
+				.presentationDetents([.medium])
+		}
+	}
+}
+
+private struct TabBar: View {
+	@Binding var tab: Tab
+	let scan: () -> Void
+
+	var body: some View {
+		HStack {
+			item(.home, "house", "Home")
+			Spacer()
+			item(.list, "checklist", "Shopping list")
+			Spacer()
+			Button(action: scan) {
+				Image(systemName: "doc.text.viewfinder")
+					.font(.system(size: 24, weight: .semibold))
+					.foregroundColor(Theme.onAccent)
+					.frame(width: 56, height: 56)
+					.background(Theme.accent, in: Circle())
+			}
+			.accessibilityLabel(Text("Read a receipt"))
+			Spacer()
+			item(.stock, "shippingbox", "Stock")
+			Spacer()
+			item(.recipes, "fork.knife", "Recipes")
+		}
+		.padding(.horizontal, 8)
+		.frame(height: 68)
+		.modifier(BarBackground())
+	}
+
+	private func item(_ value: Tab, _ icon: String, _ label: LocalizedStringKey) -> some View {
+		let selected = tab == value
+		return Button { tab = value } label: {
+			Image(systemName: icon)
+				.font(.system(size: 21, weight: .semibold))
+				.foregroundColor(selected ? Theme.mintInk : Theme.muted)
+				.frame(width: 54, height: 50)
+				.background(selected ? Theme.mint : .clear, in: Capsule())
+		}
+		.accessibilityLabel(Text(label))
+		.accessibilityAddTraits(selected ? .isSelected : [])
+	}
+}
+
+/// Liquid Glass on iOS 26 and later; a white capsule with a soft shadow before.
+private struct BarBackground: ViewModifier {
+	func body(content: Content) -> some View {
+		if #available(iOS 26, *) {
+			content.glassEffect(.regular, in: Capsule())
+		} else {
+			content
+				.background(Theme.card, in: Capsule())
+				.shadow(color: .black.opacity(0.10), radius: 14, y: 8)
+		}
+	}
+}
+
+/// A tab that isn't built yet.
+struct ComingSoon: View {
+	let title: LocalizedStringKey
+
+	var body: some View {
+		VStack(spacing: 10) {
+			Text(title)
+				.font(Type.display(28))
+				.foregroundColor(Theme.text)
+			Text("Coming soon.")
+				.font(Type.text(16))
+				.foregroundColor(Theme.muted)
+		}
+		.frame(maxWidth: .infinity, maxHeight: .infinity)
+		.background(Theme.bg.ignoresSafeArea())
+	}
+}

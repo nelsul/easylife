@@ -1,0 +1,7 @@
+#include "Base.xcconfig"
+// On a real iPhone, even in Debug: production (localhost there is the phone itself).
+EASYLIFE_API_BASE_URL = https:/$()/easylife.nelsul.com
+ACCOUNTS_BASE_URL = https:/$()/accounts.nelsul.com
+// On the simulator: the local stack (see the root AGENTS.md). The simulator reaches the Mac's localhost.
+EASYLIFE_API_BASE_URL[sdk=iphonesimulator*] = http:/$()/localhost:8102
+ACCOUNTS_BASE_URL[sdk=iphonesimulator*] = http:/$()/localhost:8092
