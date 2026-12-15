@@ -14,7 +14,7 @@ Status: the API and the iOS app have their base: sign-in through the account ser
 | `ios/` | The iOS app (built first). See [ios/README.md](ios/README.md) | Swift 6, SwiftUI, iOS 16+, XcodeGen; `EasyLifeKit` (API, login, Keychain) |
 | `android/` | The Android app (after iOS) | Native; stack not decided yet |
 | `design/` | The app icon and the food icons (below) | SVG |
-| `.github/workflows/` | `ci.yml` (the required `check` job: gofmt, vet, tests with a Postgres, Docker build) | GitHub Actions |
+| `.github/workflows/` | `ci.yml` (the required `check` job: gofmt, vet, tests with a Postgres, Docker build), `deploy.yml` (the API to production) | GitHub Actions |
 
 - **Repo:** `github.com/nelsul/easylife`, **public**, cloned at `~/dev/easylife`.
 - **Production:** `https://easylife.nelsul.com`, on the Hostinger VPS, following the standard in `~/dev/hostinger/README.md` (protected `main`, `check` job, `production` environment, deploy over SSH with a locked key). Ports on the server: API `127.0.0.1:3700`, Postgres `127.0.0.1:5439`.
@@ -50,7 +50,7 @@ Nelson wants to be asked whenever something isn't decided. If a choice isn't wri
 - Work on a branch and open a PR; never push to `main`. Merge with squash.
 - **Merging a PR that touches `api/`, the `Dockerfile`, `docker-compose.yml` or the workflows deploys to production.** Treat a merge as a deploy. Migrations run when the API starts; never run them against production from a laptop.
 - Test locally first (below).
-- There is no deploy yet: the server, the domain and `deploy.yml` are set up when Nelson asks.
+- `deploy.yml` runs CI, ships `api/`, the `Dockerfile`, `docker-compose.yml` and a `.env` built from the `production` environment's secrets (`POSTGRES_PASSWORD`, `ACCOUNTS_TOKEN`, `DEPLOY_*`) to the VPS, where `~/bin/deploy-easylife` rebuilds the containers in `~/apps/easylife`; then it checks `https://easylife.nelsul.com/api/health`. A new secret goes into the workflow's `.env` step and `docker-compose.yml`.
 
 ### Test locally first
 
