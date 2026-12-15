@@ -34,3 +34,25 @@ import Testing
 @Test func unexpectedAnswersBecomeAPIErrors() {
 	#expect(throws: APIError.self) { try HTTP.decode(House.self, from: Data("{}".utf8)) }
 }
+
+@Test func readsTheCodeOfAHouseLink() {
+	#expect(joinCode(from: URL(string: "easylife://join/abcdefgh23")!) == "abcdefgh23")
+	#expect(joinCode(from: URL(string: "https://easylife.nelsul.com/join/abcdefgh23")!) == "abcdefgh23")
+	#expect(joinCode(from: URL(string: "easylife://join/")!) == nil)
+	#expect(joinCode(from: URL(string: "easylife://house/abcdefgh23")!) == nil)
+	#expect(joinCode(from: URL(string: "easylife://join/ab%20cd")!) == nil)
+}
+
+@Test func decodesJoinShapes() throws {
+	let preview = try HTTP.decode(JoinPreview.self, from: Data("""
+	{"house": {"id": "h1", "name": "Apartment", "owner": {"id": "u1", "name": "Ana", "handle": "ana", "avatar_url": ""}, "member_count": 2}, "state": "requested"}
+	""".utf8))
+	#expect(preview.state == .requested && preview.house.owner.handle == "ana" && preview.house.memberCount == 2)
+
+	struct Out: Decodable { let link: HouseLink? }
+	let link = try HTTP.decode(Out.self, from: Data("""
+	{"link": {"code": "abcdefgh23", "url": "https://easylife.nelsul.com/join/abcdefgh23", "expires_at": "2026-12-22T20:00:00Z"}}
+	""".utf8)).link
+	#expect(link?.url.absoluteString == "https://easylife.nelsul.com/join/abcdefgh23")
+	#expect(try HTTP.decode(Out.self, from: Data(#"{"link": null}"#.utf8)).link == nil)
+}

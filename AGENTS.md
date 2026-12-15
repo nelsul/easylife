@@ -24,7 +24,7 @@ Status: the API and the iOS app have their base: sign-in through the account ser
 
 ## Features
 
-- **Houses.** A person creates a house and invites others (family, partner); how people join a house is **not decided yet**. A person can be in **several houses** and switches between them in the app; each house has its own stock, shopping list and spending. Roles: the **owner** invites and removes people and deletes the house; **members** edit stock, the list and receipts.
+- **Houses.** A person creates a house and brings others in (family, partner) in two ways: the owner **invites a friend** (friends from the account service), who **accepts or declines**; or the owner shares the house's **link**, and whoever opens it **asks to join** and the **owner approves**. A link works for **7 days** (a new one replaces it). It opens a page on `easylife.nelsul.com/join/<code>` that hands the code to the app through the `easylife://` scheme (no Universal Links). A person can be in **several houses** and switches between them in the app; each house has its own stock, shopping list and spending. Roles: the **owner** invites and removes people and deletes the house; **members** edit stock, the list and receipts.
 - **Stock** (fridge and pantry). Each item can have quantity, unit and expiry date, **all optional**. Items are added by hand or from a **photo** (of the fridge, pantry or groceries) read by AI.
 - **Food icons.** Every item shows an icon from the app's own set of food icons (flat drawings, a background colour per category), which will keep growing. If none fits, the person picks an **emoji** or uses **their own photo**.
 - **Shopping list**, shared by the house.

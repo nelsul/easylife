@@ -10,6 +10,7 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"strings"
 	"syscall"
 	"time"
 
@@ -25,6 +26,8 @@ type config struct {
 	// The account service's internal API and the token both sides share.
 	AccountsURL   string
 	AccountsToken string
+	// Where people reach the API, for the links the app shares.
+	PublicURL string
 }
 
 func loadConfig() (config, error) {
@@ -33,6 +36,10 @@ func loadConfig() (config, error) {
 		DatabaseURL:   os.Getenv("DATABASE_URL"),
 		AccountsURL:   os.Getenv("ACCOUNTS_INTERNAL_URL"),
 		AccountsToken: os.Getenv("ACCOUNTS_TOKEN"),
+		PublicURL:     strings.TrimRight(os.Getenv("PUBLIC_URL"), "/"),
+	}
+	if c.PublicURL == "" {
+		c.PublicURL = "https://easylife.nelsul.com"
 	}
 	if c.Addr == "" {
 		c.Addr = ":8080"
@@ -71,10 +78,15 @@ func run(log *slog.Logger) error {
 		return fmt.Errorf("migrate: %w", err)
 	}
 
+	directory := accounts.New(cfg.AccountsURL, cfg.AccountsToken)
+	users := &postgres.Users{DB: db}
+	houses := &postgres.Houses{DB: db}
 	api := &httpapi.Server{
-		Sessions: &usecase.Sessions{Accounts: accounts.New(cfg.AccountsURL, cfg.AccountsToken), Users: &postgres.Users{DB: db}},
-		Houses:   &usecase.Houses{Repo: &postgres.Houses{DB: db}},
-		Log:      log,
+		Sessions:  &usecase.Sessions{Accounts: directory, Users: users},
+		Houses:    &usecase.Houses{Repo: houses},
+		Joining:   &usecase.Joining{Houses: houses, Joins: &postgres.Joins{DB: db}, Accounts: directory, Users: users},
+		PublicURL: cfg.PublicURL,
+		Log:       log,
 	}
 	srv := &http.Server{Addr: cfg.Addr, Handler: api.Handler(), ReadHeaderTimeout: 10 * time.Second}
 	go func() {

@@ -18,6 +18,9 @@ Apps on people's phones run older versions: **add fields, never rename or remove
 | `owner_only` | 403 | Only the house's owner may do this |
 | `owner_cannot_leave` | 409 | The owner tried to leave their own house |
 | `house_name` | 400 | A house name must have 1 to 60 characters |
+| `not_friends` | 403 | Only friends (at the account service) can be invited |
+| `already_member` | 409 | The person is already in the house |
+| `link_expired` | 410 | The link is older than 7 days, or the owner made a new one |
 | `bad_request` | 400 | The body isn't valid JSON |
 | `server` | 500 | Something failed on the server |
 
@@ -30,6 +33,12 @@ Apps on people's phones run older versions: **add fields, never rename or remove
 **House**: `{"id", "name", "role", "member_count", "created_at"}`. `role` is the caller's: `owner` or `member`.
 
 **Member**: a Person plus `{"role", "joined_at"}`.
+
+**HouseCard**: what someone outside a house may see of it: `{"id", "name", "owner": Person, "member_count"}`.
+
+**JoinState**: where someone stands with a house: `none`, `invited` (the owner invited them), `requested` (they asked through the link) or `member`.
+
+**Link**: `{"code", "url", "expires_at"}`. `url` is `https://easylife.nelsul.com/join/<code>`: a page that hands the code to the app as `easylife://join/<code>`.
 
 ## Endpoints
 
@@ -62,3 +71,65 @@ Owner only. Deletes the house and everything in it. `204`.
 
 ### `DELETE /houses/{id}/members/{userId}`
 With the caller's own id: leave the house (members only; the owner gets `owner_cannot_leave`). With someone else's id: remove them (owner only). `204`.
+
+## Joining a house
+
+People get into a house in two ways:
+
+- **Invite**: the owner invites one of their friends (at the account service). The friend sees the invite and accepts or declines.
+- **Link**: the owner shares the house's link. Whoever opens it, signed in, asks to join, and the owner approves or declines. A link works for 7 days; a new link replaces the old one.
+
+When both sides already want it, the person is let in at once: inviting someone who asked through the link, or someone invited opening the link.
+
+### The owner's side
+
+#### `GET /houses/{id}/friends`
+`{"friends": [{"account_id", "name", "handle", "avatar_url", "state"}]}`: the owner's friends, each with their JoinState in this house. Owner only.
+
+#### `POST /houses/{id}/invites`
+Body `{"account_id"}` (a friend's account id, from the list above). `{"person": Person, "state"}`: `invited`, or `member` when they had already asked through the link. Owner only.
+
+#### `DELETE /houses/{id}/invites/{userId}`
+Takes back an unanswered invite (`userId` is the Person id from `/waiting`). `204`. Owner only.
+
+#### `GET /houses/{id}/waiting`
+`{"invites": [Person + "created_at"], "requests": [Person + "created_at"]}`: unanswered invites and requests, oldest first. Owner only.
+
+#### `POST /houses/{id}/requests/{userId}/approve`
+Lets in someone who asked through the link. `204`. Owner only.
+
+#### `DELETE /houses/{id}/requests/{userId}`
+Turns a request down. `204`. Owner only.
+
+#### `GET /houses/{id}/link`
+`{"link": Link}`, or `{"link": null}` when there is none or it expired. Owner only.
+
+#### `POST /houses/{id}/link`
+Makes a new link, valid for 7 days; the old one stops working. `201` with the Link. Owner only.
+
+#### `DELETE /houses/{id}/link`
+Turns the link off. `204`. Owner only.
+
+### The other side
+
+#### `GET /invites`
+`{"invites": [{"house": HouseCard, "invited_by": Person, "created_at"}]}`: the caller's unanswered invites, newest first.
+
+#### `POST /invites/{houseId}/accept`
+Joins the house. `200` with the House.
+
+#### `DELETE /invites/{houseId}`
+Declines the invite. `204`.
+
+#### `GET /join/{code}`
+`{"house": HouseCard, "state"}`: the link's house and where the caller stands. `link_expired` when the link no longer works (members and invited people still get the card).
+
+#### `POST /join/{code}`
+Asks to join. Same answer as above, with `state` `requested` (or `member`, when the caller was already invited).
+
+#### `DELETE /requests/{houseId}`
+Takes back the caller's own request. `204`.
+
+### The link's page
+
+`GET https://easylife.nelsul.com/join/{code}` (outside `/api`, no login) is an HTML page, in Portuguese or English by `Accept-Language`, with a button that opens `easylife://join/{code}` in the app. It says nothing about the house.

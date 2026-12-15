@@ -9,6 +9,10 @@ final class AppModel: ObservableObject {
 	@Published private(set) var me: Person?
 	@Published private(set) var houses: [House] = []
 	@Published private(set) var members: [Member] = []
+	/// Houses the person was invited to and hasn't answered.
+	@Published private(set) var invites: [HouseInvite] = []
+	/// A link's code waiting to be shown: opened while signed out, or just now.
+	@Published var joinCode: String?
 	@Published var error: String?
 	/// The open house, kept between launches.
 	@Published var currentHouseID: String? {
@@ -36,7 +40,8 @@ final class AppModel: ObservableObject {
 		do {
 			async let person = API.me()
 			async let list = API.houses()
-			(me, houses) = try await (person, list)
+			async let waiting = API.myInvites()
+			(me, houses, invites) = try await (person, list, waiting)
 			phase = .signedIn
 			await loadMembers()
 		} catch let e as APIError where e.isUnauthorized {
@@ -70,11 +75,52 @@ final class AppModel: ObservableObject {
 		await open(house)
 	}
 
+	/// A house's link was opened (easylife://join/<code>).
+	func open(_ url: URL) {
+		if let code = EasyLifeKit.joinCode(from: url) { joinCode = code }
+	}
+
+	/// After joining a house (an invite accepted, a link that let the person in): show it.
+	func joined(_ houseID: String) async {
+		invites.removeAll { $0.house.id == houseID }
+		do { houses = try await API.houses() } catch {
+			if !HTTP.cancelled(error) { self.error = error.localizedDescription }
+		}
+		if let house = houses.first(where: { $0.id == houseID }) { await open(house) }
+	}
+
+	func accept(_ invite: HouseInvite) async {
+		do {
+			_ = try await API.acceptInvite(to: invite.house.id)
+			await joined(invite.house.id)
+		} catch {
+			if !HTTP.cancelled(error) { self.error = error.localizedDescription }
+		}
+	}
+
+	func decline(_ invite: HouseInvite) async {
+		do {
+			try await API.declineInvite(to: invite.house.id)
+			invites.removeAll { $0.id == invite.id }
+		} catch {
+			if !HTTP.cancelled(error) { self.error = error.localizedDescription }
+		}
+	}
+
+	/// Members change when the owner lets people in from the people screen.
+	func refreshHouse() async {
+		do { houses = try await API.houses() } catch {
+			if !HTTP.cancelled(error) { self.error = error.localizedDescription }
+		}
+		await loadMembers()
+	}
+
 	func signOut() async {
 		await Accounts.logout()
 		me = nil
 		houses = []
 		members = []
+		invites = []
 		phase = .signedOut
 	}
 }
