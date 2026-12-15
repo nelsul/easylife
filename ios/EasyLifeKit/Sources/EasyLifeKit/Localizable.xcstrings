@@ -1,0 +1,18 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "No connection. Try again in a moment." : {
+      "localizations" : { "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Sem conexão. Tente de novo em instantes." } } }
+    },
+    "Something went wrong (%lld)." : {
+      "localizations" : { "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Algo deu errado (%lld)." } } }
+    },
+    "The sign-in didn't return a session. Update the app." : {
+      "localizations" : { "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "O login não devolveu uma sessão. Atualize o app." } } }
+    },
+    "Unexpected answer from the server. Update the app." : {
+      "localizations" : { "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Resposta inesperada do servidor. Atualize o app." } } }
+    }
+  },
+  "version" : "1.0"
+}

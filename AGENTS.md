@@ -6,12 +6,12 @@ Guide for AI coding agents working in this repo.
 
 **EasyLife** helps a household with its groceries: what is still in the fridge and pantry, what to buy at the market, how much each thing cost at each market, what to cook with what's at home, and photos of the food people made and ate, shared with friends like a WhatsApp status. The owner is Nelson.
 
-Status: the API has its base (login through the account service, houses and members). The design is on a claude.ai canvas; its page with the mix of proposals A and B is the **approved** look. The app icon is chosen (below).
+Status: the API and the iOS app have their base: sign-in through the account service, houses and their members. The design is on a claude.ai canvas; its page with the mix of proposals A and B is the **approved** look. The app icon is chosen (below).
 
 | Part | What | Stack |
 |---|---|---|
 | `api/` | JSON API. The contract with the apps is [api/API.md](api/API.md) | Go, chi, pgx, PostgreSQL 17, Clean Architecture (below) |
-| `ios/` | The iOS app (built first) | Swift, SwiftUI, iOS 16+ |
+| `ios/` | The iOS app (built first). See [ios/README.md](ios/README.md) | Swift 6, SwiftUI, iOS 16+, XcodeGen; `EasyLifeKit` (API, login, Keychain) |
 | `android/` | The Android app (after iOS) | Native; stack not decided yet |
 | `design/` | The app icon and the food icons (below) | SVG |
 | `.github/workflows/` | `ci.yml` (the required `check` job: gofmt, vet, tests with a Postgres, Docker build) | GitHub Actions |
@@ -20,7 +20,7 @@ Status: the API has its base (login through the account service, houses and memb
 - **Production:** `https://easylife.nelsul.com`, on the Hostinger VPS, following the standard in `~/dev/hostinger/README.md` (protected `main`, `check` job, `production` environment, deploy over SSH with a locked key). Ports on the server: API `127.0.0.1:3700`, Postgres `127.0.0.1:5439`.
 - **Storage:** a Cloudflare R2 bucket (S3 API) for food photos and receipt photos.
 - **Login, profiles and friends:** the shared account service, **accounts.nelsul.com** (`github.com/nelsul/accounts`). The app logs in there and sends its session as `Authorization: Bearer`; the API asks the account service's internal API whose session it is and keeps a local `users` row per account. Friends come from there too. Never store passwords, login codes or profile edits here. `~/dev/albums/api/accounts.go` is a working example.
-- **Email:** none for now. Login codes are sent by the account service.
+- **Email:** none for now. Login codes are sent by the account service. It doesn't know the app id `easylife` yet (its login email is the plain one), and its messages are only in Portuguese.
 
 ## Features
 
@@ -103,6 +103,9 @@ Other API rules:
 ### iOS
 
 - **One app.** **iOS 16 is the floor**: `ObservableObject` (no `@Observable`), no SwiftData, no `#Preview`; anything newer goes behind `if #available`, so recent iPhones get the iOS 26/27 features (Liquid Glass and newer APIs) and older ones a fallback.
+- Bundle id `com.nelsul.easylife`. Edit `ios/project.yml`, never the generated `.xcodeproj`; run `xcodegen generate` after.
+- Verify with `swift test` in `ios/EasyLifeKit`, a build of the `EasyLife` scheme with **zero warnings**, then the app on the iPhone SE simulator (375×667 pt) against the local stack, with a screenshot, in light and dark.
+- Fonts: **Nunito** and **Inter** are bundled (SIL OFL, licences next to them in `ios/EasyLife/Resources/Fonts/`).
 - Never log or print the session token; keep it in the Keychain.
 - Never edit signing or the team ID, and add or change capabilities only when Nelson asks.
 

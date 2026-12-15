@@ -1,0 +1,3 @@
+#include "Base.xcconfig"
+EASYLIFE_API_BASE_URL = https:/$()/easylife.nelsul.com
+ACCOUNTS_BASE_URL = https:/$()/accounts.nelsul.com
