@@ -1,6 +1,16 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "%@ invited you to %@": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ convidou você para %2$@"
+          }
+        }
+      }
+    },
     "%lld people in this house": {
       "localizations": {
         "en": {
@@ -61,12 +71,72 @@
         }
       }
     },
+    "Approve": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aprovar"
+          }
+        }
+      }
+    },
+    "Ask to join": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pedir para entrar"
+          }
+        }
+      }
+    },
+    "Ask to join, and the house's owner lets you in.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Peça para entrar, e o dono da casa libera."
+          }
+        }
+      }
+    },
+    "Asking to join": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pedindo para entrar"
+          }
+        }
+      }
+    },
     "Cancel": {
       "localizations": {
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Cancelar"
+          }
+        }
+      }
+    },
+    "Cancels the invite": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancela o convite"
+          }
+        }
+      }
+    },
+    "Close": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fechar"
           }
         }
       }
@@ -91,12 +161,52 @@
         }
       }
     },
+    "Create link": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Criar link"
+          }
+        }
+      }
+    },
     "Create your first house": {
       "localizations": {
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Crie sua primeira casa"
+          }
+        }
+      }
+    },
+    "Decline": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recusar"
+          }
+        }
+      }
+    },
+    "Done": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OK"
+          }
+        }
+      }
+    },
+    "Friends": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Amigos"
           }
         }
       }
@@ -151,6 +261,86 @@
         }
       }
     },
+    "In the house": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Na casa"
+          }
+        }
+      }
+    },
+    "Invite": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Convidar"
+          }
+        }
+      }
+    },
+    "Invite people": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chamar pessoas"
+          }
+        }
+      }
+    },
+    "Invited": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Convidado"
+          }
+        }
+      }
+    },
+    "Join": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entrar"
+          }
+        }
+      }
+    },
+    "Join %@ on EasyLife": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entre na casa %@ no EasyLife"
+          }
+        }
+      }
+    },
+    "Join a house": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entrar numa casa"
+          }
+        }
+      }
+    },
+    "Link": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Link"
+          }
+        }
+      }
+    },
     "Member": {
       "localizations": {
         "pt-BR": {
@@ -171,12 +361,42 @@
         }
       }
     },
+    "New link": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Novo link"
+          }
+        }
+      }
+    },
+    "Open house": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir a casa"
+          }
+        }
+      }
+    },
     "Owner": {
       "localizations": {
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Dono"
+          }
+        }
+      }
+    },
+    "Owner: %@": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dono: %@"
           }
         }
       }
@@ -211,12 +431,32 @@
         }
       }
     },
+    "Request sent. The house's owner needs to approve it.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pedido enviado. O dono da casa precisa aprovar."
+          }
+        }
+      }
+    },
     "Send code": {
       "localizations": {
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Enviar código"
+          }
+        }
+      }
+    },
+    "Share": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compartilhar"
           }
         }
       }
@@ -271,6 +511,16 @@
         }
       }
     },
+    "The owner already invited you: you can come in.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O dono já convidou você: pode entrar."
+          }
+        }
+      }
+    },
     "Use another email": {
       "localizations": {
         "pt-BR": {
@@ -291,12 +541,62 @@
         }
       }
     },
+    "Whoever opens it asks to join, and you approve. It works for 7 days.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quem abrir pede para entrar, e você aprova. Vale por 7 dias."
+          }
+        }
+      }
+    },
+    "Withdraw request": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desistir do pedido"
+          }
+        }
+      }
+    },
+    "Works until %@": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vale até %@"
+          }
+        }
+      }
+    },
+    "You're already in this house.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Você já está nesta casa."
+          }
+        }
+      }
+    },
     "Your email": {
       "localizations": {
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Seu e-mail"
+          }
+        }
+      }
+    },
+    "Your friends on your nelsul.com account show up here.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os amigos da sua conta nelsul.com aparecem aqui."
           }
         }
       }

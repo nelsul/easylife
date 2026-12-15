@@ -20,7 +20,10 @@ import (
 type Server struct {
 	Sessions *usecase.Sessions
 	Houses   *usecase.Houses
-	Log      *slog.Logger
+	Joining  *usecase.Joining
+	// PublicURL is where the API is reached from outside (https://easylife.nelsul.com), for links.
+	PublicURL string
+	Log       *slog.Logger
 }
 
 var errBadRequest = &domain.Error{Code: "bad_request"}
@@ -29,6 +32,8 @@ var errBadRequest = &domain.Error{Code: "bad_request"}
 func (s *Server) Handler() http.Handler {
 	r := chi.NewRouter()
 	r.Use(middleware.RealIP, middleware.Recoverer)
+	// The page a house's link opens; it hands the code to the app.
+	r.Get("/join/{code}", s.handleJoinPage)
 	r.Route("/api", func(r chi.Router) {
 		r.Use(middleware.Logger, middleware.Compress(5, "application/json"))
 		r.Get("/health", func(w http.ResponseWriter, r *http.Request) { writeJSON(w, 200, map[string]bool{"ok": true}) })
@@ -45,6 +50,25 @@ func (s *Server) Handler() http.Handler {
 			r.Delete("/houses/{id}", s.handleDeleteHouse)
 			r.Get("/houses/{id}/members", s.handleListMembers)
 			r.Delete("/houses/{id}/members/{userId}", s.handleRemoveMember)
+
+			// Joining, owner's side: invites to friends, the link and the requests it brings.
+			r.Get("/houses/{id}/friends", s.handleHouseFriends)
+			r.Post("/houses/{id}/invites", s.handleInvite)
+			r.Delete("/houses/{id}/invites/{userId}", s.handleCancelInvite)
+			r.Get("/houses/{id}/waiting", s.handleWaiting)
+			r.Post("/houses/{id}/requests/{userId}/approve", s.handleApproveRequest)
+			r.Delete("/houses/{id}/requests/{userId}", s.handleDeclineRequest)
+			r.Get("/houses/{id}/link", s.handleGetLink)
+			r.Post("/houses/{id}/link", s.handleNewLink)
+			r.Delete("/houses/{id}/link", s.handleDeleteLink)
+
+			// Joining, the other side: answering invites and asking through a link.
+			r.Get("/invites", s.handleMyInvites)
+			r.Post("/invites/{houseId}/accept", s.handleAcceptInvite)
+			r.Delete("/invites/{houseId}", s.handleDeclineInvite)
+			r.Get("/join/{code}", s.handlePreviewJoin)
+			r.Post("/join/{code}", s.handleRequestJoin)
+			r.Delete("/requests/{houseId}", s.handleWithdrawRequest)
 		})
 	})
 	return r

@@ -10,6 +10,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
+	"net/url"
 	"strings"
 	"sync"
 	"time"
@@ -86,7 +87,8 @@ func (c *Client) Session(ctx context.Context, token string) (*domain.Account, er
 		if err := json.NewDecoder(res.Body).Decode(&a); err != nil {
 			return nil, fmt.Errorf("accounts session: %w", err)
 		}
-		out = &domain.Account{ID: a.ID, Email: a.Email, Name: a.Name, Handle: a.Handle, AvatarURL: a.AvatarURL, UpdatedAt: a.UpdatedAt}
+		acc := a.domain()
+		out = &acc
 	case http.StatusUnauthorized:
 		// No such session: cached too, so a bad token doesn't hit the service every time.
 	default:
@@ -100,6 +102,77 @@ func (c *Client) Session(ctx context.Context, token string) (*domain.Account, er
 	c.sessions[key] = cached{account: out, until: time.Now().Add(sessionCacheTTL)}
 	c.mu.Unlock()
 	return out, nil
+}
+
+// get asks the internal API for path and decodes a 200 into out; other statuses come back as is.
+func (c *Client) get(ctx context.Context, path string, out any) (int, error) {
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, c.base+path, nil)
+	if err != nil {
+		return 0, err
+	}
+	req.Header.Set("Authorization", "Bearer "+c.token)
+	res, err := c.http.Do(req)
+	if err != nil {
+		return 0, fmt.Errorf("accounts %s: %w", path, err)
+	}
+	defer res.Body.Close()
+	if res.StatusCode != http.StatusOK {
+		return res.StatusCode, nil
+	}
+	return res.StatusCode, json.NewDecoder(res.Body).Decode(out)
+}
+
+func (a account) domain() domain.Account {
+	return domain.Account{ID: a.ID, Email: a.Email, Name: a.Name, Handle: a.Handle, AvatarURL: a.AvatarURL, UpdatedAt: a.UpdatedAt}
+}
+
+func (c *Client) ByID(ctx context.Context, accountID string) (*domain.Account, error) {
+	var a account
+	status, err := c.get(ctx, "/internal/accounts/"+url.PathEscape(accountID), &a)
+	switch {
+	case err != nil:
+		return nil, err
+	case status == http.StatusNotFound:
+		return nil, nil
+	case status != http.StatusOK:
+		return nil, fmt.Errorf("accounts %s: status %d", accountID, status)
+	}
+	acc := a.domain()
+	return &acc, nil
+}
+
+func (c *Client) Friends(ctx context.Context, accountID string) ([]domain.Account, error) {
+	var list []account
+	status, err := c.get(ctx, "/internal/accounts/"+url.PathEscape(accountID)+"/friends", &list)
+	switch {
+	case err != nil:
+		return nil, err
+	case status == http.StatusNotFound:
+		return nil, nil
+	case status != http.StatusOK:
+		return nil, fmt.Errorf("accounts friends: status %d", status)
+	}
+	out := make([]domain.Account, len(list))
+	for i, a := range list {
+		out[i] = a.domain()
+	}
+	return out, nil
+}
+
+func (c *Client) AreFriends(ctx context.Context, a, b string) (bool, error) {
+	var out struct {
+		Friends bool `json:"friends"`
+	}
+	status, err := c.get(ctx, "/internal/friends?"+url.Values{"a": {a}, "b": {b}}.Encode(), &out)
+	switch {
+	case err != nil:
+		return false, err
+	case status == http.StatusBadRequest:
+		return false, nil
+	case status != http.StatusOK:
+		return false, fmt.Errorf("accounts are-friends: status %d", status)
+	}
+	return out.Friends, nil
 }
 
 func (c *Client) Forget(token string) {

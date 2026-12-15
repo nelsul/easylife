@@ -129,8 +129,11 @@ type stubAccounts struct {
 	err error
 }
 
-func (s stubAccounts) Session(context.Context, string) (*domain.Account, error) { return s.acc, s.err }
-func (s stubAccounts) Forget(string)                                            {}
+func (s stubAccounts) Session(context.Context, string) (*domain.Account, error)  { return s.acc, s.err }
+func (s stubAccounts) Forget(string)                                             {}
+func (s stubAccounts) ByID(context.Context, string) (*domain.Account, error)     { return nil, nil }
+func (s stubAccounts) Friends(context.Context, string) ([]domain.Account, error) { return nil, nil }
+func (s stubAccounts) AreFriends(context.Context, string, string) (bool, error)  { return false, nil }
 
 type stubUsers struct{}
 

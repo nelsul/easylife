@@ -78,6 +78,40 @@ func (f fakeAccounts) Session(_ context.Context, token string) (*domain.Account,
 }
 func (f fakeAccounts) Forget(string) {}
 
+func (f fakeAccounts) ByID(_ context.Context, id string) (*domain.Account, error) {
+	for _, a := range f {
+		if a.ID == id {
+			return a, nil
+		}
+	}
+	return nil, nil
+}
+
+// Friends: everyone is friends with everyone, except "zoe", who has no friends.
+func (f fakeAccounts) Friends(ctx context.Context, id string) ([]domain.Account, error) {
+	me, _ := f.ByID(ctx, id)
+	var out []domain.Account
+	for _, a := range f {
+		if me != nil && a.ID != id && me.Handle != "zoe" && a.Handle != "zoe" {
+			out = append(out, *a)
+		}
+	}
+	return out, nil
+}
+
+func (f fakeAccounts) AreFriends(ctx context.Context, a, b string) (bool, error) {
+	list, _ := f.Friends(ctx, a)
+	for _, x := range list {
+		if x.ID == b {
+			return true, nil
+		}
+	}
+	return false, nil
+}
+
+// account is a test person's account id.
+func (f fakeAccounts) account(handle string) string { return f["tok-"+handle].ID }
+
 type client struct {
 	t     *testing.T
 	url   string
@@ -110,22 +144,38 @@ func (c client) do(method, path string, body, out any) int {
 	return res.StatusCode
 }
 
+type testServer struct {
+	as       func(handle string) client
+	accounts fakeAccounts
+	joining  *usecase.Joining
+}
+
 func newTestServer(t *testing.T, handles ...string) func(handle string) client {
+	return newTestServerWith(t, handles...).as
+}
+
+func newTestServerWith(t *testing.T, handles ...string) *testServer {
 	db := testDB(t)
+	accounts := newFakeAccounts(handles...)
+	users := &postgres.Users{DB: db}
+	houses := &postgres.Houses{DB: db}
+	joining := &usecase.Joining{Houses: houses, Joins: &postgres.Joins{DB: db}, Accounts: accounts, Users: users}
 	s := &Server{
-		Sessions: &usecase.Sessions{Accounts: newFakeAccounts(handles...), Users: &postgres.Users{DB: db}},
-		Houses:   &usecase.Houses{Repo: &postgres.Houses{DB: db}},
-		Log:      slog.New(slog.NewTextHandler(io.Discard, nil)),
+		Sessions:  &usecase.Sessions{Accounts: accounts, Users: users},
+		Houses:    &usecase.Houses{Repo: houses},
+		Joining:   joining,
+		PublicURL: "https://easylife.example.test",
+		Log:       slog.New(slog.NewTextHandler(io.Discard, nil)),
 	}
 	srv := httptest.NewServer(s.Handler())
 	t.Cleanup(srv.Close)
-	return func(handle string) client {
+	return &testServer{accounts: accounts, joining: joining, as: func(handle string) client {
 		c := client{t: t, url: srv.URL}
 		if handle != "" {
 			c.token = "tok-" + handle
 		}
 		return c
-	}
+	}}
 }
 
 func TestHouses(t *testing.T) {

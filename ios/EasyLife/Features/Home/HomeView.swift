@@ -5,6 +5,7 @@ import SwiftUI
 struct HomeView: View {
 	@EnvironmentObject private var model: AppModel
 	@State private var creating = false
+	@State private var inviting: House?
 
 	var body: some View {
 		ScrollView {
@@ -13,8 +14,11 @@ struct HomeView: View {
 				Text("Hi, \(model.me?.firstName ?? "")")
 					.font(Type.display(32))
 					.foregroundColor(Theme.text)
+				ForEach(model.invites) { invite in
+					InviteCard(invite: invite)
+				}
 				if let house = model.currentHouse {
-					HouseCard(house: house, members: model.members)
+					HouseCard(house: house, members: model.members) { inviting = house }
 				} else {
 					FirstHouseCard { creating = true }
 				}
@@ -30,6 +34,7 @@ struct HomeView: View {
 		.background(Theme.bg.ignoresSafeArea())
 		.refreshable { await model.load() }
 		.sheet(isPresented: $creating) { NewHouseView() }
+		.sheet(item: $inviting) { PeopleView(house: $0) }
 	}
 
 	private var header: some View {
@@ -89,6 +94,7 @@ struct HomeView: View {
 private struct HouseCard: View {
 	let house: House
 	let members: [Member]
+	let invite: () -> Void
 
 	var body: some View {
 		Card {
@@ -109,20 +115,52 @@ private struct HouseCard: View {
 				.foregroundColor(Theme.muted)
 				.padding(.top, 4)
 			ForEach(members) { m in
-				HStack(spacing: 12) {
-					Avatar(name: m.name.isEmpty ? m.handle : m.name, size: 36)
-					VStack(alignment: .leading, spacing: 2) {
-						Text(m.name.isEmpty ? m.handle : m.name)
-							.font(Type.text(15, .medium))
-							.foregroundColor(Theme.text)
-						Text(verbatim: "@\(m.handle)")
-							.font(Type.text(13))
-							.foregroundColor(Theme.muted)
-					}
-				}
-				.frame(minHeight: 52)
+				PersonRow(name: m.name, handle: m.handle)
 			}
 			.padding(.top, 8)
+			if house.role == .owner {
+				Button(action: invite) { Label("Invite people", systemImage: "person.badge.plus") }
+					.buttonStyle(SoftButtonStyle())
+					.padding(.top, 10)
+			}
+		}
+	}
+}
+
+/// A house the person was invited to: accept or decline.
+private struct InviteCard: View {
+	let invite: HouseInvite
+	@EnvironmentObject private var model: AppModel
+	@State private var busy = false
+
+	var body: some View {
+		Card {
+			Text("\(invite.invitedBy.firstName) invited you to \(invite.house.name)")
+				.font(Type.display(19))
+				.foregroundColor(Theme.text)
+			Text("\(invite.house.memberCount) people in this house")
+				.font(Type.text(14))
+				.foregroundColor(Theme.muted)
+				.padding(.top, 2)
+			HStack(spacing: 10) {
+				Button("Decline") { run { await model.decline(invite) } }
+					.font(Type.text(15, .semibold))
+					.foregroundColor(Theme.muted)
+					.frame(maxWidth: .infinity, minHeight: 46)
+					.background(Theme.field, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+				Button("Join") { run { await model.accept(invite) } }
+					.buttonStyle(SoftButtonStyle())
+			}
+			.disabled(busy)
+			.padding(.top, 12)
+		}
+	}
+
+	private func run(_ work: @escaping () async -> Void) {
+		busy = true
+		Task {
+			await work()
+			busy = false
 		}
 	}
 }

@@ -21,6 +21,9 @@ var messages = map[string]message{
 	domain.ErrOwnerOnly.Code:           {403, "Só o dono da casa pode fazer isso.", "Only the house's owner can do that."},
 	domain.ErrOwnerCannotLeave.Code:    {409, "O dono não pode sair da própria casa. Para encerrá-la, apague a casa.", "The owner can't leave their own house. To close it, delete the house."},
 	domain.ErrHouseName.Code:           {400, "Dê um nome à casa, com até 60 letras.", "Give the house a name of up to 60 characters."},
+	domain.ErrNotFriends.Code:          {403, "Você só pode convidar amigos.", "You can only invite friends."},
+	domain.ErrAlreadyMember.Code:       {409, "Essa pessoa já está na casa.", "They're already in this house."},
+	domain.ErrLinkExpired.Code:         {410, "Esse link não vale mais. Peça um novo ao dono da casa.", "This link no longer works. Ask the house's owner for a new one."},
 	"bad_request":                      {400, "Pedido inválido.", "Invalid request."},
 	"server":                           {500, "Algo deu errado do nosso lado. Tente de novo.", "Something went wrong on our side. Try again."},
 }

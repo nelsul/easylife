@@ -41,6 +41,10 @@ targets:
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleLocalizations: [en, pt-BR]
+        # A house's link opens a page on easylife.nelsul.com that hands the code to the app here.
+        CFBundleURLTypes:
+          - CFBundleURLName: com.nelsul.easylife
+            CFBundleURLSchemes: [easylife]
         EasyLifeAPIBaseURL: $(EASYLIFE_API_BASE_URL)
         AccountsBaseURL: $(ACCOUNTS_BASE_URL)
         UIAppFonts: [Nunito.ttf, Inter.ttf]

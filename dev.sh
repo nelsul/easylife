@@ -8,5 +8,5 @@
 cd "$(dirname "$0")/api"
 export DATABASE_URL=postgres://easylife:easylife@127.0.0.1:5439/easylife
 export ACCOUNTS_INTERNAL_URL=http://127.0.0.1:8093 ACCOUNTS_TOKEN=dev-internal-token
-export ADDR=0.0.0.0:8102
+export ADDR=0.0.0.0:8102 PUBLIC_URL=http://localhost:8102
 exec go run ./cmd/easylife
