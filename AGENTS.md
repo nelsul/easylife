@@ -6,7 +6,7 @@ Guide for AI coding agents working in this repo.
 
 **EasyLife** helps a household with its groceries: what is still in the fridge and pantry, what to buy at the market, how much each thing cost at each market, what to cook with what's at home, and photos of the food people made and ate, shared with friends like a WhatsApp status. The owner is Nelson.
 
-Status: built so far, in the API and the iOS app: sign-in through the account service, houses and their members (invites and links), the stock and the shopping list (live between the house's people), places, food icons and item photos. The design is on a claude.ai canvas; its page with the mix of proposals A and B is the **approved** look. The app icon is chosen (below).
+Status: built so far, in the API and the iOS app: sign-in through the account service, houses and their members (invites and links), the stock and the shopping list (live between the house's people), places, food icons and item photos, receipts and prices, stock from a photo, push notifications and recipes. The design is on a claude.ai canvas; its page with the mix of proposals A and B is the **approved** look. The app icon is chosen (below).
 
 | Part | What | Stack |
 |---|---|---|
@@ -38,7 +38,11 @@ Status: built so far, in the API and the iOS app: sign-in through the account se
   - **Recipe admins** approve or decline a recipe as a whole (text and photos) to make it **public**. They can also delete recipes that make no sense.
   - People in the **same house** as the author always see the author's recipes, whether pending, approved or declined.
   - **AI recipes** go to the admins' approval queue like any other.
-  - Nelson is the first admin (set by configuration); admins can make other people admins in the app.
+  - Nelson (`@nelsul`) is the first admin, set by configuration (`RECIPE_ADMINS`, handles); admins can make other people admins in the app.
+  - **Editing** a recipe sends it back to approval: it leaves the public list until an admin approves it again (its house still sees it). Adding a photo does too.
+  - An AI recipe's author is **the person who asked** for it, marked as made by AI; they can edit it and add photos.
+  - **Suggestions** rank recipes by how many of their ingredients the house has, say what's missing, and offer to put the missing ones on the shopping list.
+  - Up to **10 photos** per recipe.
 - **Food status.** Photos of food people made or ate, visible to friends for **24 hours**, like a WhatsApp status. Each person has a saved list of friends who can see their posts, and can change who sees a single post.
 
 ## Rules
@@ -100,7 +104,7 @@ In the code:
 | `api/cmd/easylife/` | `main`: reads the config and wires adapters into use cases |
 
 | `api/internal/adapter/s3/` | Pictures in the R2 bucket (SeaweedFS locally) |
-| `api/internal/adapter/gemini/` | The AI provider: receipts (photo and NFC-e text), with a JSON Schema for each answer |
+| `api/internal/adapter/gemini/` | The AI provider: receipts (photo and NFC-e text), stock photos and recipes, with a JSON Schema for each answer |
 | `api/internal/adapter/sefaz/` | NFC-e pages from the listed SEFAZ hosts (AM, SP, PR) |
 
 Tests: the rules with in-memory fakes in `usecase/`; the HTTP API against a real Postgres in `httpapi/` (skipped without `TEST_DATABASE_URL`).

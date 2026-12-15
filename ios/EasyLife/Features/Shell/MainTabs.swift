@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 enum Tab: Hashable { case home, list, stock, recipes }
 
@@ -7,6 +8,7 @@ struct MainTabs: View {
 	@EnvironmentObject private var model: AppModel
 	@State private var tab: Tab = .home
 	@State private var scanning = false
+	@State private var typing = false
 
 	var body: some View {
 		ZStack(alignment: .bottom) {
@@ -17,15 +19,20 @@ struct MainTabs: View {
 					if let store = model.store { ShoppingListView(store: store) } else { NoHouse() }
 				case .stock:
 					if let store = model.store { StockView(store: store) } else { NoHouse() }
-				case .recipes: ComingSoon(title: "Recipes")
+				case .recipes: RecipesView(store: model.store)
 				}
 			}
 			.frame(maxWidth: .infinity, maxHeight: .infinity)
 
-			TabBar(tab: $tab, scan: { scanning = true })
-				.padding(.horizontal, 20)
-				.padding(.bottom, 8)
+			// While typing, the bar steps aside instead of riding the keyboard over the field.
+			if !typing {
+				TabBar(tab: $tab, scan: { scanning = true })
+					.padding(.horizontal, 20)
+					.padding(.bottom, 8)
+			}
 		}
+		.onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in typing = true }
+		.onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in typing = false }
 		.onChange(of: model.tabRequest) { request in
 			if let request {
 				tab = request

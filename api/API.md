@@ -35,6 +35,13 @@ Apps on people's phones run older versions: **add fields, never rename or remove
 | `bad_receipt_photo` | 400 | A receipt or stock photo must be a JPEG of at most 4 MiB |
 | `nothing_seen` | 422 | No grocery or household item was found in the photo |
 | `bad_device` | 400 | A device token must be hex, 32 to 200 characters |
+| `recipe_title` | 400 | A recipe needs a title of 1 to 80 characters |
+| `bad_recipe` | 400 | A recipe needs 1–40 ingredients and 1–30 steps, within the limits |
+| `recipe_photos` | 409 | A recipe has at most 10 photos |
+| `author_only` | 403 | Only the recipe's author can do this |
+| `admin_only` | 403 | Only recipe admins can do this |
+| `empty_stock` | 422 | The AI needs something in the house's stock |
+| `recipe_ai_unavailable` | 503 | The AI couldn't write a recipe now |
 | `bad_request` | 400 | The body isn't valid JSON |
 | `server` | 500 | Something failed on the server |
 
@@ -63,7 +70,7 @@ No login. `{"ok": true}`.
 Call it on logout, with the session being dropped. The API stops trusting it at once instead of within a minute. `204`.
 
 ### `GET /me`
-The caller, as a Person.
+The caller, as a Person, plus `recipe_admin` (bool): whether they review recipes.
 
 ### `GET /houses`
 `{"houses": [House]}`: every house the caller is in, oldest first.
@@ -320,3 +327,52 @@ Body `{"token": "<hex>", "sandbox": true}`: `sandbox` for builds signed for deve
 
 ### `DELETE /me/devices/{token}`
 On sign-out, before the session ends. `204`.
+
+## Recipes
+
+The recipe base. Every recipe has an author and waits for an admin's approval to be public. The author and the people who share a house with the author always see it; admins see the queue. Editing a recipe, or adding a photo, sends it back to approval. Admins are the handles in `RECIPE_ADMINS` (the server's settings) plus the people they name in the app.
+
+### Shapes
+
+**Recipe**: `{"id", "title", "summary", "servings": int|null, "minutes": int|null, "ingredients": [{"name", "amount", "optional": bool}], "steps": [string], "photos": [photo id], "author": Person, "status": "pending"|"approved"|"declined", "by_ai": bool, "decline_note", "mine": bool, "created_at", "updated_at"}`. Limits: title 80 characters, summary 300, 1–40 ingredients (name 60, amount 40), 1–30 steps (1,000 each), servings ≤ 50, minutes ≤ 1,440, 10 photos.
+
+**Recipe body**: `{"title", "summary", "servings", "minutes", "ingredients", "steps"}`; empty ingredients and steps are dropped.
+
+### The base
+
+#### `GET /recipes?q=`
+`{"recipes": [Recipe]}`: what the caller may see, newest first, the title containing `q` when given (at most 200).
+
+#### `POST /recipes`
+A recipe body. `201` with the Recipe, `pending`.
+
+#### `GET /recipes/{id}` · `PUT /recipes/{id}` · `DELETE /recipes/{id}`
+Reading needs to see it (else `not_found`). `PUT` (a recipe body, the author only) answers the Recipe, back to `pending`. `DELETE`: the author or an admin; its photos go too. `204`.
+
+#### `POST /recipes/{id}/photos`
+A JPEG (`Content-Type: image/jpeg`, at most 4 MiB; the app sends ~1600 px). The author only; an approved recipe goes back to `pending`. `201` with the Recipe, or `recipe_photos`.
+
+#### `GET /recipes/{id}/photos/{photoId}` · `DELETE /recipes/{id}/photos/{photoId}`
+`GET` redirects (`302`) to a short-lived link, for whoever sees the recipe. `DELETE`: the author. `204`.
+
+### For a house
+
+#### `GET /houses/{id}/recipes/suggestions`
+`{"suggestions": [{"recipe": Recipe, "have": [ingredient names], "missing": [ingredient names]}]}`: the recipes the caller may see that use something the house has, fewest missing first, then most in hand (at most 50). An ingredient is in hand when its name and a stock item's name contain one another as whole words, ignoring case, accents and plural s ("Leite" and "Leite integral"); expired items don't count. Optional ingredients, water and salt are in neither list.
+
+#### `POST /houses/{id}/recipes/generate`
+Body `{"hint": "light dinner"}` (optional, at most 200 characters). The AI writes a recipe with the house's stock, the expiring items first, in the request's language. It is the caller's, `by_ai`, `pending`. `201` with the Recipe; `empty_stock` or `recipe_ai_unavailable`. Takes 10–20 s.
+
+### Admins
+
+#### `GET /recipes/review`
+The queue: `{"recipes": [Recipe]}`, pending, oldest first. Admins only.
+
+#### `POST /recipes/{id}/approve` · `POST /recipes/{id}/decline`
+Admins only. `decline` takes `{"note": "..."}` (at most 300 characters), which the author sees. Both answer the Recipe.
+
+#### `GET /recipes/admins`
+`{"admins": [{"person": Person, "configured": bool}]}`. Configured admins (in `RECIPE_ADMINS`, once they've signed in) can't be removed here. Admins only.
+
+#### `POST /recipes/admins` · `DELETE /recipes/admins/{userId}`
+`POST {"handle": "@ana"}` names someone who has signed in to EasyLife (`201` with the Person, or `not_found`). `DELETE` takes the role away (`204`; `not_found` for a configured admin). Admins only.

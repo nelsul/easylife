@@ -14,4 +14,6 @@ export S3_BUCKET=easylife S3_USE_SSL=false S3_REGION=us-east-1 S3_CREATE_BUCKET=
 # Reading receipts needs GEMINI_API_KEY in your environment (never in this file); without it the
 # API runs and answers that receipts can't be read.
 export ADDR=0.0.0.0:8102 PUBLIC_URL=http://localhost:8102
+# Locally, Ana (a test person) reviews recipes.
+export RECIPE_ADMINS="${RECIPE_ADMINS:-ana}"
 exec go run ./cmd/easylife

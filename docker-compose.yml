@@ -23,6 +23,8 @@ services:
       APNS_KEY: ${APNS_KEY}
       APNS_KEY_ID: ${APNS_KEY_ID}
       APNS_TEAM_ID: ${APNS_TEAM_ID}
+      # Handles that are always recipe admins; they name others in the app.
+      RECIPE_ADMINS: nelsul
     networks:
       default:
       nelsul:

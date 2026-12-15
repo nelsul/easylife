@@ -40,6 +40,8 @@ type config struct {
 	GeminiKey, GeminiModel string
 	// APNs's .p8 key (its PEM text), its id and the team's. Without them, no pushes.
 	APNSKey, APNSKeyID, APNSTeamID, APNSTopic string
+	// RecipeAdmins are the handles that are always recipe admins.
+	RecipeAdmins []string
 }
 
 func loadConfig() (config, error) {
@@ -55,6 +57,11 @@ func loadConfig() (config, error) {
 		APNSKeyID:     os.Getenv("APNS_KEY_ID"),
 		APNSTeamID:    os.Getenv("APNS_TEAM_ID"),
 		APNSTopic:     os.Getenv("APNS_TOPIC"),
+	}
+	for _, h := range strings.Split(os.Getenv("RECIPE_ADMINS"), ",") {
+		if h = strings.TrimPrefix(strings.TrimSpace(h), "@"); h != "" {
+			c.RecipeAdmins = append(c.RecipeAdmins, h)
+		}
 	}
 	if c.APNSTopic == "" {
 		c.APNSTopic = "com.nelsul.easylife"
@@ -121,11 +128,12 @@ func run(log *slog.Logger) error {
 	hub := httpapi.NewHub()
 	var reader usecase.ReceiptReader
 	var stockReader usecase.StockPhotoReader
+	var cook usecase.RecipeGenerator
 	if cfg.GeminiKey != "" {
 		ai := gemini.New(cfg.GeminiKey, cfg.GeminiModel, domain.FoodIcons)
-		reader, stockReader = ai, ai
+		reader, stockReader, cook = ai, ai, ai
 	} else {
-		log.Warn("GEMINI_API_KEY not set: receipts and stock photos can't be read")
+		log.Warn("GEMINI_API_KEY not set: receipts and stock photos can't be read, nor recipes written")
 	}
 	var sender usecase.PushSender
 	if cfg.APNSKey != "" && cfg.APNSKeyID != "" && cfg.APNSTeamID != "" {
@@ -145,12 +153,14 @@ func run(log *slog.Logger) error {
 	receipts := &usecase.Receipts{Houses: houses, Repo: &postgres.Receipts{DB: db}, Stock: stock, Reader: reader,
 		NFCe: sefaz.New(), Photos: photos, Events: hub}
 	api := &httpapi.Server{
-		Sessions:  &usecase.Sessions{Accounts: directory, Users: users},
-		Houses:    &usecase.Houses{Repo: houses},
-		Joining:   &usecase.Joining{Houses: houses, Joins: &postgres.Joins{DB: db}, Accounts: directory, Users: users, Notify: push},
-		Stock:     &usecase.Stock{Houses: houses, Repo: stock, Events: hub, Photos: photos, Reader: stockReader, Notify: push},
-		Receipts:  receipts,
-		Push:      push,
+		Sessions: &usecase.Sessions{Accounts: directory, Users: users},
+		Houses:   &usecase.Houses{Repo: houses},
+		Joining:  &usecase.Joining{Houses: houses, Joins: &postgres.Joins{DB: db}, Accounts: directory, Users: users, Notify: push},
+		Stock:    &usecase.Stock{Houses: houses, Repo: stock, Events: hub, Photos: photos, Reader: stockReader, Notify: push},
+		Receipts: receipts,
+		Push:     push,
+		Recipes: &usecase.Recipes{Repo: &postgres.Recipes{DB: db}, Houses: houses, Stock: stock, Photos: photos, AI: cook,
+			ConfigAdmins: cfg.RecipeAdmins},
 		Hub:       hub,
 		PublicURL: cfg.PublicURL,
 		Log:       log,

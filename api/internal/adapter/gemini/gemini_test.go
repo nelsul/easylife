@@ -93,3 +93,16 @@ func TestReadStockPhoto(t *testing.T) {
 		t.Fatalf("request lacks the locations or the names")
 	}
 }
+
+func TestGenerateRecipe(t *testing.T) {
+	c, got := fakeGemini(t, 200, `{"title": "Omelete", "summary": "Rápida.", "servings": 2, "minutes": 999999,
+		"ingredients": [{"name": "Ovos", "amount": "3"}, {"name": "água", "amount": "1 xícara"}], "steps": ["Bata os ovos.", "Frite."]}`)
+	f, err := c.GenerateRecipe(context.Background(), usecase.RecipeIdea{Stock: []string{"Ovos", "Queijo"}, Expiring: []string{"Queijo"}, Hint: "jantar leve"})
+	if err != nil || f.Title != "Omelete" || f.Minutes != domain.MinutesMax || len(f.Ingredients) != 2 || f.Ingredients[1].Name != "Água" || len(f.Steps) != 2 {
+		t.Fatalf("%+v %v", f, err)
+	}
+	b, _ := json.Marshal(*got)
+	if !strings.Contains(string(b), "Expiring soon: Queijo") || !strings.Contains(string(b), "jantar leve") || !strings.Contains(string(b), "Brazilian Portuguese") {
+		t.Fatalf("request lacks the stock, the wish or the language")
+	}
+}

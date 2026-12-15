@@ -49,15 +49,20 @@ type inlineData struct {
 	Data     string `json:"data"`
 }
 
-// generate asks the model and decodes its JSON answer into out.
+// generate asks the model and decodes its JSON answer into out. Reading wants it literal.
 func (c *Client) generate(ctx context.Context, system string, parts []part, schema map[string]any, out any) error {
+	return c.generateAt(ctx, 0.1, system, parts, schema, out)
+}
+
+// generateAt is generate at a temperature: higher for writing, where variety helps.
+func (c *Client) generateAt(ctx context.Context, temperature float64, system string, parts []part, schema map[string]any, out any) error {
 	body := map[string]any{
 		"systemInstruction": map[string]any{"parts": []part{{Text: system}}},
 		"contents":          []map[string]any{{"role": "user", "parts": parts}},
 		"generationConfig": map[string]any{
 			"responseMimeType":   "application/json",
 			"responseJsonSchema": schema,
-			"temperature":        0.1,
+			"temperature":        temperature,
 			"maxOutputTokens":    16384,
 		},
 	}
