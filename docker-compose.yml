@@ -20,6 +20,9 @@ services:
       S3_BUCKET: ${S3_BUCKET}
       # Reading receipts and photos: Gemini.
       GEMINI_API_KEY: ${GEMINI_API_KEY}
+      APNS_KEY: ${APNS_KEY}
+      APNS_KEY_ID: ${APNS_KEY_ID}
+      APNS_TEAM_ID: ${APNS_TEAM_ID}
     networks:
       default:
       nelsul:

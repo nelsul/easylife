@@ -13,8 +13,10 @@ import (
 	"strings"
 	"syscall"
 	"time"
+	_ "time/tzdata" // the expiring notice goes out by Brazil's clock, whatever the server's
 
 	"github.com/nelsul/easylife/api/internal/adapter/accounts"
+	"github.com/nelsul/easylife/api/internal/adapter/apns"
 	"github.com/nelsul/easylife/api/internal/adapter/gemini"
 	"github.com/nelsul/easylife/api/internal/adapter/postgres"
 	"github.com/nelsul/easylife/api/internal/adapter/s3"
@@ -36,6 +38,8 @@ type config struct {
 	S3 s3.Config
 	// The AI provider (Gemini). Without a key, reading receipts answers "unavailable".
 	GeminiKey, GeminiModel string
+	// APNs's .p8 key (its PEM text), its id and the team's. Without them, no pushes.
+	APNSKey, APNSKeyID, APNSTeamID, APNSTopic string
 }
 
 func loadConfig() (config, error) {
@@ -47,6 +51,13 @@ func loadConfig() (config, error) {
 		PublicURL:     strings.TrimRight(os.Getenv("PUBLIC_URL"), "/"),
 		GeminiKey:     os.Getenv("GEMINI_API_KEY"),
 		GeminiModel:   os.Getenv("GEMINI_MODEL"),
+		APNSKey:       os.Getenv("APNS_KEY"),
+		APNSKeyID:     os.Getenv("APNS_KEY_ID"),
+		APNSTeamID:    os.Getenv("APNS_TEAM_ID"),
+		APNSTopic:     os.Getenv("APNS_TOPIC"),
+	}
+	if c.APNSTopic == "" {
+		c.APNSTopic = "com.nelsul.easylife"
 	}
 	if c.PublicURL == "" {
 		c.PublicURL = "https://easylife.nelsul.com"
@@ -116,6 +127,17 @@ func run(log *slog.Logger) error {
 	} else {
 		log.Warn("GEMINI_API_KEY not set: receipts and stock photos can't be read")
 	}
+	var sender usecase.PushSender
+	if cfg.APNSKey != "" && cfg.APNSKeyID != "" && cfg.APNSTeamID != "" {
+		c, err := apns.New(cfg.APNSKey, cfg.APNSKeyID, cfg.APNSTeamID, cfg.APNSTopic)
+		if err != nil {
+			return err
+		}
+		sender = c
+	} else {
+		log.Warn("APNS_KEY, APNS_KEY_ID or APNS_TEAM_ID not set: no push notifications")
+	}
+	push := usecase.NewPush(&postgres.Devices{DB: db}, sender, log)
 	directory := accounts.New(cfg.AccountsURL, cfg.AccountsToken)
 	users := &postgres.Users{DB: db}
 	houses := &postgres.Houses{DB: db}
@@ -125,14 +147,17 @@ func run(log *slog.Logger) error {
 	api := &httpapi.Server{
 		Sessions:  &usecase.Sessions{Accounts: directory, Users: users},
 		Houses:    &usecase.Houses{Repo: houses},
-		Joining:   &usecase.Joining{Houses: houses, Joins: &postgres.Joins{DB: db}, Accounts: directory, Users: users},
-		Stock:     &usecase.Stock{Houses: houses, Repo: stock, Events: hub, Photos: photos, Reader: stockReader},
+		Joining:   &usecase.Joining{Houses: houses, Joins: &postgres.Joins{DB: db}, Accounts: directory, Users: users, Notify: push},
+		Stock:     &usecase.Stock{Houses: houses, Repo: stock, Events: hub, Photos: photos, Reader: stockReader, Notify: push},
 		Receipts:  receipts,
+		Push:      push,
 		Hub:       hub,
 		PublicURL: cfg.PublicURL,
 		Log:       log,
 	}
 	go cleanDrafts(ctx, receipts, log)
+	go push.Run(ctx)
+	go tellExpiring(ctx, api.Stock, log)
 	srv := &http.Server{Addr: cfg.Addr, Handler: api.Handler(), ReadHeaderTimeout: 10 * time.Second}
 	go func() {
 		<-ctx.Done()
@@ -154,6 +179,34 @@ func cleanDrafts(ctx context.Context, receipts *usecase.Receipts, log *slog.Logg
 	for {
 		if err := receipts.CleanExpiredDrafts(ctx); err != nil && ctx.Err() == nil {
 			log.Error("clean receipt drafts", "err", err)
+		}
+		select {
+		case <-ctx.Done():
+			return
+		case <-tick.C:
+		}
+	}
+}
+
+// tellExpiring tells each house, once a day from 9:00 in Brazil (São Paulo's clock), about the
+// items that started expiring. Each item is told once per date, so a restart doesn't repeat it.
+func tellExpiring(ctx context.Context, stock *usecase.Stock, log *slog.Logger) {
+	brazil, err := time.LoadLocation("America/Sao_Paulo")
+	if err != nil {
+		log.Error("expiring notices off", "err", err)
+		return
+	}
+	tick := time.NewTicker(15 * time.Minute)
+	defer tick.Stop()
+	lastDay := ""
+	for {
+		now := time.Now().In(brazil)
+		if day := now.Format(time.DateOnly); now.Hour() >= 9 && day != lastDay {
+			if err := stock.NotifyExpiring(ctx, now); err != nil && ctx.Err() == nil {
+				log.Error("expiring notices", "err", err)
+			} else {
+				lastDay = day
+			}
 		}
 		select {
 		case <-ctx.Done():

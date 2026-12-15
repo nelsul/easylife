@@ -23,6 +23,7 @@ type Server struct {
 	Joining  *usecase.Joining
 	Stock    *usecase.Stock
 	Receipts *usecase.Receipts
+	Push     *usecase.Push
 	// Hub passes changes to the apps that have a house open; it is also Stock's Events.
 	Hub *Hub
 	// PublicURL is where the API is reached from outside (https://easylife.nelsul.com), for links.
@@ -46,6 +47,8 @@ func (s *Server) Handler() http.Handler {
 		r.Group(func(r chi.Router) {
 			r.Use(s.requireUser)
 			r.Get("/me", s.handleMe)
+			r.Post("/me/devices", s.handleAddDevice)
+			r.Delete("/me/devices/{token}", s.handleRemoveDevice)
 
 			r.Get("/houses", s.handleListHouses)
 			r.Post("/houses", s.handleCreateHouse)

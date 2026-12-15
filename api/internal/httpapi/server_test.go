@@ -154,6 +154,44 @@ type testServer struct {
 	reader   *fakeReader
 	nfce     *fakeNFCe
 	receipts *usecase.Receipts
+	sender   *fakeSender
+}
+
+// syncNotifier delivers at once, so tests see the pushes without waiting for the queue.
+type syncNotifier struct{ p *usecase.Push }
+
+func (n syncNotifier) Notify(users []string, notice domain.Notice) {
+	n.p.Deliver(context.Background(), users, notice)
+}
+
+// fakeSender records the pushes; the token "gone…" answers as an uninstalled app.
+type fakeSender struct {
+	mu   sync.Mutex
+	sent []sentPush
+}
+
+type sentPush struct {
+	Token  string
+	Notice domain.Notice
+}
+
+func (f *fakeSender) Send(_ context.Context, d domain.Device, n domain.Notice) error {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if strings.HasPrefix(d.Token, "0000") {
+		return domain.ErrDeviceGone
+	}
+	f.sent = append(f.sent, sentPush{d.Token, n})
+	return nil
+}
+
+// take returns the pushes sent since the last take.
+func (f *fakeSender) take() []sentPush {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	out := f.sent
+	f.sent = nil
+	return out
 }
 
 // receiptsNow sets the receipts' clock.
@@ -225,16 +263,20 @@ func newTestServerWith(t *testing.T, handles ...string) *testServer {
 	accounts := newFakeAccounts(handles...)
 	users := &postgres.Users{DB: db}
 	houses := &postgres.Houses{DB: db}
-	joining := &usecase.Joining{Houses: houses, Joins: &postgres.Joins{DB: db}, Accounts: accounts, Users: users}
+	sender := &fakeSender{}
+	push := usecase.NewPush(&postgres.Devices{DB: db}, sender, slog.New(slog.NewTextHandler(io.Discard, nil)))
+	notifier := syncNotifier{push}
+	joining := &usecase.Joining{Houses: houses, Joins: &postgres.Joins{DB: db}, Accounts: accounts, Users: users, Notify: notifier}
 	hub := NewHub()
 	photos := &fakePhotos{data: map[string][]byte{}}
 	stockRepo := &postgres.Stock{DB: db}
 	reader := &fakeReader{}
-	stock := &usecase.Stock{Houses: houses, Repo: stockRepo, Events: hub, Photos: photos, Reader: reader}
+	stock := &usecase.Stock{Houses: houses, Repo: stockRepo, Events: hub, Photos: photos, Reader: reader, Notify: notifier}
 	nfce := &fakeNFCe{}
 	receipts := &usecase.Receipts{Houses: houses, Repo: &postgres.Receipts{DB: db}, Stock: stockRepo, Reader: reader, NFCe: nfce, Photos: photos, Events: hub}
 	s := &Server{
 		Receipts:  receipts,
+		Push:      push,
 		Stock:     stock,
 		Hub:       hub,
 		Sessions:  &usecase.Sessions{Accounts: accounts, Users: users},
@@ -245,7 +287,7 @@ func newTestServerWith(t *testing.T, handles ...string) *testServer {
 	}
 	srv := httptest.NewServer(s.Handler())
 	t.Cleanup(srv.Close)
-	return &testServer{accounts: accounts, joining: joining, stock: stock, photos: photos, reader: reader, nfce: nfce, receipts: receipts, as: func(handle string) client {
+	return &testServer{accounts: accounts, joining: joining, stock: stock, photos: photos, reader: reader, nfce: nfce, receipts: receipts, sender: sender, as: func(handle string) client {
 		c := client{t: t, url: srv.URL}
 		if handle != "" {
 			c.token = "tok-" + handle

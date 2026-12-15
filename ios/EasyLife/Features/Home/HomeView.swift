@@ -6,7 +6,6 @@ struct HomeView: View {
 	@Binding var tab: Tab
 	@EnvironmentObject private var model: AppModel
 	@State private var creating = false
-	@State private var inviting: House?
 
 	var body: some View {
 		ScrollView {
@@ -22,7 +21,7 @@ struct HomeView: View {
 					HomeSummary(store: store, tab: $tab)
 				}
 				if let house = model.currentHouse {
-					HouseCard(house: house, members: model.members) { inviting = house }
+					HouseCard(house: house, members: model.members) { model.peopleOf = house }
 				} else {
 					FirstHouseCard { creating = true }
 				}
@@ -39,7 +38,7 @@ struct HomeView: View {
 		.background(Theme.bg.ignoresSafeArea())
 		.refreshable { await model.load() }
 		.sheet(isPresented: $creating) { NewHouseView() }
-		.sheet(item: $inviting) { PeopleView(house: $0) }
+		.sheet(item: $model.peopleOf) { PeopleView(house: $0) }
 	}
 
 	private var header: some View {

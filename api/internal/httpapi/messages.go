@@ -37,6 +37,7 @@ var messages = map[string]message{
 	domain.ErrAIUnavailable.Code:       {503, "Não deu para ler a nota agora. Tente de novo daqui a pouco.", "We couldn't read the receipt right now. Try again soon."},
 	domain.ErrBadReceiptPhoto.Code:     {400, "A foto da nota precisa ser um JPEG de até 4 MB.", "The receipt photo must be a JPEG of up to 4 MB."},
 	domain.ErrNothingSeen.Code:         {422, "Não encontrei itens nessa foto. Tente uma foto mais de perto, com boa luz.", "No items found in that photo. Try a closer photo, in good light."},
+	domain.ErrBadDevice.Code:           {400, "Aparelho inválido.", "Invalid device."},
 	"bad_request":                      {400, "Pedido inválido.", "Invalid request."},
 	"server":                           {500, "Algo deu errado do nosso lado. Tente de novo.", "Something went wrong on our side. Try again."},
 }

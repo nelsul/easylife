@@ -16,6 +16,10 @@ final class AppModel: ObservableObject {
 	/// The open house's stock and list, kept live.
 	@Published private(set) var store: HouseStore?
 	@Published var error: String?
+	/// The tab a tapped push asks for; MainTabs takes it.
+	@Published var tabRequest: Tab?
+	/// The house whose people screen is open (from the home, or a push about a request to join).
+	@Published var peopleOf: House?
 	/// The open house, kept between launches.
 	@Published var currentHouseID: String? {
 		didSet { UserDefaults.standard.set(currentHouseID, forKey: "currentHouseID") }
@@ -45,6 +49,8 @@ final class AppModel: ObservableObject {
 			async let waiting = API.myInvites()
 			(me, houses, invites) = try await (person, list, waiting)
 			phase = .signedIn
+			Push.shared.open = { [weak self] kind, houseID in Task { await self?.openPush(kind, houseID) } }
+			Task { await Push.shared.askOrRegister() }
 			await loadMembers()
 		} catch let e as APIError where e.isUnauthorized {
 			TokenStore.shared.clear()
@@ -136,7 +142,28 @@ final class AppModel: ObservableObject {
 		await loadMembers()
 	}
 
+	/// A tapped push: the house it's about, on the screen that shows it.
+	func openPush(_ kind: String, _ houseID: String) async {
+		switch kind {
+		case "invited":
+			await load()
+			tabRequest = .home
+		case "join_approved":
+			await joined(houseID)
+			tabRequest = .home
+		default:
+			if let house = houses.first(where: { $0.id == houseID }) { await open(house) }
+			if kind == "expiring" {
+				tabRequest = .stock
+			} else if kind == "join_request", let house = currentHouse, house.id == houseID {
+				tabRequest = .home
+				peopleOf = house
+			}
+		}
+	}
+
 	func signOut() async {
+		await Push.shared.forget()
 		await Accounts.logout()
 		me = nil
 		houses = []

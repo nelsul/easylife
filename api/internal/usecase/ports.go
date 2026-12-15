@@ -116,6 +116,9 @@ type StockRepository interface {
 	AddStock(ctx context.Context, houseID string, item domain.StockItem, by string) (domain.StockItem, error)
 	UpdateStock(ctx context.Context, houseID string, item domain.StockItem) (domain.StockItem, error)
 	DeleteStock(ctx context.Context, houseID, itemID string) error
+	// ClaimExpiring returns, across every house, the items that expire from today to the house's
+	// expiring days and weren't told about for this date yet, and marks them told, soonest first.
+	ClaimExpiring(ctx context.Context, today time.Time) ([]domain.ExpiringItem, error)
 
 	List(ctx context.Context, houseID string) ([]domain.ListItem, error)
 	ListItem(ctx context.Context, houseID, itemID string) (domain.ListItem, error)

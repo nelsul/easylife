@@ -19,6 +19,8 @@ type Stock struct {
 	Photos PhotoStore
 	// Reader finds items in photos; nil when no AI is set up.
 	Reader StockPhotoReader
+	// Notify tells the house about expiring items; nil tells nobody.
+	Notify Notifier
 	// Now is the clock; tests replace it.
 	Now func() time.Time
 }

@@ -114,3 +114,16 @@ public enum Accounts {
 		TokenStore.shared.clear()
 	}
 }
+
+extension API {
+	/// This phone gets the person's push notifications. `sandbox`: a development build.
+	public static func addDevice(token: String, sandbox: Bool) async throws {
+		struct In: Encodable { let token: String; let sandbox: Bool }
+		try await HTTP.send(HTTP.request(base, "POST", "me/devices", body: HTTP.body(In(token: token, sandbox: sandbox))))
+	}
+
+	/// On sign-out, this phone stops getting the person's pushes.
+	public static func removeDevice(token: String) async throws {
+		try await HTTP.send(HTTP.request(base, "DELETE", "me/devices/\(token)"))
+	}
+}

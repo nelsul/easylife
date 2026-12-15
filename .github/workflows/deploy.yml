@@ -45,9 +45,12 @@ jobs:
           # Not a secret: as a secret, "easylife" would be masked in every log and in the URL.
           S3_BUCKET: ${{ vars.S3_BUCKET }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          APNS_KEY: ${{ secrets.APNS_KEY }}
+          APNS_KEY_ID: ${{ secrets.APNS_KEY_ID }}
+          APNS_TEAM_ID: ${{ secrets.APNS_TEAM_ID }}
         run: |
           umask 077
-          for v in POSTGRES_PASSWORD ACCOUNTS_TOKEN S3_ENDPOINT S3_ACCESS_KEY S3_SECRET_KEY S3_BUCKET GEMINI_API_KEY; do
+          for v in POSTGRES_PASSWORD ACCOUNTS_TOKEN S3_ENDPOINT S3_ACCESS_KEY S3_SECRET_KEY S3_BUCKET GEMINI_API_KEY APNS_KEY APNS_KEY_ID APNS_TEAM_ID; do
             [ -n "${!v}" ] || { echo "::error::secret $v is empty"; exit 1; }
           done
           {
@@ -58,6 +61,10 @@ jobs:
             printf 'S3_SECRET_KEY=%s\n' "$S3_SECRET_KEY"
             printf 'S3_BUCKET=%s\n' "$S3_BUCKET"
             printf 'GEMINI_API_KEY=%s\n' "$GEMINI_API_KEY"
+            # The .p8 key on one line: the API turns \n back into newlines.
+            printf 'APNS_KEY=%s\n' "${APNS_KEY//$'\n'/\\n}"
+            printf 'APNS_KEY_ID=%s\n' "$APNS_KEY_ID"
+            printf 'APNS_TEAM_ID=%s\n' "$APNS_TEAM_ID"
           } > .env
 
       - name: Set up SSH (pinned host key)
