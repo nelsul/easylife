@@ -197,3 +197,17 @@ var FoodIcons = []string{
 	"rice", "beans", "pasta", "bread", "coffee", "sugar", "oil", "flour", "water", "juice",
 	"detergent", "sponge", "toilet_paper", "soap", "toothpaste", "box",
 }
+
+// StockSuggestion is an item the AI saw in a photo of the fridge, the pantry or the groceries,
+// for the person to pick before anything is added.
+type StockSuggestion struct {
+	ItemFields
+	// Location is where it seems to be (fridge, freezer, pantry), or empty when the photo doesn't say.
+	Location LocationKind
+}
+
+// SuggestionsMax is the most items taken from one photo.
+const SuggestionsMax = 60
+
+// ErrNothingSeen: no grocery or household item was found in the photo.
+var ErrNothingSeen = &Error{"nothing_seen"}

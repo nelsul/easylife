@@ -32,7 +32,8 @@ Apps on people's phones run older versions: **add fields, never rename or remove
 | `nfce_state` | 400 | The QR code is from a state whose SEFAZ site isn't read yet (or isn't an NFC-e link) |
 | `nfce_unavailable` | 502 | The SEFAZ site didn't answer |
 | `ai_unavailable` | 503 | The AI couldn't read the receipt right now |
-| `bad_receipt_photo` | 400 | A receipt photo must be a JPEG of at most 4 MiB |
+| `bad_receipt_photo` | 400 | A receipt or stock photo must be a JPEG of at most 4 MiB |
+| `nothing_seen` | 422 | No grocery or household item was found in the photo |
 | `bad_request` | 400 | The body isn't valid JSON |
 | `server` | 500 | Something failed on the server |
 
@@ -199,6 +200,12 @@ Body `{"low": true|false}`: marks or unmarks it as running low by hand. `200` wi
 
 #### `DELETE /houses/{id}/stock/{itemId}`
 `204`.
+
+#### `POST /houses/{id}/stock/photo`
+Body: a JPEG of the fridge, a pantry shelf or the shopping (`Content-Type: image/jpeg`), at most 4 MiB. The AI lists what it sees; **nothing is added**. `200` with `{"items": [item fields + "location_id", "in_stock_id"]}`: `location_id` is the house's fridge, freezer or pantry when the photo shows one (else `null`), and `in_stock_id` is the stock item with the same name, when the house already has it. `nothing_seen` or `ai_unavailable` otherwise. The photo isn't kept.
+
+#### `POST /houses/{id}/stock/batch`
+Body `{"items": [stock item body]}` (at most 60): adds them all, checked like `POST /stock`. `201` with `{"items": [StockItem]}`.
 
 #### `POST /houses/{id}/stock/{itemId}/to-list`
 Puts it on the shopping list, linked to it (without a quantity), unless a list item already restocks it. `200` with that ListItem.

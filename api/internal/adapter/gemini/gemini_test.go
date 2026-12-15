@@ -76,3 +76,20 @@ func TestNotAReceiptAndFailures(t *testing.T) {
 		t.Fatalf("bad answer: %v", err)
 	}
 }
+
+func TestReadStockPhoto(t *testing.T) {
+	c, got := fakeGemini(t, 200, `{"items": [
+		{"name": "Ovos", "category": "dairy_eggs", "icon": "", "quantity": 6, "unit": "un", "location": "fridge"},
+		{"name": "Leite integral", "category": "dairy_eggs", "icon": "milk", "quantity": null, "unit": "", "location": ""}]}`)
+	seen, err := c.ReadStockPhoto(context.Background(), []byte{0xFF, 0xD8, 0xFF}, usecase.Hints{KnownNames: []string{"Leite integral"}})
+	if err != nil || len(seen) != 2 {
+		t.Fatalf("%+v %v", seen, err)
+	}
+	if seen[0].Location != domain.LocationFridge || *seen[0].Quantity != 6 || seen[1].Icon != "icon:milk" || seen[1].Quantity != nil {
+		t.Fatalf("suggestions: %+v", seen)
+	}
+	b, _ := json.Marshal(*got)
+	if !strings.Contains(string(b), `"fridge"`) || !strings.Contains(string(b), "Leite integral") {
+		t.Fatalf("request lacks the locations or the names")
+	}
+}

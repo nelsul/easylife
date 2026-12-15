@@ -109,10 +109,12 @@ func run(log *slog.Logger) error {
 	}
 	hub := httpapi.NewHub()
 	var reader usecase.ReceiptReader
+	var stockReader usecase.StockPhotoReader
 	if cfg.GeminiKey != "" {
-		reader = gemini.New(cfg.GeminiKey, cfg.GeminiModel, domain.FoodIcons)
+		ai := gemini.New(cfg.GeminiKey, cfg.GeminiModel, domain.FoodIcons)
+		reader, stockReader = ai, ai
 	} else {
-		log.Warn("GEMINI_API_KEY not set: receipts can't be read")
+		log.Warn("GEMINI_API_KEY not set: receipts and stock photos can't be read")
 	}
 	directory := accounts.New(cfg.AccountsURL, cfg.AccountsToken)
 	users := &postgres.Users{DB: db}
@@ -124,7 +126,7 @@ func run(log *slog.Logger) error {
 		Sessions:  &usecase.Sessions{Accounts: directory, Users: users},
 		Houses:    &usecase.Houses{Repo: houses},
 		Joining:   &usecase.Joining{Houses: houses, Joins: &postgres.Joins{DB: db}, Accounts: directory, Users: users},
-		Stock:     &usecase.Stock{Houses: houses, Repo: stock, Events: hub, Photos: photos},
+		Stock:     &usecase.Stock{Houses: houses, Repo: stock, Events: hub, Photos: photos, Reader: stockReader},
 		Receipts:  receipts,
 		Hub:       hub,
 		PublicURL: cfg.PublicURL,

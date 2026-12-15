@@ -401,6 +401,56 @@
         }
       }
     },
+    "Add %lld items": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Add %lld item"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Add %lld items"
+                }
+              }
+            }
+          }
+        },
+        "pt-BR": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Adicionar %lld item"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Adicionar %lld itens"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Add from a photo": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adicionar por foto"
+          }
+        }
+      }
+    },
     "Add item": {
       "localizations": {
         "pt-BR": {
@@ -1051,6 +1101,16 @@
         }
       }
     },
+    "Items the house already has start unticked. You can fix amounts and expiry in the stock afterwards.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os itens que a casa já tem começam desmarcados. Dá para ajustar quantidade e validade no estoque depois."
+          }
+        }
+      }
+    },
     "Join": {
       "localizations": {
         "pt-BR": {
@@ -1107,6 +1167,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Link"
+          }
+        }
+      }
+    },
+    "Looking at the photo…": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Olhando a foto…"
           }
         }
       }
@@ -1851,6 +1921,26 @@
         }
       }
     },
+    "Take a photo": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tirar foto"
+          }
+        }
+      }
+    },
+    "Take a photo of the fridge, a shelf of the pantry or the shopping on the table, and pick what to add.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tire uma foto da geladeira, de uma prateleira da despensa ou das compras na mesa, e escolha o que adicionar."
+          }
+        }
+      }
+    },
     "Take out of the cart": {
       "localizations": {
         "pt-BR": {
@@ -2077,6 +2167,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Os amigos da sua conta nelsul.com aparecem aqui."
+          }
+        }
+      }
+    },
+    "already in stock": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "já no estoque"
           }
         }
       }

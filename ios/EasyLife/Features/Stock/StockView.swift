@@ -7,6 +7,7 @@ struct StockView: View {
 	@State private var editing: StockItem?
 	@State private var adding = false
 	@State private var managingPlaces = false
+	@State private var addingFromPhoto = false
 	@State private var query = ""
 
 	private var items: [StockItem] {
@@ -71,7 +72,10 @@ struct StockView: View {
 			.navigationTitle(Text("Stock"))
 			.toolbar {
 				ToolbarItem(placement: .primaryAction) {
-					Button { adding = true } label: { Image(systemName: "plus") }
+					Menu {
+						Button { adding = true } label: { Label("Add item", systemImage: "square.and.pencil") }
+						Button { addingFromPhoto = true } label: { Label("Add from a photo", systemImage: "camera.viewfinder") }
+					} label: { Image(systemName: "plus") }
 						.accessibilityLabel(Text("Add item"))
 				}
 				ToolbarItem(placement: .secondaryAction) {
@@ -81,6 +85,7 @@ struct StockView: View {
 			.sheet(isPresented: $adding) { ItemEditor(store: store, stock: nil) }
 			.sheet(item: $editing) { ItemEditor(store: store, stock: $0) }
 			.sheet(isPresented: $managingPlaces) { PlacesView(store: store) }
+			.sheet(isPresented: $addingFromPhoto) { StockPhotoView(store: store) }
 		}
 	}
 }

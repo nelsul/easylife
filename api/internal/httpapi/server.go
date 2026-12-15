@@ -84,6 +84,8 @@ func (s *Server) Handler() http.Handler {
 			r.Delete("/houses/{id}/locations/{locationId}", s.handleDeleteLocation)
 			r.Get("/houses/{id}/stock", s.handleStock)
 			r.Post("/houses/{id}/stock", s.handleAddStock)
+			r.Post("/houses/{id}/stock/photo", s.handleStockPhoto)
+			r.Post("/houses/{id}/stock/batch", s.handleAddManyStock)
 			r.Put("/houses/{id}/stock/{itemId}", s.handleUpdateStock)
 			r.Delete("/houses/{id}/stock/{itemId}", s.handleDeleteStock)
 			r.Post("/houses/{id}/stock/{itemId}/low", s.handleMarkLow)

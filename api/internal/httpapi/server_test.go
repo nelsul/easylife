@@ -162,6 +162,7 @@ func (ts *testServer) receiptsNow(t time.Time) { ts.receipts.Now = func() time.T
 // fakeReader stands in for the AI: it answers read, whatever the photo or text.
 type fakeReader struct {
 	read  domain.ReceiptRead
+	seen  []domain.StockSuggestion
 	err   error
 	hints usecase.Hints
 }
@@ -169,6 +170,11 @@ type fakeReader struct {
 func (f *fakeReader) ReadPhoto(_ context.Context, _ []byte, h usecase.Hints) (domain.ReceiptRead, error) {
 	f.hints = h
 	return f.read, f.err
+}
+
+func (f *fakeReader) ReadStockPhoto(_ context.Context, _ []byte, h usecase.Hints) ([]domain.StockSuggestion, error) {
+	f.hints = h
+	return f.seen, f.err
 }
 
 func (f *fakeReader) ReadText(_ context.Context, _ string, h usecase.Hints) (domain.ReceiptRead, error) {
@@ -223,8 +229,8 @@ func newTestServerWith(t *testing.T, handles ...string) *testServer {
 	hub := NewHub()
 	photos := &fakePhotos{data: map[string][]byte{}}
 	stockRepo := &postgres.Stock{DB: db}
-	stock := &usecase.Stock{Houses: houses, Repo: stockRepo, Events: hub, Photos: photos}
 	reader := &fakeReader{}
+	stock := &usecase.Stock{Houses: houses, Repo: stockRepo, Events: hub, Photos: photos, Reader: reader}
 	nfce := &fakeNFCe{}
 	receipts := &usecase.Receipts{Houses: houses, Repo: &postgres.Receipts{DB: db}, Stock: stockRepo, Reader: reader, NFCe: nfce, Photos: photos, Events: hub}
 	s := &Server{
