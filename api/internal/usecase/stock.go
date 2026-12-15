@@ -40,12 +40,12 @@ func (s *Stock) publish(houseID, topic string) {
 }
 
 // checkIcon makes sure a photo icon is one of this house's pictures.
-func (s *Stock) checkIcon(ctx context.Context, houseID, icon string) error {
+func checkIcon(ctx context.Context, repo StockRepository, houseID, icon string) error {
 	id, ok := strings.CutPrefix(icon, "photo:")
 	if !ok {
 		return nil
 	}
-	in, err := s.Repo.PhotoInHouse(ctx, houseID, id)
+	in, err := repo.PhotoInHouse(ctx, houseID, id)
 	if err != nil {
 		return err
 	}
@@ -142,7 +142,7 @@ func (s *Stock) checkStock(ctx context.Context, houseID string, item domain.Stoc
 	if err != nil {
 		return item, err
 	}
-	if err := s.checkIcon(ctx, houseID, item.Icon); err != nil {
+	if err := checkIcon(ctx, s.Repo, houseID, item.Icon); err != nil {
 		return item, err
 	}
 	if item.LocationID != "" {
@@ -255,7 +255,7 @@ func (s *Stock) checkListItem(ctx context.Context, houseID string, item domain.L
 		return item, err
 	}
 	item.ItemFields = fields
-	if err := s.checkIcon(ctx, houseID, item.Icon); err != nil {
+	if err := checkIcon(ctx, s.Repo, houseID, item.Icon); err != nil {
 		return item, err
 	}
 	if item.StockItemID != "" {
@@ -340,7 +340,7 @@ func (s *Stock) FinishShopping(ctx context.Context, userID, houseID string, toSt
 		}
 		move := StockMove{ListItemID: li.ID}
 		if toStock {
-			if move.Update, move.New, err = s.restock(ctx, houseID, li); err != nil {
+			if move.Update, move.New, err = restock(ctx, s.Repo, houseID, li.ItemFields, li.StockItemID); err != nil {
 				return 0, err
 			}
 		}
@@ -359,34 +359,37 @@ func (s *Stock) FinishShopping(ctx context.Context, userID, houseID string, toSt
 	return len(moves), nil
 }
 
-// restock is what one bought item does to the stock.
-func (s *Stock) restock(ctx context.Context, houseID string, li domain.ListItem) (update, add *domain.StockItem, err error) {
+// restock is what one bought item does to the stock: it goes onto the stock item it restocks
+// (stockItemID), else onto one with the same name, else in as a new item. On an existing item the
+// amount is added when the units match and replaced when they don't, and "running low" is cleared.
+// Shared by finishing a shopping trip and confirming a receipt.
+func restock(ctx context.Context, repo StockRepository, houseID string, bought domain.ItemFields, stockItemID string) (update, add *domain.StockItem, err error) {
 	var target *domain.StockItem
-	if li.StockItemID != "" {
-		if item, err := s.Repo.StockItem(ctx, houseID, li.StockItemID); err == nil {
+	if stockItemID != "" {
+		if item, err := repo.StockItem(ctx, houseID, stockItemID); err == nil {
 			target = &item
 		} else if err != domain.ErrNotFound {
 			return nil, nil, err
 		}
 	}
 	if target == nil {
-		if target, err = s.Repo.FindStock(ctx, houseID, li.Name); err != nil {
+		if target, err = repo.FindStock(ctx, houseID, bought.Name); err != nil {
 			return nil, nil, err
 		}
 	}
 	if target == nil {
-		return nil, &domain.StockItem{ItemFields: li.ItemFields}, nil
+		return nil, &domain.StockItem{ItemFields: bought}, nil
 	}
 	item := *target
 	item.MarkedLow = false
 	switch {
-	case li.Quantity == nil:
+	case bought.Quantity == nil:
 		// Bought, amount unknown: the stock keeps its number.
-	case item.Quantity != nil && item.Unit == li.Unit:
-		q := *item.Quantity + *li.Quantity
+	case item.Quantity != nil && item.Unit == bought.Unit:
+		q := *item.Quantity + *bought.Quantity
 		item.Quantity = &q
 	default:
-		item.Quantity, item.Unit = li.Quantity, li.Unit
+		item.Quantity, item.Unit = bought.Quantity, bought.Unit
 	}
 	return &item, nil, nil
 }

@@ -88,3 +88,9 @@ func isBadUUID(err error) bool {
 	var pg *pgconn.PgError
 	return errors.As(err, &pg) && pg.Code == "22P02"
 }
+
+// isUnique tells a unique-index violation apart from other failures.
+func isUnique(err error) bool {
+	var pg *pgconn.PgError
+	return errors.As(err, &pg) && pg.Code == "23505"
+}

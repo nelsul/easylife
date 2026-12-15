@@ -1,6 +1,8 @@
 package domain
 
 import (
+	"os"
+	"strings"
 	"testing"
 	"time"
 )
@@ -66,6 +68,32 @@ func TestLowAndExpiring(t *testing.T) {
 	}{{nil, false}, {in(-1), true}, {in(0), true}, {in(3), true}, {in(4), false}} {
 		if got := (StockItem{ExpiresOn: tc.expires}).Expiring(today, 3); got != tc.want {
 			t.Errorf("expires %v: %v", tc.expires, got)
+		}
+	}
+}
+
+// The icon names the API offers the AI are the files in design/icons.
+func TestFoodIconsMatchTheDesignFolder(t *testing.T) {
+	entries, err := os.ReadDir("../../../design/icons")
+	if err != nil {
+		t.Skip("design/icons not found:", err)
+	}
+	files := map[string]bool{}
+	for _, e := range entries {
+		if name, ok := strings.CutSuffix(e.Name(), ".svg"); ok {
+			files[name] = true
+		}
+	}
+	listed := map[string]bool{}
+	for _, n := range FoodIcons {
+		listed[n] = true
+		if !files[n] {
+			t.Errorf("%s is in FoodIcons but not in design/icons", n)
+		}
+	}
+	for n := range files {
+		if !listed[n] {
+			t.Errorf("design/icons/%s.svg is missing from FoodIcons", n)
 		}
 	}
 }

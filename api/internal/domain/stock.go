@@ -188,3 +188,12 @@ var (
 	// ErrBadPhoto: a photo must be a JPEG of at most 1 MiB.
 	ErrBadPhoto = &Error{"bad_photo"}
 )
+
+// FoodIcons are the app's food icon names (design/icons/<name>.svg), which "icon:<name>" refers
+// to. A test keeps this list and the folder the same.
+var FoodIcons = []string{
+	"tomato", "banana", "apple", "orange", "lime", "carrot", "lettuce", "onion", "garlic", "potato", "avocado", "strawberry",
+	"milk", "eggs", "cheese", "yogurt", "butter", "chicken", "beef", "fish",
+	"rice", "beans", "pasta", "bread", "coffee", "sugar", "oil", "flour", "water", "juice",
+	"detergent", "sponge", "toilet_paper", "soap", "toothpaste", "box",
+}

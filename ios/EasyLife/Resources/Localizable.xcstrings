@@ -1,12 +1,62 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": ""
+          }
+        }
+      }
+    },
     "%@ invited you to %@": {
       "localizations": {
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "%1$@ convidou você para %2$@"
+          }
+        }
+      }
+    },
+    "%@ · %lld items": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%1$@ · %2$lld item"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%1$@ · %2$lld items"
+                }
+              }
+            }
+          }
+        },
+        "pt-BR": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%1$@ · %2$lld item"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%1$@ · %2$lld itens"
+                }
+              }
+            }
           }
         }
       }
@@ -51,6 +101,86 @@
         }
       }
     },
+    "%lld items": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld item"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld items"
+                }
+              }
+            }
+          }
+        },
+        "pt-BR": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld item"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld itens"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld markets": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld market"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld markets"
+                }
+              }
+            }
+          }
+        },
+        "pt-BR": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld mercado"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld mercados"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld people in this house": {
       "localizations": {
         "en": {
@@ -87,6 +217,156 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "%lld purchases": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld purchase"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld purchases"
+                }
+              }
+            }
+          }
+        },
+        "pt-BR": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld compra"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld compras"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld purchases at %lld markets": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%#@arg1@ at %#@arg2@"
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg purchase"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg purchases"
+                    }
+                  }
+                }
+              }
+            },
+            "arg2": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg market"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg markets"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%#@arg1@ em %#@arg2@"
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg compra"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg compras"
+                    }
+                  }
+                }
+              }
+            },
+            "arg2": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg mercado"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg mercados"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "0,00": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "0,00"
           }
         }
       }
@@ -157,6 +437,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Adicione o que precisa, ou mande do estoque o que está acabando."
+          }
+        }
+      }
+    },
+    "Added by": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adicionada por"
           }
         }
       }
@@ -271,6 +561,16 @@
         }
       }
     },
+    "Choose from the library": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escolher da galeria"
+          }
+        }
+      }
+    },
     "Choose icon": {
       "localizations": {
         "pt-BR": {
@@ -307,6 +607,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Em breve."
+          }
+        }
+      }
+    },
+    "Confirm": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirmar"
           }
         }
       }
@@ -371,6 +681,16 @@
         }
       }
     },
+    "Date": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Data"
+          }
+        }
+      }
+    },
     "Decline": {
       "localizations": {
         "pt-BR": {
@@ -411,6 +731,36 @@
         }
       }
     },
+    "Discard": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descartar"
+          }
+        }
+      }
+    },
+    "Discard receipt": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descartar nota"
+          }
+        }
+      }
+    },
+    "Discard this receipt? Nothing from it is kept.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descartar esta nota? Nada dela fica guardado."
+          }
+        }
+      }
+    },
     "Done": {
       "localizations": {
         "pt-BR": {
@@ -447,6 +797,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Emoji"
+          }
+        }
+      }
+    },
+    "Every purchase": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todas as compras"
+          }
+        }
+      }
+    },
+    "Exact data from SEFAZ: Amazonas, São Paulo and Paraná.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dados exatos da SEFAZ: Amazonas, São Paulo e Paraná."
           }
         }
       }
@@ -547,6 +917,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dê um nome que a família reconheça, como “Apartamento” ou “Casa da praia”."
+          }
+        }
+      }
+    },
+    "Goes into the stock": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vai para o estoque"
           }
         }
       }
@@ -711,12 +1091,32 @@
         }
       }
     },
+    "Latest at each market": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Último preço em cada mercado"
+          }
+        }
+      }
+    },
     "Link": {
       "localizations": {
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Link"
+          }
+        }
+      }
+    },
+    "Market": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mercado"
           }
         }
       }
@@ -861,6 +1261,16 @@
         }
       }
     },
+    "On the receipt: %@": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Na nota: %@"
+          }
+        }
+      }
+    },
     "Open house": {
       "localizations": {
         "pt-BR": {
@@ -877,6 +1287,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Opcional."
+          }
+        }
+      }
+    },
+    "Or paste the QR code's link": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ou cole o link do QR code"
           }
         }
       }
@@ -971,6 +1391,46 @@
         }
       }
     },
+    "Price": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preço"
+          }
+        }
+      }
+    },
+    "Prices": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preços"
+          }
+        }
+      }
+    },
+    "Prices and spending": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preços e gastos"
+          }
+        }
+      }
+    },
+    "Prices show up here once you add receipts.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os preços aparecem aqui quando você adiciona notas."
+          }
+        }
+      }
+    },
     "Produce": {
       "localizations": {
         "pt-BR": {
@@ -987,6 +1447,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Perfil"
+          }
+        }
+      }
+    },
+    "Purchases": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compras"
           }
         }
       }
@@ -1091,6 +1561,16 @@
         }
       }
     },
+    "Read": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ler"
+          }
+        }
+      }
+    },
     "Read a receipt": {
       "localizations": {
         "pt-BR": {
@@ -1101,12 +1581,52 @@
         }
       }
     },
+    "Read from SEFAZ.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lida da SEFAZ."
+          }
+        }
+      }
+    },
+    "Read from the photo. Check the names, amounts and prices.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lida da foto. Confira os nomes, as quantidades e os preços."
+          }
+        }
+      }
+    },
+    "Reading the receipt…": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lendo a nota…"
+          }
+        }
+      }
+    },
     "Receipt photo": {
       "localizations": {
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Foto da nota"
+          }
+        }
+      }
+    },
+    "Receipt waiting for review": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nota esperando revisão"
           }
         }
       }
@@ -1151,6 +1671,16 @@
         }
       }
     },
+    "Review the receipt": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisar a nota"
+          }
+        }
+      }
+    },
     "Running low": {
       "localizations": {
         "pt-BR": {
@@ -1181,6 +1711,16 @@
         }
       }
     },
+    "Search a product": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buscar um produto"
+          }
+        }
+      }
+    },
     "Search the stock": {
       "localizations": {
         "pt-BR": {
@@ -1207,6 +1747,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ver estoque"
+          }
+        }
+      }
+    },
+    "See the photo": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ver a foto"
           }
         }
       }
@@ -1261,6 +1811,26 @@
         }
       }
     },
+    "Spent in %@": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gasto em %@"
+          }
+        }
+      }
+    },
+    "Stays out of the stock": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fica fora do estoque"
+          }
+        }
+      }
+    },
     "Stock": {
       "localizations": {
         "pt-BR": {
@@ -1287,6 +1857,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tirar do carrinho"
+          }
+        }
+      }
+    },
+    "That QR code isn't an NFC-e link.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esse QR code não é de uma NFC-e."
           }
         }
       }
@@ -1321,12 +1901,52 @@
         }
       }
     },
+    "The whole receipt, flat and in focus.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A nota inteira, reta e em foco."
+          }
+        }
+      }
+    },
+    "This takes a few seconds.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Isso leva alguns segundos."
+          }
+        }
+      }
+    },
+    "Ticked items go into the stock and leave the shopping list. All of them count for prices.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os itens marcados vão para o estoque e saem da lista. Todos contam para os preços."
+          }
+        }
+      }
+    },
     "To the list": {
       "localizations": {
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Para a lista"
+          }
+        }
+      }
+    },
+    "Total": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Total"
           }
         }
       }
@@ -1347,6 +1967,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Unidade"
+          }
+        }
+      }
+    },
+    "Unit price": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preço por unidade"
           }
         }
       }
@@ -1501,7 +2131,18 @@
         }
       }
     },
+    "https://…": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "https://…"
+          }
+        }
+      }
+    },
     "items": {
+      "extractionState": "stale",
       "localizations": {
         "pt-BR": {
           "stringUnit": {

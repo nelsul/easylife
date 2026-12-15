@@ -151,6 +151,39 @@ type testServer struct {
 	joining  *usecase.Joining
 	stock    *usecase.Stock
 	photos   *fakePhotos
+	reader   *fakeReader
+	nfce     *fakeNFCe
+	receipts *usecase.Receipts
+}
+
+// receiptsNow sets the receipts' clock.
+func (ts *testServer) receiptsNow(t time.Time) { ts.receipts.Now = func() time.Time { return t } }
+
+// fakeReader stands in for the AI: it answers read, whatever the photo or text.
+type fakeReader struct {
+	read  domain.ReceiptRead
+	err   error
+	hints usecase.Hints
+}
+
+func (f *fakeReader) ReadPhoto(_ context.Context, _ []byte, h usecase.Hints) (domain.ReceiptRead, error) {
+	f.hints = h
+	return f.read, f.err
+}
+
+func (f *fakeReader) ReadText(_ context.Context, _ string, h usecase.Hints) (domain.ReceiptRead, error) {
+	f.hints = h
+	return f.read, f.err
+}
+
+// fakeNFCe answers a page for any link with the key "key".
+type fakeNFCe struct{ key string }
+
+func (f *fakeNFCe) Fetch(_ context.Context, url string) (string, string, error) {
+	if !strings.Contains(url, "sefaz") {
+		return "", "", domain.ErrNFCeState
+	}
+	return "NFC-e page text", f.key, nil
 }
 
 // fakePhotos keeps pictures in memory; their links point at a made-up host.
@@ -189,8 +222,13 @@ func newTestServerWith(t *testing.T, handles ...string) *testServer {
 	joining := &usecase.Joining{Houses: houses, Joins: &postgres.Joins{DB: db}, Accounts: accounts, Users: users}
 	hub := NewHub()
 	photos := &fakePhotos{data: map[string][]byte{}}
-	stock := &usecase.Stock{Houses: houses, Repo: &postgres.Stock{DB: db}, Events: hub, Photos: photos}
+	stockRepo := &postgres.Stock{DB: db}
+	stock := &usecase.Stock{Houses: houses, Repo: stockRepo, Events: hub, Photos: photos}
+	reader := &fakeReader{}
+	nfce := &fakeNFCe{}
+	receipts := &usecase.Receipts{Houses: houses, Repo: &postgres.Receipts{DB: db}, Stock: stockRepo, Reader: reader, NFCe: nfce, Photos: photos, Events: hub}
 	s := &Server{
+		Receipts:  receipts,
 		Stock:     stock,
 		Hub:       hub,
 		Sessions:  &usecase.Sessions{Accounts: accounts, Users: users},
@@ -201,7 +239,7 @@ func newTestServerWith(t *testing.T, handles ...string) *testServer {
 	}
 	srv := httptest.NewServer(s.Handler())
 	t.Cleanup(srv.Close)
-	return &testServer{accounts: accounts, joining: joining, stock: stock, photos: photos, as: func(handle string) client {
+	return &testServer{accounts: accounts, joining: joining, stock: stock, photos: photos, reader: reader, nfce: nfce, receipts: receipts, as: func(handle string) client {
 		c := client{t: t, url: srv.URL}
 		if handle != "" {
 			c.token = "tok-" + handle

@@ -30,6 +30,12 @@ var messages = map[string]message{
 	domain.ErrBuiltInLocation.Code:     {409, "Geladeira, freezer e despensa não podem ser renomeados nem apagados.", "The fridge, freezer and pantry can't be renamed or deleted."},
 	domain.ErrExpiringDays.Code:        {400, "Escolha de 0 a 30 dias.", "Choose 0 to 30 days."},
 	domain.ErrBadPhoto.Code:            {400, "A foto precisa ser um JPEG de até 1 MB.", "The photo must be a JPEG of up to 1 MB."},
+	domain.ErrNotAReceipt.Code:         {422, "Não encontrei uma nota fiscal aqui. Tente uma foto mais nítida, com a nota inteira.", "That doesn't look like a receipt. Try a sharper photo of the whole receipt."},
+	domain.ErrReceiptAdded.Code:        {409, "Essa nota já foi adicionada a esta casa.", "This receipt is already in this house."},
+	domain.ErrNFCeState.Code:           {400, "Ainda não lemos o QR de notas desse estado. Use a foto da nota.", "We can't read QR codes from this state yet. Use a photo of the receipt."},
+	domain.ErrNFCeUnavailable.Code:     {502, "O site da SEFAZ não respondeu. Tente de novo daqui a pouco, ou use a foto da nota.", "The SEFAZ site didn't answer. Try again soon, or use a photo of the receipt."},
+	domain.ErrAIUnavailable.Code:       {503, "Não deu para ler a nota agora. Tente de novo daqui a pouco.", "We couldn't read the receipt right now. Try again soon."},
+	domain.ErrBadReceiptPhoto.Code:     {400, "A foto da nota precisa ser um JPEG de até 4 MB.", "The receipt photo must be a JPEG of up to 4 MB."},
 	"bad_request":                      {400, "Pedido inválido.", "Invalid request."},
 	"server":                           {500, "Algo deu errado do nosso lado. Tente de novo.", "Something went wrong on our side. Try again."},
 }
