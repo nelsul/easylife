@@ -41,3 +41,30 @@ Check layouts on the 4.7" iPhone SE simulator first (375×667 pt), in light and 
 - **The session token** lives only in the Keychain (`TokenStore`, this device only). Never log it.
 - **No warnings**: a build shows none outside third-party packages. Fix a warning, don't silence it.
 - **Fonts** are registered from `Info.plist` (`UIAppFonts`) and sized with Dynamic Type through `Type.display` (Nunito) and `Type.text` (Inter).
+
+## TestFlight
+
+The app is in App Store Connect as **"EasyLife by Nelsul"** ("EasyLife" was taken; the home screen still shows `CFBundleDisplayName`, "EasyLife"), with the bundle ID `com.nelsul.easylife`. It goes to friends through TestFlight's internal group **"Amigos"**, with automatic distribution, so every uploaded build reaches them. The full process, Apple's side included, is in `~/dev/hostinger/TESTFLIGHT.md`.
+
+Already set up in the developer account:
+
+- the App IDs `com.nelsul.easylife` and `com.nelsul.easylife.widgets`, with Push on the app;
+- the App Group `group.com.nelsul.easylife`, assigned to both App IDs.
+
+To send a new build:
+
+1. Raise `CURRENT_PROJECT_VERSION` in `project.yml`, for **both** targets (each upload needs a new build number), then run `xcodegen generate`.
+2. Archive, then export and upload, passing the team ID (never in git) as Xcode knows it:
+
+```bash
+TEAM="$(defaults read com.apple.dt.Xcode IDEProvisioningTeamByIdentifier | sed -nE 's/.*teamID = "?([A-Z0-9]{10})"?;.*/\1/p' | head -1)"
+xcodebuild archive -project EasyLife.xcodeproj -scheme EasyLife -configuration Release -destination 'generic/platform=iOS' -archivePath build/tf/EasyLife.xcarchive -allowProvisioningUpdates DEVELOPMENT_TEAM="$TEAM"
+```
+
+```bash
+xcodebuild -exportArchive -archivePath build/tf/EasyLife.xcarchive -exportOptionsPlist Config/ExportOptions.plist -exportPath build/tf/export -allowProvisioningUpdates
+```
+
+The export ends with `Upload succeeded`. The build shows up in TestFlight after Apple processes it, in 5–15 minutes.
+
+The app's privacy manifest is `EasyLife/Resources/PrivacyInfo.xcprivacy`. When the code starts using another "required reason" API, add it there.
