@@ -913,18 +913,6 @@
         }
       }
     },
-    "Allow the camera": {
-      "comment": "Android only: the receipt reader's QR scanner",
-      "extractionState": "manual",
-      "localizations": {
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Permitir a câmera"
-          }
-        }
-      }
-    },
     "Amount": {
       "localizations": {
         "pt-BR": {
@@ -1011,18 +999,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Médias dos últimos 90 dias, das notas do EasyLife. Preços de outras casas só contam quando pelo menos duas delas compraram ali."
-          }
-        }
-      }
-    },
-    "Back": {
-      "comment": "Android only: a pushed screen's back button",
-      "extractionState": "manual",
-      "localizations": {
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Voltar"
           }
         }
       }
@@ -2409,18 +2385,6 @@
         }
       }
     },
-    "Open settings": {
-      "comment": "Android only: the receipt reader's QR scanner",
-      "extractionState": "manual",
-      "localizations": {
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Abrir configurações"
-          }
-        }
-      }
-    },
     "Optional.": {
       "localizations": {
         "pt-BR": {
@@ -2527,18 +2491,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Locais e avisos"
-          }
-        }
-      }
-    },
-    "Point the camera at the receipt's QR code.": {
-      "comment": "Android only: the receipt reader's QR scanner",
-      "extractionState": "manual",
-      "localizations": {
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aponte a câmera para o QR code da nota."
           }
         }
       }
@@ -2880,7 +2832,7 @@
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tirar foto"
+            "value": "Remover foto"
           }
         }
       }
@@ -3401,30 +3353,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "A lista de %@ está vazia."
-          }
-        }
-      }
-    },
-    "The camera is off for EasyLife. Turn it on in the settings, or paste the QR code's link.": {
-      "comment": "Android only: the receipt reader's QR scanner",
-      "extractionState": "manual",
-      "localizations": {
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A câmera está desligada para o EasyLife. Ligue nas configurações ou cole o link do QR code."
-          }
-        }
-      }
-    },
-    "The camera reads the receipt's QR code. You can also paste its link.": {
-      "comment": "Android only: the receipt reader's QR scanner",
-      "extractionState": "manual",
-      "localizations": {
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A câmera lê o QR code da nota. Você também pode colar o link dele."
           }
         }
       }
