@@ -51,7 +51,7 @@ accountsBaseUrl=http://127.0.0.1:8092
 ```
 
 Debug builds read these (release builds always use `https://easylife.nelsul.com` and
-`https://accounts.nelsul.com`) and allow plain HTTP to 127.0.0.1 only (`app/src/debug`). Forward the
+`https://accounts.nelsul.com`) and allow plain HTTP to 127.0.0.1 and localhost only (`app/src/debug`). Forward the
 ports to the emulator or a phone on USB, install, and start signed in as a test person:
 
 ```bash
