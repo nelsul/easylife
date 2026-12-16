@@ -94,10 +94,16 @@ internal fun RowDivider(start: Dp, end: Dp = 0.dp) {
 	)
 }
 
-/** A section's plain header or footer text, in the margin above or below its card. */
+/** A section's plain footer text, in the margin below its card. */
 @Composable
 internal fun SectionNote(text: String, modifier: Modifier = Modifier) {
 	Text(text, style = Type.text(13), color = Theme.muted, modifier = modifier.padding(horizontal = ListMargin + 16.dp))
+}
+
+/** A list section's plain header (iOS 26 draws a `List` section's `Text` header large and semibold). */
+@Composable
+internal fun SectionHeading(text: String, modifier: Modifier = Modifier) {
+	Text(text, style = Type.text(17, FontWeight.SemiBold), color = Theme.muted, modifier = modifier.padding(horizontal = ListMargin + 16.dp))
 }
 
 /**

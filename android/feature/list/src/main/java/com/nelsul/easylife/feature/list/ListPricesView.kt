@@ -79,7 +79,7 @@ fun ListPricesView(prices: ListPrices, names: Map<String, String>) {
 		LazyColumn(Modifier.fillMaxSize()) {
 			item("markets") {
 				Column(Modifier.padding(top = 16.dp)) {
-					SectionNote(t("Everything at one market"))
+					SectionHeading(t("Everything at one market"))
 					Spacer(Modifier.height(8.dp))
 					SectionCard {
 						prices.markets.forEachIndexed { i, m ->
@@ -103,7 +103,7 @@ fun ListPricesView(prices: ListPrices, names: Map<String, String>) {
 			}
 			item("items") {
 				Column(Modifier.padding(top = 28.dp)) {
-					SectionNote(t("By item"))
+					SectionHeading(t("By item"))
 					Spacer(Modifier.height(8.dp))
 					SectionCard {
 						prices.items.forEachIndexed { i, item ->

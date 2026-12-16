@@ -19,6 +19,7 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -112,7 +113,10 @@ fun ShoppingListView(store: HouseStore) {
 					.semantics { contentDescription = label },
 				contentAlignment = Alignment.Center,
 			) {
-				Icon(AppIcons.plus, contentDescription = null, tint = Theme.accent, modifier = Modifier.size(24.dp))
+				// iOS's toolbar button: the icon on a round glass button.
+				Box(Modifier.size(36.dp).background(Theme.card, CircleShape), contentAlignment = Alignment.Center) {
+					Icon(AppIcons.plus, contentDescription = null, tint = Theme.accent, modifier = Modifier.size(20.dp))
+				}
 			}
 		}
 		PullToRefreshBox(
