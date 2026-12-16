@@ -138,16 +138,18 @@ func (c *Client) receiptSchema() map[string]any {
 			"items": map[string]any{"type": "array", "items": map[string]any{
 				"type": "object",
 				"properties": map[string]any{
-					"raw_name":    str,
-					"name":        str,
-					"category":    map[string]any{"type": "string", "enum": categories},
-					"icon":        map[string]any{"type": "string", "enum": append([]string{""}, c.Icons...)},
-					"quantity":    num,
-					"unit":        map[string]any{"type": "string", "enum": append([]string{""}, units...)},
-					"unit_price":  num,
-					"total_price": map[string]any{"type": "number"},
+					"raw_name":     str,
+					"name":         str,
+					"generic_name": str,
+					"gtin":         str,
+					"category":     map[string]any{"type": "string", "enum": categories},
+					"icon":         map[string]any{"type": "string", "enum": append([]string{""}, c.Icons...)},
+					"quantity":     num,
+					"unit":         map[string]any{"type": "string", "enum": append([]string{""}, units...)},
+					"unit_price":   num,
+					"total_price":  map[string]any{"type": "number"},
 				},
-				"required": []string{"raw_name", "name", "category", "icon", "quantity", "unit", "unit_price", "total_price"},
+				"required": []string{"raw_name", "name", "generic_name", "gtin", "category", "icon", "quantity", "unit", "unit_price", "total_price"},
 			}},
 		},
 		"required": []string{"is_receipt", "market_name", "market_cnpj", "purchased_at", "total", "access_key", "items"},
@@ -163,6 +165,8 @@ Answer with the receipt's data only, as the JSON schema asks. If the input isn't
 - items: one per product line, in order. Ignore lines that aren't products (taxes, payment, change, "desconto" totals); apply an item's own discount to its total_price.
   - raw_name: the line's description exactly as printed.
   - name: what people at home call it, in Brazilian Portuguese, short, sentence case, without brand or size unless they matter ("Leite integral", "Arroz", "Peito de frango", "Detergente"). When the house already uses a name for the same product (listed below), use exactly that name.
+  - generic_name: the product as any household would name it, for comparing prices between shops: Brazilian Portuguese, sentence case, no brand, with the package size when it has one, in g, kg, ml, L or un ("Leite integral 1 L", "Arroz branco 5 kg", "Ovos brancos 12 un", "Tomate", "Detergente 500 ml"). Products sold by weight have no size ("Tomate", "Peito de frango").
+  - gtin: the product's barcode (EAN/GTIN: 8, 12, 13 or 14 digits) when the line or the page shows it, digits only; empty when there is none or only the shop's own code.
   - category and icon: from the lists; icon empty when none fits.
   - quantity and unit: the amount bought, in the item's real unit when the line shows it (2 un, 0.734 kg, a 1 l bottle counts as 1 bottle or 1 l as fits best); unit_price: the price of one unit of quantity; total_price: what the line cost.
 Never invent data: leave a field empty or null when the receipt doesn't show it.`
@@ -175,14 +179,16 @@ type receiptAnswer struct {
 	Total       *float64 `json:"total"`
 	AccessKey   string   `json:"access_key"`
 	Items       []struct {
-		RawName    string   `json:"raw_name"`
-		Name       string   `json:"name"`
-		Category   string   `json:"category"`
-		Icon       string   `json:"icon"`
-		Quantity   *float64 `json:"quantity"`
-		Unit       string   `json:"unit"`
-		UnitPrice  *float64 `json:"unit_price"`
-		TotalPrice float64  `json:"total_price"`
+		RawName     string   `json:"raw_name"`
+		Name        string   `json:"name"`
+		GenericName string   `json:"generic_name"`
+		GTIN        string   `json:"gtin"`
+		Category    string   `json:"category"`
+		Icon        string   `json:"icon"`
+		Quantity    *float64 `json:"quantity"`
+		Unit        string   `json:"unit"`
+		UnitPrice   *float64 `json:"unit_price"`
+		TotalPrice  float64  `json:"total_price"`
 	} `json:"items"`
 }
 
@@ -199,7 +205,7 @@ func (a receiptAnswer) read() (domain.ReceiptRead, error) {
 		if it.Icon != "" {
 			icon = "icon:" + it.Icon
 		}
-		r.Lines = append(r.Lines, domain.ReceiptLine{RawName: it.RawName,
+		r.Lines = append(r.Lines, domain.ReceiptLine{RawName: it.RawName, GTIN: domain.CleanGTIN(it.GTIN), GenericName: domain.CleanGenericName(it.GenericName),
 			ItemFields: domain.ItemFields{Name: it.Name, Category: domain.Category(it.Category), Icon: icon, Quantity: it.Quantity, Unit: domain.Unit(it.Unit)},
 			UnitPrice:  it.UnitPrice, TotalPrice: it.TotalPrice})
 	}

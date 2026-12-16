@@ -415,3 +415,27 @@ The author only: `{"views": [{"person", "at", "reaction"}], "replies": [{"id", "
 
 #### `DELETE /status/{id}`
 The author takes the post down at once. `204`.
+
+## The price base
+
+Every confirmed receipt feeds an anonymous price base. Each purchase line keeps the product's barcode (GTIN, when the receipt shows a valid one) and a generic name the AI gives it ("Leite integral 1 L", "Arroz branco 5 kg", "Tomate"); a barcode already known takes the generic name most lines gave it. Prices are grouped by that generic name (ignoring case, accents and plural s) and by market. Neither field is sent to or taken from the apps: confirming keeps what the reading found for each printed line.
+
+- **Window**: purchases of the last 90 days.
+- **Markets**: those known by CNPJ, shared by every house; a market without a CNPJ counts only for its house.
+- **Privacy**: other houses' prices for a product at a market count only when at least **2 other houses** bought it there; otherwise a house sees only its own. Nobody sees whose prices they are.
+- A line's price is its unit price, or its total when it was one unit.
+
+### `GET /houses/{id}/list/prices`
+Prices the house's shopping list. Each item is the product the house last bought under that name; otherwise the generic product whose name contains all the item's words with the fewest extra words (a package measured like the list's unit first), then the most bought.
+
+```json
+{"estimate": 30.12, "covered": 3, "of": 4,
+ "items": [{"item_id": "…", "product": "Leite integral 1 L", "cost": 9.78,
+   "markets": [{"market": {"id", "cnpj", "name"}, "price": 4.89, "unit": "un", "samples": 4}]}],
+ "markets": [{"market": {"id", "cnpj", "name"}, "total": 32.07, "covered": 3}]}
+```
+
+- `items[].markets`: cheapest first, in the unit most of the product's prices use (`kg`, `l`, `un`, or "").
+- `cost`: the list's amount at the cheapest market. That is the quantity times the price when the units agree, or the amount over the package size in the generic name ("2 l" of "Leite integral 1 L" is 2); otherwise one.
+- `markets`: what the list would cost at each market, for the items it has prices for. The best single market comes first: the most items, then the lowest total.
+- `estimate`: the sum of the items' `cost`, buying each where it's cheapest, for `covered` of the list's `of` items.

@@ -8,6 +8,13 @@ struct ShoppingListView: View {
 	@State private var adding = false
 	@State private var finishing = false
 	@State private var receipt = false
+	@State private var prices: ListPrices?
+	@State private var showingPrices = false
+
+	/// What the prices depend on: the items and their amounts.
+	private var priceKey: [String] {
+		store.list.map { "\($0.id)|\($0.fields.name)|\($0.fields.quantity ?? 0)|\($0.fields.unit?.rawValue ?? "")" }
+	}
 
 	/// The items still to buy, grouped by category in the order of the aisles.
 	private var groups: [(ItemCategory, [ListItem])] {
@@ -27,6 +34,13 @@ struct ShoppingListView: View {
 					}
 					.listRowBackground(Color.clear)
 					.listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))
+				}
+				if let prices, prices.covered > 0 {
+					Section {
+						ListPricesCard(prices: prices) { showingPrices = true }
+							.listRowBackground(Color.clear)
+							.listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))
+					}
 				}
 				if store.loaded && store.list.isEmpty {
 					EmptyState(title: "The list is empty", text: "Add what you need, or send items running low from the stock.") { adding = true }
@@ -75,7 +89,26 @@ struct ShoppingListView: View {
 			.sheet(isPresented: $adding) { ItemEditor(store: store, list: nil) }
 			.sheet(item: $editing) { ItemEditor(store: store, list: $0) }
 			.sheet(isPresented: $receipt) { ReceiptScanner(store: store) }
+			.sheet(isPresented: $showingPrices) {
+				if let prices {
+					ListPricesView(prices: prices, names: Dictionary(store.list.map { ($0.id, $0.fields.name) }, uniquingKeysWith: { a, _ in a }))
+				}
+			}
+			.task(id: priceKey) {
+				guard !store.list.isEmpty else { prices = nil; return }
+				try? await Task.sleep(nanoseconds: 400_000_000)
+				if let p = try? await API.listPrices(for: store.houseID) { prices = p }
+			}
 		}
+	}
+
+	/// "≈ R$ 9,78 at Bairro"; by the kilo or litre when the list doesn't say how much.
+	private func priceHint(_ priced: ListPrices.Item, _ best: ListPrices.Price, _ item: ListItem) -> String {
+		var amount = money(priced.cost)
+		if item.fields.quantity == nil, best.unit == "kg" || best.unit == "l" {
+			amount = String(localized: best.unit == "kg" ? "\(money(best.price)) / kg" : "\(money(best.price)) / l")
+		}
+		return String(localized: "≈ \(amount) at \(best.market.name)")
 	}
 
 	private func sectionTitle(_ title: LocalizedStringKey) -> some View {
@@ -115,7 +148,12 @@ struct ShoppingListView: View {
 							.font(Type.text(16, .medium))
 							.foregroundColor(item.inCart ? Theme.muted : Theme.text)
 							.strikethrough(item.inCart)
-						if let by = item.addedBy {
+						if let priced = prices?.item(item.id), let best = priced.markets.first, !item.inCart {
+							Text(priceHint(priced, best, item))
+								.font(Type.text(12, .medium))
+								.foregroundColor(Theme.accent)
+								.lineLimit(1)
+						} else if let by = item.addedBy {
 							Text("Added by \(by.firstName)")
 								.font(Type.text(12))
 								.foregroundColor(Theme.muted)

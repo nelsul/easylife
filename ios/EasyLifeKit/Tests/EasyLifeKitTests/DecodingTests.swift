@@ -152,3 +152,14 @@ import Testing
 	#expect(feed.mine.first?.viewCount == 2 && feed.mine.first?.recipe?.title == "Bolo de cenoura")
 	#expect(feed.friends.first?.unseen == 1 && feed.friends.first?.posts.first?.viewCount == nil)
 }
+
+@Test func decodesListPrices() throws {
+	let json = Data("""
+	{"estimate": 34.5, "covered": 2, "of": 3,
+	 "items": [{"item_id": "i1", "product": "Leite integral 1 L", "cost": 8.5,
+	   "markets": [{"market": {"id": "m1", "cnpj": "22222222000122", "name": "Bairro"}, "price": 4.25, "unit": "un", "samples": 2}]}],
+	 "markets": [{"market": {"id": "m1", "cnpj": "22222222000122", "name": "Bairro"}, "total": 34.5, "covered": 2}]}
+	""".utf8)
+	let p = try HTTP.decode(ListPrices.self, from: json)
+	#expect(p.item("i1")?.markets.first?.market.name == "Bairro" && p.markets.first?.covered == 2 && p.estimate == 34.5)
+}

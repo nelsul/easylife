@@ -35,13 +35,17 @@ type draftLine struct {
 	UnitPrice  *float64 `json:"unit_price"`
 	TotalPrice float64  `json:"total_price"`
 	ToStock    bool     `json:"to_stock"`
+	// The price base's: kept from the reading to the confirmation.
+	GTIN        string `json:"gtin,omitempty"`
+	GenericName string `json:"generic_name,omitempty"`
 }
 
 func toData(r domain.ReceiptRead) draftData {
 	d := draftData{MarketName: r.MarketName, MarketCNPJ: r.MarketCNPJ, PurchasedAt: r.PurchasedAt, Total: r.Total, AccessKey: r.AccessKey}
 	for _, l := range r.Lines {
 		d.Lines = append(d.Lines, draftLine{RawName: l.RawName, Name: l.Name, Category: string(l.Category), Icon: l.Icon,
-			Quantity: l.Quantity, Unit: string(l.Unit), UnitPrice: l.UnitPrice, TotalPrice: l.TotalPrice, ToStock: l.ToStock})
+			Quantity: l.Quantity, Unit: string(l.Unit), UnitPrice: l.UnitPrice, TotalPrice: l.TotalPrice, ToStock: l.ToStock,
+			GTIN: l.GTIN, GenericName: l.GenericName})
 	}
 	return d
 }
@@ -51,7 +55,7 @@ func (d draftData) read() domain.ReceiptRead {
 	for _, l := range d.Lines {
 		r.Lines = append(r.Lines, domain.ReceiptLine{RawName: l.RawName,
 			ItemFields: domain.ItemFields{Name: l.Name, Category: domain.Category(l.Category), Icon: l.Icon, Quantity: l.Quantity, Unit: domain.Unit(l.Unit)},
-			UnitPrice:  l.UnitPrice, TotalPrice: l.TotalPrice, ToStock: l.ToStock})
+			UnitPrice:  l.UnitPrice, TotalPrice: l.TotalPrice, ToStock: l.ToStock, GTIN: l.GTIN, GenericName: l.GenericName})
 	}
 	return r
 }
@@ -184,8 +188,10 @@ func (r *Receipts) ConfirmPurchase(ctx context.Context, houseID, draftID string,
 		}
 		for i, l := range lines {
 			if _, err := tx.Exec(ctx, `INSERT INTO purchase_items (purchase_id, house_id, position, raw_name, name, name_key, category, icon,
-				quantity, unit, unit_price, total_price) VALUES ($1, $2, $3, $4, $5, lower($5), $6, $7, $8, $9, $10, $11)`,
-				id, houseID, i, l.RawName, l.Name, l.Category, l.Icon, l.Quantity, l.Unit, l.UnitPrice, l.TotalPrice); err != nil {
+				quantity, unit, unit_price, total_price, gtin, generic_name, price_key)
+				VALUES ($1, $2, $3, $4, $5, lower($5), $6, $7, $8, $9, $10, $11, $12, $13, $14)`,
+				id, houseID, i, l.RawName, l.Name, l.Category, l.Icon, l.Quantity, l.Unit, l.UnitPrice, l.TotalPrice,
+				l.GTIN, l.GenericName, l.PriceKey); err != nil {
 				return err
 			}
 		}
@@ -377,4 +383,24 @@ func (r *Receipts) Spending(ctx context.Context, houseID string, from, to time.T
 	err := r.DB.QueryRow(ctx, `SELECT coalesce(sum(total), 0)::float8, count(*), count(DISTINCT market_id)
 		FROM purchases WHERE house_id = $1 AND purchased_at >= $2 AND purchased_at < $3`, houseID, from, to).Scan(&s.Total, &s.Purchases, &s.Markets)
 	return s, err
+}
+
+func (r *Receipts) GenericNames(ctx context.Context, gtins []string) (map[string]string, error) {
+	rows, err := r.DB.Query(ctx, `SELECT DISTINCT ON (gtin) gtin, generic_name FROM (
+			SELECT gtin, generic_name, count(*) AS n FROM purchase_items
+			WHERE gtin = ANY($1) AND generic_name <> '' GROUP BY gtin, generic_name) g
+		ORDER BY gtin, n DESC, generic_name`, gtins)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	out := map[string]string{}
+	for rows.Next() {
+		var g, name string
+		if err := rows.Scan(&g, &name); err != nil {
+			return nil, err
+		}
+		out[g] = name
+	}
+	return out, rows.Err()
 }

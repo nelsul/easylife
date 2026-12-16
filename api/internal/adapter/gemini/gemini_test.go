@@ -36,8 +36,8 @@ func TestReadPhoto(t *testing.T) {
 	answer := `{"is_receipt": true, "market_name": "Supermercado Central", "market_cnpj": "12.345.678/0001-90",
 		"purchased_at": "2026-12-12T18:40:00-04:00", "total": 14.47, "access_key": "",
 		"items": [
-			{"raw_name": "LEITE INT 1L", "name": "Leite integral", "category": "dairy_eggs", "icon": "milk", "quantity": 2, "unit": "l", "unit_price": 4.99, "total_price": 9.98},
-			{"raw_name": "ARROZ T1 1KG", "name": "Arroz", "category": "pantry", "icon": "", "quantity": 1, "unit": "kg", "unit_price": null, "total_price": 4.49}
+			{"raw_name": "LEITE INT 1L", "name": "Leite integral", "generic_name": " Leite integral  1 L", "gtin": "7891000100103", "category": "dairy_eggs", "icon": "milk", "quantity": 2, "unit": "l", "unit_price": 4.99, "total_price": 9.98},
+			{"raw_name": "ARROZ T1 1KG", "name": "Arroz", "generic_name": "Arroz branco 1 kg", "gtin": "12345", "category": "pantry", "icon": "", "quantity": 1, "unit": "kg", "unit_price": null, "total_price": 4.49}
 		]}`
 	c, got := fakeGemini(t, 200, answer)
 	read, err := c.ReadPhoto(context.Background(), []byte{0xFF, 0xD8, 0xFF}, usecase.Hints{KnownNames: []string{"Leite integral"}})
@@ -49,6 +49,9 @@ func TestReadPhoto(t *testing.T) {
 	}
 	if l := read.Lines[0]; l.Name != "Leite integral" || l.Icon != "icon:milk" || *l.Quantity != 2 || l.Unit != "l" || l.TotalPrice != 9.98 {
 		t.Fatalf("line: %+v", l)
+	}
+	if read.Lines[0].GTIN != "07891000100103" || read.Lines[0].GenericName != "Leite integral 1 L" || read.Lines[1].GTIN != "" {
+		t.Fatalf("barcodes (an invalid one dropped) and generic names: %+v", read.Lines)
 	}
 	if read.Lines[1].Icon != "" || read.Lines[1].UnitPrice != nil {
 		t.Fatalf("empty icon and unknown unit price: %+v", read.Lines[1])
