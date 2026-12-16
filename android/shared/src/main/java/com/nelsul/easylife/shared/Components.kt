@@ -36,6 +36,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -45,6 +46,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -213,17 +216,21 @@ fun AppTextField(
 	singleLine: Boolean = true,
 	enabled: Boolean = true,
 	visualTransformation: VisualTransformation = VisualTransformation.None,
+	autofocus: Boolean = false,
 ) {
 	val color = Theme.text
 	val muted = Theme.muted
 	var field by rememberFieldValue(value)
+	val focus = remember { FocusRequester() }
+	// iOS focuses an alert's text field when it shows.
+	if (autofocus) LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
 	BasicTextField(
 		value = field,
 		onValueChange = {
 			field = it
 			if (it.text != value) onValueChange(it.text)
 		},
-		modifier = modifier.fillMaxWidth(),
+		modifier = modifier.fillMaxWidth().focusRequester(focus),
 		enabled = enabled,
 		singleLine = singleLine,
 		textStyle = Type.text(17).copy(color = color),

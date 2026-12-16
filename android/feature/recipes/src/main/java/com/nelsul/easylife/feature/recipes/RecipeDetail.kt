@@ -244,13 +244,13 @@ internal fun RecipeScreen(
 			onDismissRequest = { declining = false },
 			containerColor = Theme.card,
 			title = { Text(t("Decline the recipe"), style = Type.display(19), color = Theme.text) },
-			text = { AppTextField(note, { note = it }, t("What to fix (the author sees it)"), singleLine = false) },
+			text = { AppTextField(note, { note = it }, t("What to fix (the author sees it)"), singleLine = false, autofocus = true) },
 			confirmButton = {
 				TextButton(onClick = {
 					declining = false
 					review(false)
 				}) {
-					Text(t("Decline"), style = Type.text(16, FontWeight.SemiBold), color = Theme.warn)
+					Text(t("Decline"), style = Type.text(16, FontWeight.SemiBold), color = Theme.destructive)
 				}
 			},
 			dismissButton = {

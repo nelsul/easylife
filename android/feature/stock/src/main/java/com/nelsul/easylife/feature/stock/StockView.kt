@@ -266,7 +266,7 @@ fun PlacesView(store: HouseStore) {
 			containerColor = Theme.card,
 			title = { Text(t("Rename place"), style = Type.display(19), color = Theme.text) },
 			text = {
-				AppTextField(renameText, { renameText = it }, t("Name"), keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences))
+				AppTextField(renameText, { renameText = it }, t("Name"), keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences), autofocus = true)
 			},
 			confirmButton = {
 				TextButton(onClick = {
