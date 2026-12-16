@@ -34,6 +34,7 @@ fun EasyLifeRoot(model: AppModel, navigator: NavigatorState) {
 		}
 	}
 	LaunchedEffect(Unit) { model.load() }
+	SystemHooks(model, navigator)
 	LaunchedEffect(model.phase) {
 		if (model.phase == AppModel.Phase.SignedOut) navigator.closeAll()
 	}

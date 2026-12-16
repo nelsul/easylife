@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Writes the Android app's text table from the iOS String Catalogs, the one source of both apps.
 
-Reads ios/EasyLife/Resources/Localizable.xcstrings and the kit's (ios/EasyLifeKit/.../Localizable.xcstrings)
-and writes android/core/src/main/assets/strings.json:
+Reads ios/EasyLife/Resources/Localizable.xcstrings, the kit's (ios/EasyLifeKit/.../Localizable.xcstrings)
+and the widgets' (ios/EasyLifeWidgets/Localizable.xcstrings: they only add keys the app's catalogs don't
+have) and writes android/core/src/main/assets/strings.json:
 
     {"pt-BR": {key: entry}, "en": {key: entry}}
 
@@ -23,6 +24,11 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 CATALOGS = [
     "ios/EasyLife/Resources/Localizable.xcstrings",
     "ios/EasyLifeKit/Sources/EasyLifeKit/Localizable.xcstrings",
+]
+# The widgets' words (Android draws its widgets and shopping notification in the app): keys the
+# catalogs above don't have.
+EXTRA_CATALOGS = [
+    "ios/EasyLifeWidgets/Localizable.xcstrings",
 ]
 OUT = "android/core/src/main/assets/strings.json"
 
@@ -67,10 +73,16 @@ def entry(loc):
 
 def main():
     pt, en = {}, {}
-    for path in CATALOGS:
+    seen = set()
+    for path in CATALOGS + EXTRA_CATALOGS:
         with open(os.path.join(ROOT, path), encoding="utf-8") as f:
             catalog = json.load(f)
+        extra = path in EXTRA_CATALOGS
         for key, value in catalog["strings"].items():
+            if extra and key in seen:
+                continue
+            if not extra:
+                seen.add(key)
             locs = value.get("localizations", {})
             if "pt-BR" in locs:
                 e = entry(locs["pt-BR"])

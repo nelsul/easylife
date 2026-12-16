@@ -3,6 +3,8 @@
 	<!-- The receipt reader's QR scanner (CameraX). Photos are taken with the camera app, which needs no permission. -->
 	<uses-permission android:name="android.permission.CAMERA" />
 	<uses-feature android:name="android.hardware.camera" android:required="false" />
+	<!-- The shopping trip's notification and the daily expiring notice (Android 13+ asks after sign-in). -->
+	<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
 	<application
 		android:name=".EasyLifeApp"
@@ -31,5 +33,34 @@
 				<data android:scheme="easylife" />
 			</intent-filter>
 		</activity>
+
+		<!-- Widgets (widgets/Widgets.kt): the shopping list, items about to expire, the month's spending. -->
+		<receiver
+			android:name=".widgets.ShoppingListWidgetReceiver"
+			android:exported="true"
+			android:label="@string/widget_list_name">
+			<intent-filter>
+				<action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+			</intent-filter>
+			<meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_list" />
+		</receiver>
+		<receiver
+			android:name=".widgets.ExpiringWidgetReceiver"
+			android:exported="true"
+			android:label="@string/widget_expiring_name">
+			<intent-filter>
+				<action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+			</intent-filter>
+			<meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_expiring" />
+		</receiver>
+		<receiver
+			android:name=".widgets.SpendingWidgetReceiver"
+			android:exported="true"
+			android:label="@string/widget_spending_name">
+			<intent-filter>
+				<action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+			</intent-filter>
+			<meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_spending" />
+		</receiver>
 	</application>
 </manifest>

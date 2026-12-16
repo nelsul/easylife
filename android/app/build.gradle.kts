@@ -3,6 +3,7 @@ import java.util.Properties
 plugins {
 	alias(libs.plugins.android.application)
 	alias(libs.plugins.kotlin.compose)
+	alias(libs.plugins.kotlin.serialization)
 }
 
 // The release key lives only on Nelson's Mac (git-ignored keystore.properties + keystore). Without
@@ -70,5 +71,8 @@ dependencies {
 	implementation(project(":feature:status"))
 	implementation(project(":feature:houses"))
 	implementation(project(":feature:settings"))
+	// Widgets (Glance), and the daily expiring notice (WorkManager).
+	implementation(libs.glance.appwidget)
+	implementation(libs.work.runtime.ktx)
 	debugImplementation(libs.compose.ui.tooling)
 }

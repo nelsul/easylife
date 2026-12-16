@@ -50,6 +50,26 @@ class HouseStore(val house: House, private val scope: CoroutineScope) {
 
 	private var listening: Job? = null
 
+	/** What changed, for the app's widgets and shopping notification (iOS `WidgetSync`, `LiveShopping`). */
+	enum class Change {
+		/** Stock, places, receipts or spending were reloaded. */
+		Reloaded,
+
+		/** The shopping list was reloaded (with or without the rest). */
+		ListReloaded,
+
+		/** The person just put an item in the cart on this phone. */
+		PutInCart,
+
+		/** The person is finishing the shopping trip on this phone. */
+		FinishingShopping,
+	}
+
+	companion object {
+		/** Told on the main thread after a store's data changed. Set once by the app (`:app`). */
+		var onChange: ((HouseStore, Change) -> Unit)? = null
+	}
+
 	val houseId: String get() = house.id
 	val lowOrExpiring: List<StockItem> get() = stock.filter { it.low || it.expiring }
 	val toBuy: List<ListItem> get() = list.filter { !it.inCart }
@@ -93,6 +113,7 @@ class HouseStore(val house: House, private val scope: CoroutineScope) {
 			if (e is CancellationException) throw e
 			error = e.messageToShow()
 		}
+		onChange?.invoke(this, if (topic == "list" || topic == "all") Change.ListReloaded else Change.Reloaded)
 	}
 
 	private suspend fun loadReceipts() = coroutineScope {
@@ -157,12 +178,16 @@ class HouseStore(val house: House, private val scope: CoroutineScope) {
 	/** Ticks an item at once on screen, then tells the API. */
 	suspend fun toggleCart(item: ListItem) {
 		list = list.map { if (it.id == item.id) it.copy(inCart = !it.inCart) else it }
+		if (!item.inCart) onChange?.invoke(this, Change.PutInCart)
 		run("list") { Api.setInCart(item.id, !item.inCart, houseId) }
 	}
 
 	suspend fun delete(item: ListItem) = run("list") { Api.deleteListItem(item.id, houseId) }
 
-	suspend fun finishShopping(toStock: Boolean) = run(if (toStock) "all" else "list") { Api.finishShopping(houseId, toStock) }
+	suspend fun finishShopping(toStock: Boolean): Boolean {
+		onChange?.invoke(this, Change.FinishingShopping)
+		return run(if (toStock) "all" else "list") { Api.finishShopping(houseId, toStock) }
+	}
 
 	// Places and settings
 

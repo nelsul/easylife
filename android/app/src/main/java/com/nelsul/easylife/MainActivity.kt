@@ -25,6 +25,7 @@ class MainActivity : ComponentActivity() {
 			if (BuildConfig.DEBUG) intent.getStringExtra("devToken")?.takeIf { it.isNotEmpty() && it != TokenStore.token }?.let { TokenStore.save(it) }
 			openLink(intent)
 		}
+		Shortcuts.publish(this)
 		setContent {
 			// Outside the theme, so a language change (which redraws everything) keeps the open screens.
 			val navigator = remember { NavigatorState() }
@@ -37,9 +38,12 @@ class MainActivity : ComponentActivity() {
 		openLink(intent)
 	}
 
-	/** easylife://join/<code> or easylife://open/list|stock|home. */
+	/** easylife://join/<code> or easylife://open/list|stock|home (`list?add=1`: the "Add to the list" shortcut). */
 	private fun openLink(intent: Intent) {
-		intent.data?.toString()?.let { model.open(it) }
+		val url = intent.data?.toString() ?: return
+		Shortcuts.opened(this, intent)
+		if (Shortcuts.isAdd(url)) Shortcuts.addRequested = true
+		model.open(url)
 	}
 
 	override fun onStart() {

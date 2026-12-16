@@ -4,4 +4,6 @@
 	<color name="ic_launcher_background">#CFEBDD</color>
 	<!-- Theme.bg, shown while the app starts. -->
 	<color name="launch_background">#F4F7F5</color>
+	<!-- Theme.accent: the notifications' tint. -->
+	<color name="notification_accent">#2F7A57</color>
 </resources>
