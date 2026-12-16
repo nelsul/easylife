@@ -38,6 +38,7 @@ Check layouts on the 4.7" iPhone SE simulator first (375×667 pt), in light and 
 - **The floating tab bar** covers the bottom of each screen: every scrolling screen adds `.tabBarClearance()` to its own scroll view.
 - **Live changes**: `HouseStore` listens to `houseEvents` while the app is in front and reloads the part that changed; after a reconnect it reloads everything.
 - **Links**: the app opens `easylife://join/<code>` (`CFBundleURLTypes` in `project.yml`), which the house link's page on easylife.nelsul.com sends it to. A link opened while signed out waits for the sign-in (`AppModel.joinCode`). On the simulator: `xcrun simctl openurl <udid> easylife://join/<code>`.
+- **README screenshots** (`docs/screenshots/`) come from the iPhone 18 Pro simulator, in English, with the test data and the status bar set to 9:41: `ios/scripts/screenshot.sh <udid> <name>` takes one and puts the Simulator's own device frame around it (`scripts/frame-screenshot.swift`). Never use real people's photos from the simulator's library.
 - **The session token** lives only in the Keychain (`TokenStore`, this device only). Never log it.
 - **No warnings**: a build shows none outside third-party packages. Fix a warning, don't silence it.
 - **Fonts** are registered from `Info.plist` (`UIAppFonts`) and sized with Dynamic Type through `Type.display` (Nunito) and `Type.text` (Inter).

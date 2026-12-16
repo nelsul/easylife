@@ -62,18 +62,29 @@ struct SoftButtonStyle: ButtonStyle {
 	}
 }
 
-/// A person's initial in a circle, until profile photos are shown.
+/// A person's profile photo in a circle, or their initial while there's none (or it loads).
 struct Avatar: View {
 	let name: String
 	var size: CGFloat = 44
+	/// The account service's photo link, empty when the person has none.
+	var url: String = ""
 
 	var body: some View {
-		Text(String(name.prefix(1)).uppercased())
-			.font(Type.display(size * 0.4))
-			.foregroundColor(Theme.skyInk)
-			.frame(width: size, height: size)
-			.background(Theme.sky, in: Circle())
-			.accessibilityHidden(true)
+		ZStack {
+			Text(String(name.prefix(1)).uppercased())
+				.font(Type.display(size * 0.4))
+				.foregroundColor(Theme.skyInk)
+				.frame(width: size, height: size)
+				.background(Theme.sky, in: Circle())
+			if let link = URL(string: url), !url.isEmpty {
+				AsyncImage(url: link) { phase in
+					if let image = phase.image { image.resizable().scaledToFill() } else { Color.clear }
+				}
+				.frame(width: size, height: size)
+				.clipShape(Circle())
+			}
+		}
+		.accessibilityHidden(true)
 	}
 }
 

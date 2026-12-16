@@ -175,7 +175,7 @@ func amount(_ quantity: Double?, _ unit: ItemUnit?) -> String? {
 	guard let quantity else { return nil }
 	let number = quantity.formatted(.number.precision(.fractionLength(0...2)))
 	guard let unit else { return number }
-	let short: [ItemUnit: String] = [.g: "g", .kg: "kg", .ml: "ml", .l: "L", .un: Lang.portuguese ? "un" : "pcs",
+	let short: [ItemUnit: String] = [.g: "g", .kg: "kg", .ml: "ml", .l: "L", .un: Lang.portuguese ? "un" : (quantity == 1 ? "pc" : "pcs"),
 		.pack: Lang.portuguese ? "pct" : "pk", .box: Lang.portuguese ? "cx" : "box", .dozen: Lang.portuguese ? "dz" : "doz",
 		.can: Lang.portuguese ? "lata" : "can", .bottle: Lang.portuguese ? "gf" : "btl"]
 	return "\(number) \(short[unit] ?? unit.rawValue)"

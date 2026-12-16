@@ -127,3 +127,25 @@ extension API {
 		try await HTTP.send(HTTP.request(base, "DELETE", "me/devices/\(token)"))
 	}
 }
+
+extension Accounts {
+	/// A new profile photo (a JPEG) at the account service, the same in every nelsul.com app. The
+	/// service resizes it.
+	public static func setAvatar(jpeg: Data) async throws {
+		let boundary = "easylife-\(UUID().uuidString)"
+		var body = Data("--\(boundary)\r\nContent-Disposition: form-data; name=\"file\"; filename=\"avatar.jpg\"\r\nContent-Type: image/jpeg\r\n\r\n".utf8)
+		body.append(jpeg)
+		body.append(Data("\r\n--\(boundary)--\r\n".utf8))
+		var r = HTTP.request(base, "POST", "me/avatar", body: body)
+		r.setValue("multipart/form-data; boundary=\(boundary)", forHTTPHeaderField: "Content-Type")
+		r.timeoutInterval = 60
+		try await HTTP.send(r)
+		await API.forgetSession() // so EasyLife's copy of the profile picks the new photo up
+	}
+
+	/// Back to the initial on a coloured circle.
+	public static func removeAvatar() async throws {
+		try await HTTP.send(HTTP.request(base, "DELETE", "me/avatar"))
+		await API.forgetSession()
+	}
+}

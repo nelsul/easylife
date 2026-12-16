@@ -115,7 +115,7 @@ struct HouseCardView: View {
 				.font(Type.display(24))
 				.foregroundColor(Theme.text)
 			HStack(spacing: 10) {
-				Avatar(name: card.owner.name.isEmpty ? card.owner.handle : card.owner.name, size: 32)
+				Avatar(name: card.owner.name.isEmpty ? card.owner.handle : card.owner.name, size: 32, url: card.owner.avatarURL)
 				VStack(alignment: .leading, spacing: 2) {
 					Text("Owner: \(card.owner.firstName)")
 						.font(Type.text(14, .medium))
