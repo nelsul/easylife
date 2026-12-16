@@ -52,6 +52,7 @@ import com.nelsul.easylife.shared.Theme
 import com.nelsul.easylife.shared.TopBar
 import com.nelsul.easylife.shared.Type
 import com.nelsul.easylife.shared.pressable
+import com.nelsul.easylife.shared.rememberFieldValue
 
 // The pieces of an iOS inset grouped List and Form these screens are made of.
 
@@ -135,9 +136,13 @@ internal fun PlainField(
 ) {
 	val color = Theme.text
 	val muted = Theme.muted
+	var field by rememberFieldValue(value)
 	BasicTextField(
-		value = value,
-		onValueChange = onValueChange,
+		value = field,
+		onValueChange = {
+			field = it
+			if (it.text != value) onValueChange(it.text)
+		},
 		modifier = modifier.heightIn(min = 44.dp),
 		singleLine = true,
 		textStyle = style.copy(color = color, textAlign = textAlign),

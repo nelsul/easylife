@@ -74,9 +74,10 @@ import com.nelsul.easylife.shared.Theme
 import com.nelsul.easylife.shared.Type
 import com.nelsul.easylife.shared.lineIcon
 import com.nelsul.easylife.shared.pressable
-import kotlinx.coroutines.launch
+import com.nelsul.easylife.shared.rememberFieldValue
 import kotlin.math.max
 import kotlin.math.roundToInt
+import kotlinx.coroutines.launch
 
 // The pieces of iOS's grouped lists and forms (List, Form, Section, Picker, Toggle, swipe actions)
 // that the stock screens share.
@@ -172,9 +173,13 @@ internal fun FormField(
 ) {
 	val color = Theme.text
 	val muted = Theme.muted
+	var field by rememberFieldValue(value)
 	BasicTextField(
-		value = value,
-		onValueChange = onValueChange,
+		value = field,
+		onValueChange = {
+			field = it
+			if (it.text != value) onValueChange(it.text)
+		},
 		modifier = modifier.heightIn(min = 40.dp),
 		singleLine = true,
 		textStyle = style.copy(color = color),
@@ -270,7 +275,7 @@ internal fun <T> PickerMenu(expanded: Boolean, onDismiss: () -> Unit, options: L
 	}
 }
 
-/** A form row that picks one of [options] from a menu: the label, then the chosen value. */
+/** A form row that picks one of [options] from a menu: the label, then the chosen value in the accent colour (iOS's tint). */
 @Composable
 internal fun <T> PickerRow(label: String, options: List<Pair<T, String>>, selected: T, onSelect: (T) -> Unit) {
 	var open by remember { mutableStateOf(false) }
@@ -278,9 +283,9 @@ internal fun <T> PickerRow(label: String, options: List<Pair<T, String>>, select
 		Text(label, style = Type.text(16), color = Theme.text, modifier = Modifier.weight(1f))
 		Box {
 			Row(verticalAlignment = Alignment.CenterVertically) {
-				Text(options.firstOrNull { it.first == selected }?.second ?: "", style = Type.text(16), color = Theme.muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+				Text(options.firstOrNull { it.first == selected }?.second ?: "", style = Type.text(16), color = Theme.accent, maxLines = 1, overflow = TextOverflow.Ellipsis)
 				Spacer(Modifier.width(4.dp))
-				Icon(StockIcons.upDown, null, tint = Theme.muted, modifier = Modifier.size(14.dp))
+				Icon(StockIcons.upDown, null, tint = Theme.accent, modifier = Modifier.size(14.dp))
 			}
 			PickerMenu(open, { open = false }, options, selected, onSelect)
 		}

@@ -65,6 +65,7 @@ import com.nelsul.easylife.shared.Theme
 import com.nelsul.easylife.shared.Type
 import com.nelsul.easylife.shared.lineIcon
 import com.nelsul.easylife.shared.pressable
+import com.nelsul.easylife.shared.rememberFieldValue
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
@@ -334,9 +335,13 @@ internal fun FormField(
 	textAlign: TextAlign = TextAlign.Start,
 ) {
 	val muted = Theme.muted
+	var field by rememberFieldValue(value)
 	BasicTextField(
-		value = value,
-		onValueChange = onValueChange,
+		value = field,
+		onValueChange = {
+			field = it
+			if (it.text != value) onValueChange(it.text)
+		},
 		modifier = modifier,
 		singleLine = singleLine,
 		maxLines = if (singleLine) 1 else maxLines,

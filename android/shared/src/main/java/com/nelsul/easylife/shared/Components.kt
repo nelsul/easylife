@@ -21,8 +21,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
@@ -36,8 +36,11 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -52,8 +55,10 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
@@ -183,6 +188,19 @@ fun Avatar(name: String, size: Dp = 44.dp, url: String = "") {
 	}
 }
 
+/**
+ * The state of a text field bound to [value] whose cursor starts at the end of the text, as on iOS
+ * when a field gets focus (a plain String field puts it at the start, so typing into a filled field
+ * that opens focused, like an amount, would go before the old text). A change of [value] from outside
+ * moves it to the end again.
+ */
+@Composable
+fun rememberFieldValue(value: String): MutableState<TextFieldValue> {
+	val state = remember { mutableStateOf(TextFieldValue(value, TextRange(value.length))) }
+	if (state.value.text != value) state.value = TextFieldValue(value, TextRange(value.length))
+	return state
+}
+
 /** A text field on the soft grey fill (iOS `fieldStyle()`), with a muted placeholder. */
 @Composable
 fun AppTextField(
@@ -198,9 +216,13 @@ fun AppTextField(
 ) {
 	val color = Theme.text
 	val muted = Theme.muted
+	var field by rememberFieldValue(value)
 	BasicTextField(
-		value = value,
-		onValueChange = onValueChange,
+		value = field,
+		onValueChange = {
+			field = it
+			if (it.text != value) onValueChange(it.text)
+		},
 		modifier = modifier.fillMaxWidth(),
 		enabled = enabled,
 		singleLine = singleLine,
@@ -385,7 +407,7 @@ fun StockRow(item: StockItem, houseId: String, onList: Boolean = false, modifier
 
 /**
  * A question before something that can't be undone (iOS `confirmationDialog`/`alert`): [confirm] in
- * the warning colour when [destructive].
+ * iOS's destructive red when [destructive].
  */
 @Composable
 fun ConfirmDialog(
