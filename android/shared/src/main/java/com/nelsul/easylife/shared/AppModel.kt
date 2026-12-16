@@ -16,11 +16,13 @@ import com.nelsul.easylife.core.TokenStore
 import com.nelsul.easylife.core.joinCode
 import com.nelsul.easylife.core.messageToShow
 import com.nelsul.easylife.core.openTarget
+import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
-import kotlin.coroutines.cancellation.CancellationException
+import kotlinx.coroutines.withContext
 
 /**
  * The signed-in person, their houses and which one is open (iOS `AppModel`). One for the whole app,
@@ -190,7 +192,9 @@ class AppModel(private val context: Context, private val scope: CoroutineScope) 
 	suspend fun accept(invite: HouseInvite) {
 		try {
 			Api.acceptInvite(invite.house.id)
-			joined(invite.house.id)
+			// The invite's card goes away as soon as the invite does, and with it the caller's scope:
+			// finish opening the house anyway (iOS's Task outlives the view).
+			withContext(NonCancellable) { joined(invite.house.id) }
 		} catch (e: Exception) {
 			report(e)
 		}
