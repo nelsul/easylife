@@ -1,0 +1,54 @@
+package com.nelsul.easylife
+
+import android.content.Intent
+import android.graphics.Color
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.remember
+import com.nelsul.easylife.core.TokenStore
+import com.nelsul.easylife.shared.NavigatorState
+
+class MainActivity : ComponentActivity() {
+	private val model get() = (application as EasyLifeApp).model
+
+	override fun onCreate(savedInstanceState: Bundle?) {
+		// Screens draw under the system bars and keep their controls clear of them; the bars' icons follow light and dark.
+		enableEdgeToEdge(SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT), SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT))
+		super.onCreate(savedInstanceState)
+		// Debug builds only: start signed in as a test person of the local account service, e.g.
+		// adb shell am start -n com.nelsul.easylife.debug/com.nelsul.easylife.MainActivity --es devToken tok-ana
+		// Only on a fresh launch: a recreated activity (dark mode, language) keeps whoever signed in since.
+		if (savedInstanceState == null) {
+			if (BuildConfig.DEBUG) intent.getStringExtra("devToken")?.takeIf { it.isNotEmpty() && it != TokenStore.token }?.let { TokenStore.save(it) }
+			openLink(intent)
+		}
+		setContent {
+			// Outside the theme, so a language change (which redraws everything) keeps the open screens.
+			val navigator = remember { NavigatorState() }
+			EasyLifeRoot(model, navigator)
+		}
+	}
+
+	override fun onNewIntent(intent: Intent) {
+		super.onNewIntent(intent)
+		openLink(intent)
+	}
+
+	/** easylife://join/<code> or easylife://open/list|stock|home. */
+	private fun openLink(intent: Intent) {
+		intent.data?.toString()?.let { model.open(it) }
+	}
+
+	override fun onStart() {
+		super.onStart()
+		model.setActive(true)
+	}
+
+	override fun onStop() {
+		super.onStop()
+		model.setActive(false)
+	}
+}

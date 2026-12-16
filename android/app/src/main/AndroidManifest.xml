@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+	<!-- The receipt reader's QR scanner (CameraX). Photos are taken with the camera app, which needs no permission. -->
+	<uses-permission android:name="android.permission.CAMERA" />
+	<uses-feature android:name="android.hardware.camera" android:required="false" />
+
+	<application
+		android:name=".EasyLifeApp"
+		android:allowBackup="false"
+		android:dataExtractionRules="@xml/data_extraction_rules"
+		android:icon="@mipmap/ic_launcher"
+		android:roundIcon="@mipmap/ic_launcher"
+		android:label="@string/app_name"
+		android:supportsRtl="true"
+		android:theme="@style/Theme.EasyLife">
+		<activity
+			android:name=".MainActivity"
+			android:exported="true"
+			android:launchMode="singleTop"
+			android:screenOrientation="portrait"
+			android:windowSoftInputMode="adjustResize">
+			<intent-filter>
+				<action android:name="android.intent.action.MAIN" />
+				<category android:name="android.intent.category.LAUNCHER" />
+			</intent-filter>
+			<!-- A house's link (easylife://join/<code>, from its page on easylife.nelsul.com) and widgets (easylife://open/list|stock|home). -->
+			<intent-filter>
+				<action android:name="android.intent.action.VIEW" />
+				<category android:name="android.intent.category.DEFAULT" />
+				<category android:name="android.intent.category.BROWSABLE" />
+				<data android:scheme="easylife" />
+			</intent-filter>
+		</activity>
+	</application>
+</manifest>

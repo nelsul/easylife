@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Only the launcher's label lives here; the app's text comes from the iOS String Catalog (core/src/main/assets/strings.json). -->
+<resources>
+	<string name="app_name" translatable="false">EasyLife</string>
+</resources>
