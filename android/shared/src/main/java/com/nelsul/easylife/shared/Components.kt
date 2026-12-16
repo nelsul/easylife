@@ -404,7 +404,7 @@ fun ConfirmDialog(
 		text = message?.let { { Text(it, style = Type.text(15), color = Theme.muted) } },
 		confirmButton = {
 			TextButton(onClick = { onDismiss(); onConfirm() }) {
-				Text(confirm, style = Type.text(16, FontWeight.SemiBold), color = if (destructive) Theme.warn else Theme.accent)
+				Text(confirm, style = Type.text(16, FontWeight.SemiBold), color = if (destructive) Theme.destructive else Theme.accent)
 			}
 		},
 		dismissButton = { TextButton(onClick = onDismiss) { Text(cancel, style = Type.text(16, FontWeight.Medium), color = Theme.accent) } },

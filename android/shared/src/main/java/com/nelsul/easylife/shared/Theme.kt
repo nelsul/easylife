@@ -58,6 +58,8 @@ object Theme {
 	val Warn = Dyn(0xA34A14, 0xF0B080)
 	/** The soft orange behind "Expired" and "Expiring" (StockRow's badge). */
 	val WarnTint = Dyn(0xFBE7D6, 0x3B2A1C)
+	/** iOS's system red: destructive buttons (`role: .destructive`). */
+	val Destructive = Dyn(0xFF3B30, 0xFF453A)
 
 	val bg: Color @Composable @ReadOnlyComposable get() = Bg.current()
 	val card: Color @Composable @ReadOnlyComposable get() = Card.current()
@@ -74,6 +76,7 @@ object Theme {
 	val skyInk: Color @Composable @ReadOnlyComposable get() = SkyInk.current()
 	val warn: Color @Composable @ReadOnlyComposable get() = Warn.current()
 	val warnTint: Color @Composable @ReadOnlyComposable get() = WarnTint.current()
+	val destructive: Color @Composable @ReadOnlyComposable get() = Destructive.current()
 }
 
 /**

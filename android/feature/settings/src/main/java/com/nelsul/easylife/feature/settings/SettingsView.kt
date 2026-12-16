@@ -165,7 +165,7 @@ fun SettingsView() {
 							pick()
 						}
 						if (!model.me?.avatarUrl.isNullOrEmpty()) {
-							MenuItem(t("Remove photo"), AppIcons.trash, Theme.warn) {
+							MenuItem(t("Remove photo"), AppIcons.trash, Theme.destructive) {
 								photoMenu = false
 								run { Accounts.removeAvatar() }
 							}
@@ -181,7 +181,7 @@ fun SettingsView() {
 					Row(
 						Modifier
 							.fillMaxWidth()
-							.heightIn(min = 48.dp)
+							.heightIn(min = 52.dp)
 							.pressable { AppLanguage.choose(option) }
 							.padding(horizontal = 16.dp),
 						verticalAlignment = Alignment.CenterVertically,
@@ -194,7 +194,7 @@ fun SettingsView() {
 
 			// Signing out, and the version
 			Section(footer = version) {
-				ActionRow(icon = signOutIcon, title = t("Sign out"), color = Theme.warn) { signingOut = true }
+				ActionRow(icon = signOutIcon, title = t("Sign out"), color = Theme.destructive, iconColor = Theme.accent) { signingOut = true }
 			}
 
 			error?.let { Text(it, style = Type.text(14, FontWeight.Medium), color = Theme.warn, modifier = Modifier.padding(top = 16.dp)) }
@@ -219,7 +219,7 @@ fun SettingsView() {
 private fun Section(header: String? = null, footer: String? = null, content: @Composable ColumnScope.() -> Unit) {
 	Column(Modifier.fillMaxWidth().padding(top = 16.dp)) {
 		if (header != null) {
-			Text(header, style = Type.text(13), color = Theme.muted, modifier = Modifier.padding(start = 16.dp, bottom = 6.dp))
+			Text(header, style = Type.text(17, FontWeight.SemiBold), color = Theme.muted, modifier = Modifier.padding(start = 16.dp, top = 4.dp, bottom = 8.dp))
 		}
 		Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Theme.card), content = content)
 		if (footer != null) {
@@ -228,19 +228,19 @@ private fun Section(header: String? = null, footer: String? = null, content: @Co
 	}
 }
 
-/** A row that acts: an icon and a title in [color] (the accent, or the warning colour for destructive ones). */
+/** A row that acts: an icon and a title in [color] (the accent, or red for destructive ones; iOS keeps their icon in the accent). */
 @Composable
-private fun ActionRow(icon: ImageVector, title: String, color: Color, enabled: Boolean = true, onClick: () -> Unit) {
+private fun ActionRow(icon: ImageVector, title: String, color: Color, iconColor: Color = color, enabled: Boolean = true, onClick: () -> Unit) {
 	Row(
 		Modifier
 			.fillMaxWidth()
-			.heightIn(min = 48.dp)
+			.heightIn(min = 52.dp)
 			.pressable(enabled, onClick = onClick)
 			.padding(horizontal = 16.dp),
 		verticalAlignment = Alignment.CenterVertically,
 		horizontalArrangement = Arrangement.Start,
 	) {
-		Icon(icon, null, tint = color.copy(alpha = if (enabled) 1f else 0.4f), modifier = Modifier.size(22.dp))
+		Icon(icon, null, tint = iconColor.copy(alpha = if (enabled) 1f else 0.4f), modifier = Modifier.size(22.dp))
 		Spacer(Modifier.width(14.dp))
 		Text(title, style = Type.text(17), color = color.copy(alpha = if (enabled) 1f else 0.4f))
 	}
