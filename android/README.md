@@ -40,6 +40,24 @@ cp local.properties.example local.properties    # then set sdk.dir (and the loca
   with the real key.
 - Debug builds package only `arm64-v8a` and `x86_64` native code (the QR reader's), to install faster.
 
+### Release key
+
+There is no real key yet (see `docs/android-decisions.md`, item 3). To make one, once, on Nelson's Mac (keep the file and its password outside the repo, with a backup: losing it means phones must uninstall the app to update):
+
+```bash
+keytool -genkeypair -v -keystore ~/dev/hostinger/secrets/easylife-android.jks -alias easylife \
+  -keyalg RSA -keysize 4096 -validity 10000
+```
+
+then `android/keystore.properties` (git-ignored):
+
+```
+storeFile=/Users/nelsul/dev/hostinger/secrets/easylife-android.jks
+storePassword=…
+keyAlias=easylife
+keyPassword=…
+```
+
 ## Against the local stack
 
 With the stack running on the Mac (AGENTS.md, "Test locally first": API on 8102, account service on
