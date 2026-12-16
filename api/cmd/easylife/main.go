@@ -15,8 +15,11 @@ import (
 	"time"
 
 	"github.com/nelsul/easylife/api/internal/adapter/accounts"
+	"github.com/nelsul/easylife/api/internal/adapter/gemini"
 	"github.com/nelsul/easylife/api/internal/adapter/postgres"
 	"github.com/nelsul/easylife/api/internal/adapter/s3"
+	"github.com/nelsul/easylife/api/internal/adapter/sefaz"
+	"github.com/nelsul/easylife/api/internal/domain"
 	"github.com/nelsul/easylife/api/internal/httpapi"
 	"github.com/nelsul/easylife/api/internal/usecase"
 )
@@ -31,6 +34,8 @@ type config struct {
 	PublicURL string
 	// The bucket for pictures: Cloudflare R2 in production, SeaweedFS locally.
 	S3 s3.Config
+	// The AI provider (Gemini). Without a key, reading receipts answers "unavailable".
+	GeminiKey, GeminiModel string
 }
 
 func loadConfig() (config, error) {
@@ -40,6 +45,8 @@ func loadConfig() (config, error) {
 		AccountsURL:   os.Getenv("ACCOUNTS_INTERNAL_URL"),
 		AccountsToken: os.Getenv("ACCOUNTS_TOKEN"),
 		PublicURL:     strings.TrimRight(os.Getenv("PUBLIC_URL"), "/"),
+		GeminiKey:     os.Getenv("GEMINI_API_KEY"),
+		GeminiModel:   os.Getenv("GEMINI_MODEL"),
 	}
 	if c.PublicURL == "" {
 		c.PublicURL = "https://easylife.nelsul.com"
@@ -101,18 +108,29 @@ func run(log *slog.Logger) error {
 		return fmt.Errorf("storage: %w", err)
 	}
 	hub := httpapi.NewHub()
+	var reader usecase.ReceiptReader
+	if cfg.GeminiKey != "" {
+		reader = gemini.New(cfg.GeminiKey, cfg.GeminiModel, domain.FoodIcons)
+	} else {
+		log.Warn("GEMINI_API_KEY not set: receipts can't be read")
+	}
 	directory := accounts.New(cfg.AccountsURL, cfg.AccountsToken)
 	users := &postgres.Users{DB: db}
 	houses := &postgres.Houses{DB: db}
+	stock := &postgres.Stock{DB: db}
+	receipts := &usecase.Receipts{Houses: houses, Repo: &postgres.Receipts{DB: db}, Stock: stock, Reader: reader,
+		NFCe: sefaz.New(), Photos: photos, Events: hub}
 	api := &httpapi.Server{
 		Sessions:  &usecase.Sessions{Accounts: directory, Users: users},
 		Houses:    &usecase.Houses{Repo: houses},
 		Joining:   &usecase.Joining{Houses: houses, Joins: &postgres.Joins{DB: db}, Accounts: directory, Users: users},
-		Stock:     &usecase.Stock{Houses: houses, Repo: &postgres.Stock{DB: db}, Events: hub, Photos: photos},
+		Stock:     &usecase.Stock{Houses: houses, Repo: stock, Events: hub, Photos: photos},
+		Receipts:  receipts,
 		Hub:       hub,
 		PublicURL: cfg.PublicURL,
 		Log:       log,
 	}
+	go cleanDrafts(ctx, receipts, log)
 	srv := &http.Server{Addr: cfg.Addr, Handler: api.Handler(), ReadHeaderTimeout: 10 * time.Second}
 	go func() {
 		<-ctx.Done()
@@ -125,4 +143,20 @@ func run(log *slog.Logger) error {
 		return err
 	}
 	return nil
+}
+
+// cleanDrafts drops, every hour, the receipt drafts nobody reviewed in a week, with their photos.
+func cleanDrafts(ctx context.Context, receipts *usecase.Receipts, log *slog.Logger) {
+	tick := time.NewTicker(time.Hour)
+	defer tick.Stop()
+	for {
+		if err := receipts.CleanExpiredDrafts(ctx); err != nil && ctx.Err() == nil {
+			log.Error("clean receipt drafts", "err", err)
+		}
+		select {
+		case <-ctx.Done():
+			return
+		case <-tick.C:
+		}
+	}
 }

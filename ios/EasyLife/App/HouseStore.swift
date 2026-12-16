@@ -10,6 +10,9 @@ final class HouseStore: ObservableObject {
 	@Published private(set) var list: [ListItem] = []
 	@Published private(set) var expiringDays: Int
 	@Published private(set) var loaded = false
+	/// Receipts read but not yet reviewed, and this month's spending.
+	@Published private(set) var drafts: [ReceiptDraft] = []
+	@Published private(set) var spending: Spending?
 	@Published var error: String?
 
 	private var listening: Task<Void, Never>?
@@ -53,17 +56,29 @@ final class HouseStore: ObservableObject {
 				try await loadStock()
 			case "list":
 				list = try await API.list(of: houseID)
+			case "purchases":
+				try await loadReceipts()
 			default:
 				async let l = API.locations(of: houseID)
 				async let s = API.stock(of: houseID)
 				async let b = API.list(of: houseID)
 				let (locs, st, li) = try await (l, s, b)
 				(locations, stock, expiringDays, list) = (locs, st.items, st.expiringDays, li)
+				try await loadReceipts()
 			}
 		} catch {
 			if !HTTP.cancelled(error) { self.error = error.localizedDescription }
 		}
 	}
+
+	private func loadReceipts() async throws {
+		async let d = API.receiptDrafts(in: houseID)
+		async let s = API.spending(of: houseID)
+		(drafts, spending) = try await (d, s)
+	}
+
+	/// After a receipt is confirmed or discarded: drafts, spending, stock and list all moved.
+	func receiptsChanged() async { await reload("all") }
 
 	private func loadStock() async throws {
 		async let l = API.locations(of: houseID)

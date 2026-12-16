@@ -27,6 +27,12 @@ Apps on people's phones run older versions: **add fields, never rename or remove
 | `built_in_location` | 409 | The fridge, freezer and pantry can't be renamed or deleted |
 | `expiring_days` | 400 | The expiry warning is 0 to 30 days |
 | `bad_photo` | 400 | A photo must be a JPEG of at most 1 MiB |
+| `not_a_receipt` | 422 | Nothing that looks like a receipt was found |
+| `receipt_added` | 409 | This receipt (same NFC-e access key) is already a purchase of the house |
+| `nfce_state` | 400 | The QR code is from a state whose SEFAZ site isn't read yet (or isn't an NFC-e link) |
+| `nfce_unavailable` | 502 | The SEFAZ site didn't answer |
+| `ai_unavailable` | 503 | The AI couldn't read the receipt right now |
+| `bad_receipt_photo` | 400 | A receipt photo must be a JPEG of at most 4 MiB |
 | `bad_request` | 400 | The body isn't valid JSON |
 | `server` | 500 | Something failed on the server |
 
@@ -229,3 +235,61 @@ A `302` to a link that works for an hour. Members only. Pictures are kept when t
 
 #### `GET /houses/{id}/events`
 Server-Sent Events (`text/event-stream`) for one house, members only. Each change sends `event: <topic>` with `data: {}`, where `topic` is `stock` (places and stock), `list` or `house`; the app reloads that part. The stream starts with `: connected` and sends `: ping` every 25 seconds. When it drops, the app reconnects and reloads everything, since changes may have been missed.
+
+## Receipts, purchases and prices
+
+A receipt comes in as a photo (read by AI) or by its NFC-e QR code (the receipt fetched from the state's SEFAZ site: Amazonas, São Paulo and Paraná for now). Either way it becomes a **draft** the house reviews; confirming it makes a **purchase**. A draft's photo is kept only until the draft is confirmed or discarded, or for 7 days when nobody reviews it.
+
+### Shapes
+
+**Market**: `{"id", "cnpj", "name"}`. `cnpj` is 14 digits or empty. `id` is missing on drafts.
+
+**ReceiptLine**: the item fields plus `{"raw_name", "unit_price", "total_price", "to_stock"}`. `raw_name` is the line as printed; `name` is what people call the product, and keys the price history. `unit_price` is the price of one unit of `quantity`, or `null`. `to_stock`: on confirming, the item goes into the stock.
+
+**Draft**: `{"id", "source", "market": Market, "purchased_at", "total", "has_access_key", "has_photo", "lines": [ReceiptLine], "created_by": Person, "created_at"}`. `source` is `photo` or `nfce`. `purchased_at` and `total` may be `null` when the receipt doesn't show them.
+
+**Purchase**: `{"id", "source", "market": Market, "purchased_at", "total", "item_count", "created_by": Person}`.
+
+**Price**: `{"purchase_id", "market": Market, "purchased_at", "quantity", "unit", "unit_price", "total_price"}`.
+
+### Reading
+
+#### `POST /houses/{id}/receipts/photo`
+Body: a JPEG of the receipt (`Content-Type: image/jpeg`), at most 4 MiB. The apps send about 1600 px on the long side. Reading takes a few seconds. `201` with the Draft. `not_a_receipt`, `receipt_added` (its access key is printed and already used) or `ai_unavailable` otherwise.
+
+#### `POST /houses/{id}/receipts/nfce`
+Body `{"url"}`: the QR code's link. `201` with the Draft (`has_access_key` true). `nfce_state`, `nfce_unavailable`, `receipt_added` or `ai_unavailable` otherwise.
+
+#### `GET /houses/{id}/receipts`
+`{"drafts": [Draft]}`, newest first: receipts waiting for review.
+
+#### `GET /houses/{id}/receipts/{draftId}`
+The Draft.
+
+#### `GET /houses/{id}/receipts/{draftId}/photo`
+A `302` to the draft's photo (for an hour), while the draft waits. `not_found` without one.
+
+#### `POST /houses/{id}/receipts/{draftId}/confirm`
+Body `{"market_name", "purchased_at", "lines": [ReceiptLine]}`: the reviewed receipt (lines may be edited or removed). Every line is stored for the price history. Lines with `to_stock` go into the stock the way finishing a shopping trip does, and take off the shopping list an item with the same name (or one restocking the same stock item). The total is the receipt's own when no line was removed, else the lines' sum. The draft and its photo go. `201` with the Purchase.
+
+#### `DELETE /houses/{id}/receipts/{draftId}`
+Discards the draft and its photo. `204`.
+
+### Purchases and prices
+
+#### `GET /houses/{id}/purchases`
+`{"purchases": [Purchase]}`, newest first (up to 200).
+
+#### `GET /houses/{id}/purchases/{purchaseId}`
+`{"purchase": Purchase, "items": [{"raw_name", item fields, "unit_price", "total_price"}]}`.
+
+#### `GET /houses/{id}/prices?q=`
+`{"products": [{"name", "category", "icon", "markets": [Price]}]}`: every product bought whose name contains `q` (all for an empty one), most recently bought first, each with its latest price at every market, cheapest unit price first.
+
+#### `GET /houses/{id}/prices/history?name=`
+`{"name", "prices": [Price]}`: every price paid for a product (name ignoring case), newest first.
+
+#### `GET /houses/{id}/spending?month=YYYY-MM`
+`{"month", "total", "purchases", "markets"}`: what the house spent in a month (this one by default), on the server's calendar.
+
+Live changes add the topic `purchases`, sent when a receipt is confirmed.

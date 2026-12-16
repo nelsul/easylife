@@ -22,6 +22,7 @@ type Server struct {
 	Houses   *usecase.Houses
 	Joining  *usecase.Joining
 	Stock    *usecase.Stock
+	Receipts *usecase.Receipts
 	// Hub passes changes to the apps that have a house open; it is also Stock's Events.
 	Hub *Hub
 	// PublicURL is where the API is reached from outside (https://easylife.nelsul.com), for links.
@@ -95,6 +96,20 @@ func (s *Server) Handler() http.Handler {
 			r.Post("/houses/{id}/list/{itemId}/cart", s.handleSetInCart)
 			r.Post("/houses/{id}/photos", s.handleAddPhoto)
 			r.Get("/houses/{id}/photos/{photoId}", s.handlePhoto)
+
+			// Receipts: read, reviewed, confirmed into purchases; prices and spending.
+			r.Post("/houses/{id}/receipts/photo", s.handleReadReceiptPhoto)
+			r.Post("/houses/{id}/receipts/nfce", s.handleReadNFCe)
+			r.Get("/houses/{id}/receipts", s.handleDrafts)
+			r.Get("/houses/{id}/receipts/{draftId}", s.handleDraft)
+			r.Get("/houses/{id}/receipts/{draftId}/photo", s.handleDraftPhoto)
+			r.Post("/houses/{id}/receipts/{draftId}/confirm", s.handleConfirmDraft)
+			r.Delete("/houses/{id}/receipts/{draftId}", s.handleDiscardDraft)
+			r.Get("/houses/{id}/purchases", s.handlePurchases)
+			r.Get("/houses/{id}/purchases/{purchaseId}", s.handlePurchase)
+			r.Get("/houses/{id}/prices", s.handleProducts)
+			r.Get("/houses/{id}/prices/history", s.handlePriceHistory)
+			r.Get("/houses/{id}/spending", s.handleSpending)
 		})
 	})
 	return r

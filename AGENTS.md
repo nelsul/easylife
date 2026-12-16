@@ -19,7 +19,7 @@ Status: built so far, in the API and the iOS app: sign-in through the account se
 - **Repo:** `github.com/nelsul/easylife`, **public**, cloned at `~/dev/easylife`.
 - **Production:** `https://easylife.nelsul.com`, on the Hostinger VPS, following the standard in `~/dev/hostinger/README.md` (protected `main`, `check` job, `production` environment, deploy over SSH with a locked key). Ports on the server: API `127.0.0.1:3700`, Postgres `127.0.0.1:5439`.
 - **Storage:** the Cloudflare R2 bucket `easylife` (S3 API) for food photos, receipt photos and recipe photos. The `production` environment has `S3_ENDPOINT`, `S3_ACCESS_KEY`, `S3_SECRET_KEY` (secrets) and `S3_BUCKET` (a variable). Nelson's copy of the keys is in `~/dev/hostinger/.env` (`EASYLIFE_R2_*`).
-- **AI:** Gemini, with the same key as Games Night: the `GEMINI_API_KEY` secret in `production`.
+- **AI:** Gemini, with the same key as Games Night: the `GEMINI_API_KEY` secret in `production`. The model is `gemini-3.8-flash` (`GEMINI_MODEL` overrides it). Locally, export `GEMINI_API_KEY` before `./dev.sh` to read receipts; never write it in a file in the repo.
 - **Push notifications:** yes (invites, requests to join, approvals, items about to expire). Nelson approved the Push Notifications capability for the iOS app; the server sends with an APNs key (.p8) from his developer account.
 - **Login, profiles and friends:** the shared account service, **accounts.nelsul.com** (`github.com/nelsul/accounts`). The app logs in there and sends its session as `Authorization: Bearer`; the API asks the account service's internal API whose session it is and keeps a local `users` row per account. Friends come from there too. Never store passwords, login codes or profile edits here. `~/dev/albums/api/accounts.go` is a working example.
 - **Email:** none for now. Login codes are sent by the account service. It doesn't know the app id `easylife` yet (its login email is the plain one), and its messages are only in Portuguese.
@@ -32,7 +32,7 @@ Status: built so far, in the API and the iOS app: sign-in through the account se
 - **Categories**: the five food ones (produce, dairy and eggs, meat and fish, pantry, drinks) and **cleaning, hygiene and other**.
 - **Food icons.** Every item shows an icon from the app's own set of food icons (flat drawings, a background colour per category), which will keep growing. If none fits, the person picks an **emoji** or uses **their own photo**.
 - **Shopping list**, shared by the house and updated in **real time**: when someone ticks an item, everyone with the list open sees it at once (two people in the same market). Finishing a trip **without a receipt asks** whether the items in the cart go into the stock or only leave the list.
-- **Receipts and price history.** A receipt comes in as a **photo** (read by AI, any state) or by the **NFC-e QR code** (the receipt fetched from SEFAZ). Each state has its own SEFAZ site: start with **Amazonas, São Paulo and Paraná** (Nelson said "Curitiba"), others later. Every purchase keeps its market, items and prices, so prices can be compared over time and **by market**. After a receipt is read, the person **reviews** the items; on confirming, they go into the stock and leave the shopping list.
+- **Receipts and price history.** A receipt comes in as a **photo** (read by AI, any state) or by the **NFC-e QR code** (the receipt fetched from SEFAZ; the API reads only the listed SEFAZ hosts, and the AI only sorts the page's exact text into fields). Each state has its own SEFAZ site: start with **Amazonas, São Paulo and Paraná** (Nelson said "Curitiba"), others later. Every purchase keeps its market, items and prices, so prices can be compared over time and **by market**. After a receipt is read, the person **reviews** the items; on confirming, they go into the stock and leave the shopping list. **The receipt photo is kept only until the review** (confirmed or discarded), or 7 days for drafts nobody reviews: receipts carry personal data. The AI names each item the way the house already does (it gets the house's names), so the price history keeps one name per product. The home screen shows the month's spending; it opens the prices by market and each product's history.
 - **Recipes** suggested from what's in the stock, with step-by-step instructions, from **EasyLife's own recipe base**; when nothing fits, **AI generates** one.
   - Every recipe has its **author**. People write their recipes and add **photos** of them.
   - **Recipe admins** approve or decline a recipe as a whole (text and photos) to make it **public**. They can also delete recipes that make no sense.
@@ -100,6 +100,8 @@ In the code:
 | `api/cmd/easylife/` | `main`: reads the config and wires adapters into use cases |
 
 | `api/internal/adapter/s3/` | Pictures in the R2 bucket (SeaweedFS locally) |
+| `api/internal/adapter/gemini/` | The AI provider: receipts (photo and NFC-e text), with a JSON Schema for each answer |
+| `api/internal/adapter/sefaz/` | NFC-e pages from the listed SEFAZ hosts (AM, SP, PR) |
 
 Tests: the rules with in-memory fakes in `usecase/`; the HTTP API against a real Postgres in `httpapi/` (skipped without `TEST_DATABASE_URL`).
 

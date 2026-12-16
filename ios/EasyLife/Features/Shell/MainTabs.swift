@@ -27,8 +27,7 @@ struct MainTabs: View {
 				.padding(.bottom, 8)
 		}
 		.sheet(isPresented: $scanning) {
-			ComingSoon(title: "Read a receipt")
-				.presentationDetents([.medium])
+			if let store = model.store { ReceiptScanner(store: store) } else { NoHouse() }
 		}
 	}
 }

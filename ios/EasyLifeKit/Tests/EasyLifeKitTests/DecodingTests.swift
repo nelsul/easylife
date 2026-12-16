@@ -91,3 +91,25 @@ import Testing
 	#expect(json["icon"] as? String == "icon:rice" && json["expires_on"] as? String == "2027-01-02" && json["min_quantity"] as? Double == 0.5)
 	#expect(ItemIcon("photo:abc") == .photo("abc") && ItemIcon("weird") == .none && ItemIcon.emoji("🍎").raw == "emoji:🍎")
 }
+
+@Test func decodesReceiptsAndPrices() throws {
+	let draft = try HTTP.decode(ReceiptDraft.self, from: Data("""
+	{"id": "d1", "source": "photo", "market": {"cnpj": "12345678000190", "name": "Mercado Exemplo"},
+	 "purchased_at": "2026-12-12T18:40:12-04:00", "total": 70.85, "has_access_key": true, "has_photo": true,
+	 "lines": [{"raw_name": "TOMATE KG", "name": "Tomate", "category": "produce", "icon": "icon:tomato", "quantity": 0.734,
+	   "unit": "kg", "unit_price": 8.99, "total_price": 6.6, "to_stock": true}],
+	 "created_by": {"id": "u1", "name": "Ana", "handle": "ana", "avatar_url": ""}, "created_at": "2026-12-15T18:47:15.656633-04:00"}
+	""".utf8))
+	#expect(draft.market.name == "Mercado Exemplo" && draft.hasPhoto && draft.lines[0].fields.unit == .kg && draft.lines[0].toStock)
+
+	let json = try JSONSerialization.jsonObject(with: HTTP.body(draft.lines[0])) as! [String: Any]
+	#expect(json["raw_name"] as? String == "TOMATE KG" && json["total_price"] as? Double == 6.6 && json["to_stock"] as? Bool == true && json["id"] == nil)
+
+	struct Out: Decodable { let products: [ProductPrices] }
+	let products = try HTTP.decode(Out.self, from: Data("""
+	{"products": [{"name": "Leite integral", "category": "dairy_eggs", "icon": "", "markets": [
+	  {"purchase_id": "p2", "market": {"id": "m2", "cnpj": "", "name": "Atacado Norte"}, "purchased_at": "2026-12-14T18:40:00-04:00",
+	   "quantity": 4, "unit": "l", "unit_price": 4.29, "total_price": 17.16}]}]}
+	""".utf8)).products
+	#expect(products[0].markets[0].unitPrice == 4.29 && products[0].markets[0].unit == .l)
+}

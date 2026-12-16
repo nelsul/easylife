@@ -74,9 +74,7 @@ struct ShoppingListView: View {
 			}
 			.sheet(isPresented: $adding) { ItemEditor(store: store, list: nil) }
 			.sheet(item: $editing) { ItemEditor(store: store, list: $0) }
-			.sheet(isPresented: $receipt) {
-				ComingSoon(title: "Read a receipt").presentationDetents([.medium])
-			}
+			.sheet(isPresented: $receipt) { ReceiptScanner(store: store) }
 		}
 	}
 

@@ -6,6 +6,7 @@ package usecase
 
 import (
 	"context"
+	"time"
 
 	"github.com/nelsul/easylife/api/internal/domain"
 )
@@ -130,4 +131,56 @@ type StockRepository interface {
 	// AddPhoto records a picture stored for a house; PhotoInHouse checks one belongs to it.
 	AddPhoto(ctx context.Context, houseID, photoID, by string) error
 	PhotoInHouse(ctx context.Context, houseID, photoID string) (bool, error)
+}
+
+// Hints help the AI name items the way the house already does ("Leite integral", not
+// "LEITE INT 1L"), so the price history keeps one name per product.
+type Hints struct {
+	KnownNames []string
+}
+
+// ReceiptReader reads receipts with AI. Gemini today; only its adapter knows that.
+type ReceiptReader interface {
+	// ReadPhoto reads a photo of a printed receipt.
+	ReadPhoto(ctx context.Context, jpeg []byte, hints Hints) (domain.ReceiptRead, error)
+	// ReadText structures a receipt's text (the SEFAZ page of an NFC-e): the data is exact, the
+	// AI only sorts it into fields and names the items.
+	ReadText(ctx context.Context, text string, hints Hints) (domain.ReceiptRead, error)
+}
+
+// NFCeFetcher fetches the receipt behind an NFC-e QR code from the state's SEFAZ site.
+type NFCeFetcher interface {
+	// Fetch answers the page's text and the receipt's access key, domain.ErrNFCeState for a
+	// state (or a link) it doesn't read, or domain.ErrNFCeUnavailable when the site fails.
+	Fetch(ctx context.Context, qrURL string) (text, accessKey string, err error)
+}
+
+// ReceiptRepository stores receipt drafts, purchases and what the price history is made of.
+type ReceiptRepository interface {
+	// SaveDraft stores a new draft; photoKey is where its photo is, or empty.
+	SaveDraft(ctx context.Context, houseID string, d domain.ReceiptDraft, photoKey, by string) (domain.ReceiptDraft, error)
+	Draft(ctx context.Context, houseID, draftID string) (domain.ReceiptDraft, string, error)
+	Drafts(ctx context.Context, houseID string) ([]domain.ReceiptDraft, error)
+	// DeleteDraft removes a draft and answers its photo key (empty without one).
+	DeleteDraft(ctx context.Context, houseID, draftID string) (string, error)
+	// ExpiredDrafts removes drafts created before t, in any house, and answers their photo keys.
+	ExpiredDrafts(ctx context.Context, before time.Time) ([]string, error)
+
+	// HasPurchase tells whether the house already has the purchase with this access key.
+	HasPurchase(ctx context.Context, houseID, accessKey string) (bool, error)
+	// ConfirmPurchase stores the purchase, applies the stock moves, takes listIDs off the list
+	// and removes the draft, all or nothing.
+	ConfirmPurchase(ctx context.Context, houseID, draftID string, p domain.Purchase, accessKey string,
+		lines []domain.ReceiptLine, moves []StockMove, listIDs []string, by string) (domain.Purchase, error)
+	Purchases(ctx context.Context, houseID string, limit int) ([]domain.Purchase, error)
+	Purchase(ctx context.Context, houseID, purchaseID string) (domain.Purchase, []domain.PurchaseItem, error)
+
+	// KnownNames is the names the house already uses: its stock and the products it bought.
+	KnownNames(ctx context.Context, houseID string) ([]string, error)
+	// Products is what the house bought whose name contains query (all for an empty one), with
+	// the latest price at each market, most recently bought first.
+	Products(ctx context.Context, houseID, query string, limit int) ([]domain.ProductPrices, error)
+	// PriceHistory is every price paid for a product (by name, ignoring case), newest first.
+	PriceHistory(ctx context.Context, houseID, name string) ([]domain.PricePoint, error)
+	Spending(ctx context.Context, houseID string, from, to time.Time) (domain.Spending, error)
 }

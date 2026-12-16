@@ -194,14 +194,45 @@ private struct FirstHouseCard: View {
 private struct HomeSummary: View {
 	@ObservedObject var store: HouseStore
 	@Binding var tab: Tab
+	@State private var showingPrices = false
+	@State private var reviewing: ReceiptDraft?
 
 	var body: some View {
 		VStack(spacing: 16) {
+			ForEach(store.drafts) { d in
+				Button { reviewing = d } label: {
+					HStack(spacing: 12) {
+						Image(systemName: "doc.text.magnifyingglass").font(.system(size: 22, weight: .semibold)).foregroundColor(Theme.skyInk)
+						VStack(alignment: .leading, spacing: 2) {
+							Text("Receipt waiting for review").font(Type.text(15, .semibold)).foregroundColor(Theme.text)
+							Text(verbatim: "\(d.market.name) · \(money(d.total ?? 0))").font(Type.text(13)).foregroundColor(Theme.muted)
+						}
+						Spacer()
+						Image(systemName: "chevron.right").foregroundColor(Theme.muted)
+					}
+					.padding(16)
+					.background(Theme.sky, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+				}
+				.buttonStyle(.plain)
+			}
 			HStack(spacing: 12) {
+				tile("Spent in \(Date.now.formatted(.dateTime.month(.wide)))", money(store.spending?.total ?? 0),
+					"\(store.spending?.purchases ?? 0) purchases", Theme.mint, Theme.mintInk) { showingPrices = true }
 				tile("Shopping list", "\(store.toBuy.count)", "to buy", Theme.sky, Theme.skyInk) { tab = .list }
-				tile("Stock", "\(store.stock.count)", "items", Theme.mint, Theme.mintInk) { tab = .stock }
 			}
 			if !store.lowOrExpiring.isEmpty { attention }
+		}
+		.sheet(isPresented: $showingPrices) {
+			NavigationStack {
+				PricesView(store: store)
+					.toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { showingPrices = false } } }
+			}
+		}
+		.sheet(item: $reviewing) { d in
+			NavigationStack {
+				ReceiptReview(store: store, draft: d) { reviewing = nil }
+					.toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close") { reviewing = nil } } }
+			}
 		}
 	}
 
@@ -210,7 +241,8 @@ private struct HomeSummary: View {
 			VStack(alignment: .leading, spacing: 2) {
 				Text(title).font(Type.text(13, .semibold)).foregroundColor(fg)
 				Spacer(minLength: 12)
-				Text(verbatim: number).font(Type.display(32)).foregroundColor(Theme.text)
+				Text(verbatim: number).font(Type.display(number.count > 7 ? 26 : 32)).foregroundColor(Theme.text)
+					.lineLimit(1).minimumScaleFactor(0.7)
 				Text(caption).font(Type.text(12, .medium)).foregroundColor(fg)
 			}
 			.padding(.horizontal, 16)
