@@ -6,13 +6,13 @@ Guide for AI coding agents working in this repo.
 
 **EasyLife** helps a household with its groceries: what is still in the fridge and pantry, what to buy at the market, how much each thing cost at each market, what to cook with what's at home, and photos of the food people made and ate, shared with friends like a WhatsApp status. The owner is Nelson.
 
-Status: built so far, in the API and the iOS app: sign-in through the account service, houses and their members (invites and links), the stock and the shopping list (live between the house's people), places, food icons and item photos, receipts and prices, stock from a photo, push notifications, recipes and the food status. The design is on a claude.ai canvas; its page with the mix of proposals A and B is the **approved** look. The app icon is chosen (below).
+Status: built so far, in the API and the iOS and Android apps: sign-in through the account service, houses and their members (invites and links), the stock and the shopping list (live between the house's people), places, food icons and item photos, receipts and prices, stock from a photo, push notifications, recipes and the food status. The design is on a claude.ai canvas; its page with the mix of proposals A and B is the **approved** look. The app icon is chosen (below).
 
 | Part | What | Stack |
 |---|---|---|
 | `api/` | JSON API. The contract with the apps is [api/API.md](api/API.md) | Go, chi, pgx, PostgreSQL 17, Clean Architecture (below) |
 | `ios/` | The iOS app (built first). See [ios/README.md](ios/README.md) | Swift 6, SwiftUI, iOS 16+, XcodeGen; `EasyLifeKit` (API, login, Keychain) |
-| `android/` | The Android app: **later**, after iOS is complete | Not decided yet |
+| `android/` | The Android app, 1:1 with iOS. See [android/README.md](android/README.md); the choices made for it, to review: [docs/android-decisions.md](docs/android-decisions.md) | Kotlin, Jetpack Compose, Android 11+ (minSdk 30); `:core` (API, login, Keystore), `:shared`, one module per feature |
 | `design/` | The app icon and the food icons (below) | SVG |
 | `.github/workflows/` | `ci.yml` (the required `check` job: gofmt, vet, tests with a Postgres, Docker build), `deploy.yml` (the API to production) | GitHub Actions |
 

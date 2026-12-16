@@ -1,0 +1,19 @@
+# Build output
+build/
+.gradle/
+.kotlin/
+*.apk
+*.aab
+
+# This machine only: the SDK path and the local stack's URLs
+local.properties
+
+# The release key (only on Nelson's Mac): never commit
+keystore.properties
+*.jks
+*.keystore
+
+# IDE
+.idea/
+*.iml
+captures/

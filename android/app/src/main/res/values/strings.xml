@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Only what the system reads before the app runs lives here: the launcher's label and the widget picker's
+     names (in the phone's language, the words of ios/EasyLifeWidgets/Localizable.xcstrings). The app's text
+     comes from the iOS String Catalog (core/src/main/assets/strings.json). -->
+<resources>
+	<string name="app_name" translatable="false">EasyLife</string>
+	<string name="widget_list_name">Shopping list</string>
+	<string name="widget_list_description">What\'s still to buy.</string>
+	<string name="widget_expiring_name">Expiring soon</string>
+	<string name="widget_expiring_description">What to use before it goes off.</string>
+	<string name="widget_spending_name">This month\'s spending</string>
+	<string name="widget_spending_description">What the house spent at the market this month.</string>
+</resources>

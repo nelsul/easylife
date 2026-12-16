@@ -1,0 +1,27 @@
+{
+ "_comment": "Text only the Android app shows (where iOS says iPhone, Android says phone; the camera permission for the QR scanner), with its pt-BR translation. sync-strings.py adds these to strings.json after the iOS catalogs. Keys are in English, like the iOS keys.",
+ "Allow the camera": {
+  "pt-BR": "Permitir a câmera"
+ },
+ "Back": {
+  "pt-BR": "Voltar"
+ },
+ "Notifications follow the phone's language.": {
+  "pt-BR": "As notificações seguem o idioma do celular."
+ },
+ "Open settings": {
+  "pt-BR": "Abrir configurações"
+ },
+ "Point the camera at the receipt's QR code.": {
+  "pt-BR": "Aponte a câmera para o QR code da nota."
+ },
+ "Same as the phone": {
+  "pt-BR": "Igual ao do celular"
+ },
+ "The camera is off for EasyLife. Turn it on in the settings, or paste the QR code's link.": {
+  "pt-BR": "A câmera está desligada para o EasyLife. Ligue nas configurações ou cole o link do QR code."
+ },
+ "The camera reads the receipt's QR code. You can also paste its link.": {
+  "pt-BR": "A câmera lê o QR code da nota. Você também pode colar o link dele."
+ }
+}

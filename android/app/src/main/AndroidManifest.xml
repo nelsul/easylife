@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+	<!-- The receipt reader's QR scanner (CameraX). Photos are taken with the camera app, which needs no permission. -->
+	<uses-permission android:name="android.permission.CAMERA" />
+	<uses-feature android:name="android.hardware.camera" android:required="false" />
+	<!-- The shopping trip's notification and the daily expiring notice (Android 13+ asks after sign-in). -->
+	<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+	<application
+		android:name=".EasyLifeApp"
+		android:allowBackup="false"
+		android:dataExtractionRules="@xml/data_extraction_rules"
+		android:icon="@mipmap/ic_launcher"
+		android:roundIcon="@mipmap/ic_launcher"
+		android:label="@string/app_name"
+		android:supportsRtl="true"
+		android:theme="@style/Theme.EasyLife">
+		<activity
+			android:name=".MainActivity"
+			android:exported="true"
+			android:launchMode="singleTop"
+			android:screenOrientation="portrait"
+			android:configChanges="uiMode|screenSize|smallestScreenSize|screenLayout|orientation|keyboard|keyboardHidden|navigation"
+			android:windowSoftInputMode="adjustResize">
+			<intent-filter>
+				<action android:name="android.intent.action.MAIN" />
+				<category android:name="android.intent.category.LAUNCHER" />
+			</intent-filter>
+			<!-- A house's link (easylife://join/<code>, from its page on easylife.nelsul.com) and widgets (easylife://open/list|stock|home). -->
+			<intent-filter>
+				<action android:name="android.intent.action.VIEW" />
+				<category android:name="android.intent.category.DEFAULT" />
+				<category android:name="android.intent.category.BROWSABLE" />
+				<data android:scheme="easylife" />
+			</intent-filter>
+		</activity>
+
+		<!-- Widgets (widgets/Widgets.kt): the shopping list, items about to expire, the month's spending. -->
+		<receiver
+			android:name=".widgets.ShoppingListWidgetReceiver"
+			android:exported="true"
+			android:label="@string/widget_list_name">
+			<intent-filter>
+				<action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+			</intent-filter>
+			<meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_list" />
+		</receiver>
+		<receiver
+			android:name=".widgets.ExpiringWidgetReceiver"
+			android:exported="true"
+			android:label="@string/widget_expiring_name">
+			<intent-filter>
+				<action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+			</intent-filter>
+			<meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_expiring" />
+		</receiver>
+		<receiver
+			android:name=".widgets.SpendingWidgetReceiver"
+			android:exported="true"
+			android:label="@string/widget_spending_name">
+			<intent-filter>
+				<action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+			</intent-filter>
+			<meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_spending" />
+		</receiver>
+	</application>
+</manifest>

@@ -20,10 +20,11 @@ An app for a household's groceries: what's still in the fridge and pantry, the s
   </tr>
 </table>
 
-The screenshots are from the iPhone 18 Pro simulator, with test data.
+The screenshots are from the iPhone 18 Pro simulator, with test data. The Android app looks the same.
 
 - `api/`: the API in Go. Its contract with the apps: [api/API.md](api/API.md).
 - `ios/`: the iOS app (iOS 16 and later).
+- `android/`: the Android app (Android 11 and later), 1:1 with iOS. Choices to review: [docs/android-decisions.md](docs/android-decisions.md).
 - `design/`: the app icon and the food icons.
 
 How the project is built and run, and its rules: [AGENTS.md](AGENTS.md).
