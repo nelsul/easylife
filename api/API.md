@@ -327,8 +327,10 @@ The phone registers its APNs token after sign-in, and drops it on sign-out. The 
 | `join_request` | the owner | someone asks to join through the link |
 | `join_approved` | the person who asked | the owner lets them in |
 | `expiring` | everyone in the house | once a day from 9:00 (São Paulo time), for items that started expiring (each item once per expiry date) |
+| `recipe_approved`, `recipe_declined` | the recipe's author | an admin reviews it (not the author's own review); a decline carries the note |
+| `status_reaction`, `status_reply` | the status's author | a friend reacts (not when taking a reaction back) or replies; a reply carries its text |
 
-The words are in the app: `aps.alert` carries a `loc-key` of the app's String Catalog (`push.invited`, `push.join_request`, `push.join_approved`, `push.expiring.one`, `.two`, `.many`) and its `loc-args` (names, the house, how many more), so iOS shows them in the phone's language. Next to `aps` are `kind` and `house_id`, for the screen a tapped push opens; `thread-id` is the house.
+The words are in the app: `aps.alert` carries a `loc-key` of the app's String Catalog (`push.invited`, `push.join_request`, `push.join_approved`, `push.expiring.one`, `.two`, `.many`, `push.recipe_approved`, `push.recipe_declined`, `.note`, `push.status_reaction`, `push.status_reply`) and its `loc-args` (names, the house, how many more, the recipe, the emoji or text), so iOS shows them in the phone's language. Next to `aps` are `kind` and whichever of `house_id`, `recipe_id` and `post_id` applies, for the screen a tapped push opens; `thread-id` is the first of them.
 
 ### `POST /me/devices`
 Body `{"token": "<hex>", "sandbox": true}`: `sandbox` for builds signed for development (from Xcode), whose tokens belong to APNs's sandbox. A token belongs to one person: registering it again moves it. `204`, or `bad_device`.

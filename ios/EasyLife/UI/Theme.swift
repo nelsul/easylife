@@ -33,7 +33,7 @@ enum Type {
 
 	private static func make(_ family: String, _ size: CGFloat, _ weight: Font.Weight) -> Font {
 		let w = uiWeight(weight)
-		let key = Key(family: family, size: size, weight: w.rawValue, category: UIApplication.shared.preferredContentSizeCategory)
+		let key = Key(family: family, size: size, weight: w.rawValue, category: UITraitCollection.current.preferredContentSizeCategory)
 		if let hit = made[key] { return hit }
 		let descriptor = UIFontDescriptor(fontAttributes: [.family: family, .traits: [UIFontDescriptor.TraitKey.weight: w]])
 		let font = Font(UIFontMetrics.default.scaledFont(for: UIFont(descriptor: descriptor, size: size), maximumPointSize: size * 1.6))

@@ -106,7 +106,16 @@ final class AppModel: ObservableObject {
 
 	/// A house's link was opened (easylife://join/<code>).
 	func open(_ url: URL) {
-		if let code = EasyLifeKit.joinCode(from: url) { joinCode = code }
+		if let code = EasyLifeKit.joinCode(from: url) {
+			joinCode = code
+		} else if url.scheme == "easylife", url.host == "open" {
+			// From a widget or the Live Activity: easylife://open/list, /stock or /home.
+			switch url.lastPathComponent {
+			case "list": tabRequest = .list
+			case "stock": tabRequest = .stock
+			default: tabRequest = .home
+			}
+		}
 	}
 
 	/// After joining a house (an invite accepted, a link that let the person in): show it.
@@ -178,6 +187,8 @@ final class AppModel: ObservableObject {
 		await Push.shared.forget()
 		await Accounts.logout()
 		PhotoCache.shared.clear()
+		WidgetSync.clear()
+		LiveShopping.end()
 		me = nil
 		houses = []
 		members = []

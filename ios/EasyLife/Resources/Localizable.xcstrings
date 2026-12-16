@@ -41,6 +41,22 @@
         }
       }
     },
+    "%@ is on the %@ list.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@ is on the %2$@ list."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ está na lista de %2$@."
+          }
+        }
+      }
+    },
     "%@ · %lld items": {
       "localizations": {
         "en": {
@@ -611,6 +627,16 @@
         }
       }
     },
+    "Add ${item} to the shopping list": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adicionar ${item} à lista do mercado"
+          }
+        }
+      }
+    },
     "Add %lld items": {
       "localizations": {
         "en": {
@@ -711,6 +737,16 @@
         }
       }
     },
+    "Add to the shopping list": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adicionar à lista do mercado"
+          }
+        }
+      }
+    },
     "Add what you have in the fridge and the pantry. Quantity and expiry are optional.": {
       "localizations": {
         "pt-BR": {
@@ -747,6 +783,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Adicionado por %@"
+          }
+        }
+      }
+    },
+    "Adds an item to the shopping list of the house open in EasyLife.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adiciona um item à lista do mercado da casa aberta no EasyLife."
           }
         }
       }
@@ -1143,6 +1189,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Criar link"
+          }
+        }
+      }
+    },
+    "Create or join a house in EasyLife first.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crie ou entre numa casa no EasyLife primeiro."
           }
         }
       }
@@ -1597,12 +1653,42 @@
         }
       }
     },
+    "In the freezer: %@.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No freezer: %@."
+          }
+        }
+      }
+    },
+    "In the fridge: %@.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Na geladeira: %@."
+          }
+        }
+      }
+    },
     "In the house": {
       "localizations": {
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Na casa"
+          }
+        }
+      }
+    },
+    "In the pantry: %@.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Na despensa: %@."
           }
         }
       }
@@ -1663,6 +1749,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ela cria uma receita com o que tem em casa, começando pelo que está para vencer. A receita fica com você e vai para a aprovação dos admins."
+          }
+        }
+      }
+    },
+    "Item": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Item"
           }
         }
       }
@@ -2173,6 +2269,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Só…"
+          }
+        }
+      }
+    },
+    "Open EasyLife and sign in first.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abra o EasyLife e entre na sua conta primeiro."
           }
         }
       }
@@ -2747,6 +2853,26 @@
         }
       }
     },
+    "Says what the house has in the fridge, the freezer or the pantry.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diz o que a casa tem na geladeira, no freezer ou na despensa."
+          }
+        }
+      }
+    },
+    "Says what's still to buy on the house's shopping list.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diz o que ainda falta comprar na lista do mercado da casa."
+          }
+        }
+      }
+    },
     "Search a product": {
       "localizations": {
         "pt-BR": {
@@ -3097,6 +3223,16 @@
         }
       }
     },
+    "The %@ list is empty.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A lista de %@ está vazia."
+          }
+        }
+      }
+    },
     "The list is empty": {
       "localizations": {
         "pt-BR": {
@@ -3137,6 +3273,36 @@
         }
       }
     },
+    "There's nothing in the freezer, as far as EasyLife knows.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não tem nada no freezer, pelo que o EasyLife sabe."
+          }
+        }
+      }
+    },
+    "There's nothing in the fridge, as far as EasyLife knows.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não tem nada na geladeira, pelo que o EasyLife sabe."
+          }
+        }
+      }
+    },
+    "There's nothing in the pantry, as far as EasyLife knows.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não tem nada na despensa, pelo que o EasyLife sabe."
+          }
+        }
+      }
+    },
     "This takes a few seconds.": {
       "localizations": {
         "pt-BR": {
@@ -3163,6 +3329,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Título"
+          }
+        }
+      }
+    },
+    "To buy: %@.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para comprar: %@."
           }
         }
       }
@@ -3327,6 +3503,16 @@
         }
       }
     },
+    "What should I add?": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O que devo adicionar?"
+          }
+        }
+      }
+    },
     "What to do": {
       "localizations": {
         "pt-BR": {
@@ -3343,6 +3529,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "O que corrigir (o autor vê)"
+          }
+        }
+      }
+    },
+    "What's at home": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O que tem em casa"
+          }
+        }
+      }
+    },
+    "What's in ${place}": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O que tem ${place}"
+          }
+        }
+      }
+    },
+    "What's on the shopping list": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O que tem na lista do mercado"
           }
         }
       }
@@ -3822,6 +4038,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "%1$@ respondeu ao seu status: %2$@"
+          }
+        }
+      }
+    },
+    "the freezer": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "no freezer"
+          }
+        }
+      }
+    },
+    "the fridge": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "na geladeira"
+          }
+        }
+      }
+    },
+    "the pantry": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "na despensa"
           }
         }
       }

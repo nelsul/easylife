@@ -69,6 +69,8 @@ final class HouseStore: ObservableObject {
 		} catch {
 			if !HTTP.cancelled(error) { self.error = error.localizedDescription }
 		}
+		WidgetSync.save(self)
+		if topic == "list" || topic == "all" { LiveShopping.sync(house: house.name, list: list, started: false) }
 	}
 
 	private func loadReceipts() async throws {
@@ -140,6 +142,7 @@ final class HouseStore: ObservableObject {
 	/// Ticks an item at once on screen, then tells the API.
 	func toggleCart(_ item: ListItem) async {
 		if let i = list.firstIndex(where: { $0.id == item.id }) { list[i].inCart.toggle() }
+		if !item.inCart { LiveShopping.sync(house: house.name, list: list, started: true) }
 		await run("list") { try await API.setInCart(item.id, !item.inCart, in: houseID) }
 	}
 
@@ -148,6 +151,7 @@ final class HouseStore: ObservableObject {
 	}
 
 	func finishShopping(toStock: Bool) async {
+		LiveShopping.end()
 		await run(toStock ? "all" : "list") { try await API.finishShopping(in: houseID, toStock: toStock) }
 	}
 
