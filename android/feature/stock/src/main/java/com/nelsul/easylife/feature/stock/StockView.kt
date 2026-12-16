@@ -166,7 +166,7 @@ fun StockView(store: HouseStore) {
 									item,
 									store.houseId,
 									onList,
-									Modifier.pressable(pressedAlpha = 0.6f) { nav.open(Route.StockItemEditor(item)) }.padding(horizontal = 16.dp, vertical = 4.dp),
+									Modifier.pressable(pressedAlpha = 0.6f) { nav.open(Route.StockItemEditor(item)) }.padding(horizontal = 16.dp, vertical = 10.dp),
 								)
 							}
 							if (i < section.items.lastIndex) FormDivider(start = 68.dp)

@@ -192,7 +192,7 @@ private fun <T> LazyListScope.rows(items: List<T>, key: (T) -> String, divider: 
 @Composable
 private fun Link(onClick: () -> Unit, content: @Composable () -> Unit) {
 	Row(
-		Modifier.fillMaxWidth().pressable(pressedAlpha = 0.6f, onClick = onClick).padding(start = 16.dp, end = 12.dp, top = 4.dp, bottom = 4.dp),
+		Modifier.fillMaxWidth().pressable(pressedAlpha = 0.6f, onClick = onClick).padding(start = 16.dp, end = 12.dp, top = 10.dp, bottom = 10.dp),
 		verticalAlignment = Alignment.CenterVertically,
 	) {
 		Box(Modifier.weight(1f)) { content() }
