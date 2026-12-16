@@ -40,6 +40,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -207,19 +209,20 @@ internal fun FilledCircleIcon(glyph: ImageVector, color: Color, size: Dp = 22.dp
 	}
 }
 
-/** A pushed screen's bar (iOS's navigation bar after a push): "‹ Back title" on the left, the title in the middle. */
+/**
+ * A pushed screen's bar (iOS 26's navigation bar after a push): the back chevron on the left (the
+ * previous screen's title, [backTitle], is for screen readers), the title in the middle.
+ */
 @Composable
 internal fun PushBar(title: String, backTitle: String) {
 	val nav = LocalNavigator.current
 	Box(Modifier.fillMaxWidth().heightIn(min = 52.dp).padding(horizontal = 8.dp), contentAlignment = Alignment.Center) {
-		Text(title, style = Type.display(17, FontWeight.Bold), color = Theme.text, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(horizontal = 96.dp))
-		Row(
-			Modifier.align(Alignment.CenterStart).heightIn(min = 44.dp).pressable(pressedAlpha = 0.6f) { nav.back() }.padding(end = 8.dp),
-			verticalAlignment = Alignment.CenterVertically,
-			horizontalArrangement = Arrangement.spacedBy(2.dp),
+		Text(title, style = Type.display(17, FontWeight.Bold), color = Theme.text, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(horizontal = 56.dp))
+		Box(
+			Modifier.align(Alignment.CenterStart).size(44.dp).pressable(pressedAlpha = 0.6f) { nav.back() }.semantics { contentDescription = backTitle },
+			contentAlignment = Alignment.Center,
 		) {
 			Icon(AppIcons.back, null, tint = Theme.accent, modifier = Modifier.size(24.dp))
-			Text(backTitle, style = Type.text(16, FontWeight.Medium), color = Theme.accent, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 88.dp))
 		}
 	}
 }

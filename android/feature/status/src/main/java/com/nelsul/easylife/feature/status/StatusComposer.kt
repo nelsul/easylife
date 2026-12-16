@@ -211,14 +211,15 @@ fun StatusComposer(posted: () -> Unit) {
 						Text(
 							recipes.firstOrNull { it.id == recipeId }?.fields?.title ?: t("None"),
 							style = Type.text(17),
-							color = Theme.muted,
+							// A Form's picker shows its value in the tint, like iOS.
+							color = Theme.accent,
 							maxLines = 1,
 							overflow = TextOverflow.Ellipsis,
 							textAlign = TextAlign.End,
 							modifier = Modifier.weight(1f),
 						)
 						Spacer(Modifier.width(4.dp))
-						Icon(StatusIcons.upDown, null, tint = Theme.muted, modifier = Modifier.size(16.dp))
+						Icon(StatusIcons.upDown, null, tint = Theme.accent, modifier = Modifier.size(16.dp))
 					}
 					DropdownMenu(expanded = choosingRecipe, onDismissRequest = { choosingRecipe = false }, containerColor = Theme.card, shape = RoundedCornerShape(14.dp), modifier = Modifier.align(Alignment.CenterEnd)) {
 						MenuChoice(t("None"), recipeId == null) { recipeId = null; choosingRecipe = false }
@@ -317,7 +318,7 @@ private fun AudienceEditor(audience: MutableState<StatusAudience>, friendsState:
 							checkedTrackColor = Theme.accent,
 							checkedThumbColor = Theme.onAccent,
 							uncheckedTrackColor = Theme.field,
-							uncheckedThumbColor = Theme.muted,
+							uncheckedThumbColor = Theme.card,
 							uncheckedBorderColor = Color.Transparent,
 						),
 					)
