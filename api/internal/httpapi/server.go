@@ -24,6 +24,7 @@ type Server struct {
 	Stock    *usecase.Stock
 	Receipts *usecase.Receipts
 	Push     *usecase.Push
+	Recipes  *usecase.Recipes
 	// Hub passes changes to the apps that have a house open; it is also Stock's Events.
 	Hub *Hub
 	// PublicURL is where the API is reached from outside (https://easylife.nelsul.com), for links.
@@ -49,6 +50,24 @@ func (s *Server) Handler() http.Handler {
 			r.Get("/me", s.handleMe)
 			r.Post("/me/devices", s.handleAddDevice)
 			r.Delete("/me/devices/{token}", s.handleRemoveDevice)
+
+			// Recipes: the base, the house's suggestions, and the admins' review.
+			r.Get("/recipes", s.handleListRecipes)
+			r.Post("/recipes", s.handleCreateRecipe)
+			r.Get("/recipes/review", s.handleRecipeQueue)
+			r.Get("/recipes/admins", s.handleRecipeAdmins)
+			r.Post("/recipes/admins", s.handleAddRecipeAdmin)
+			r.Delete("/recipes/admins/{userId}", s.handleRemoveRecipeAdmin)
+			r.Get("/recipes/{id}", s.handleGetRecipe)
+			r.Put("/recipes/{id}", s.handleUpdateRecipe)
+			r.Delete("/recipes/{id}", s.handleDeleteRecipe)
+			r.Post("/recipes/{id}/approve", s.handleApproveRecipe)
+			r.Post("/recipes/{id}/decline", s.handleDeclineRecipe)
+			r.Post("/recipes/{id}/photos", s.handleAddRecipePhoto)
+			r.Get("/recipes/{id}/photos/{photoId}", s.handleRecipePhoto)
+			r.Delete("/recipes/{id}/photos/{photoId}", s.handleDeleteRecipePhoto)
+			r.Get("/houses/{id}/recipes/suggestions", s.handleRecipeSuggestions)
+			r.Post("/houses/{id}/recipes/generate", s.handleGenerateRecipe)
 
 			r.Get("/houses", s.handleListHouses)
 			r.Post("/houses", s.handleCreateHouse)

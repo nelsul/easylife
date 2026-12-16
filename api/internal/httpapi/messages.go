@@ -38,6 +38,13 @@ var messages = map[string]message{
 	domain.ErrBadReceiptPhoto.Code:     {400, "A foto da nota precisa ser um JPEG de até 4 MB.", "The receipt photo must be a JPEG of up to 4 MB."},
 	domain.ErrNothingSeen.Code:         {422, "Não encontrei itens nessa foto. Tente uma foto mais de perto, com boa luz.", "No items found in that photo. Try a closer photo, in good light."},
 	domain.ErrBadDevice.Code:           {400, "Aparelho inválido.", "Invalid device."},
+	domain.ErrRecipeTitle.Code:         {400, "Dê um título à receita, com até 80 letras.", "Give the recipe a title of up to 80 characters."},
+	domain.ErrBadRecipe.Code:           {400, "A receita precisa de pelo menos um ingrediente e um passo. Confira os campos.", "A recipe needs at least one ingredient and one step. Check the fields."},
+	domain.ErrRecipePhotos.Code:        {409, "Uma receita pode ter até 10 fotos.", "A recipe can have up to 10 photos."},
+	domain.ErrAuthorOnly.Code:          {403, "Só quem escreveu a receita pode fazer isso.", "Only the recipe's author can do that."},
+	domain.ErrAdminOnly.Code:           {403, "Só os admins de receitas podem fazer isso.", "Only recipe admins can do that."},
+	domain.ErrRecipeAI.Code:            {503, "Não deu para criar a receita agora. Tente de novo daqui a pouco.", "We couldn't make the recipe right now. Try again soon."},
+	domain.ErrEmptyStock.Code:          {422, "O estoque está vazio. Adicione o que tem em casa para a IA criar uma receita.", "The stock is empty. Add what's at home so the AI can make a recipe."},
 	"bad_request":                      {400, "Pedido inválido.", "Invalid request."},
 	"server":                           {500, "Algo deu errado do nosso lado. Tente de novo.", "Something went wrong on our side. Try again."},
 }

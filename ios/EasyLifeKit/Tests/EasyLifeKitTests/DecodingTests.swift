@@ -113,3 +113,28 @@ import Testing
 	""".utf8)).products
 	#expect(products[0].markets[0].unitPrice == 4.29 && products[0].markets[0].unit == .l)
 }
+
+@Test func decodesRecipeSuggestions() throws {
+	let json = Data("""
+	{"suggestions": [{"recipe": {"id": "r1", "title": "Bolo", "summary": "", "servings": null, "minutes": 40,
+	  "ingredients": [{"name": "Ovos", "amount": "3", "optional": false}, {"name": "Canela", "amount": "a gosto", "optional": true}],
+	  "steps": ["Bata.", "Asse."], "photos": [], "author": {"id": "u1", "name": "Ana", "handle": "ana", "avatar_url": ""},
+	  "status": "pending", "by_ai": true, "decline_note": "", "mine": true,
+	  "created_at": "2026-12-15T20:00:00Z", "updated_at": "2026-12-15T20:00:00Z"},
+	  "have": ["Ovos"], "missing": ["Farinha"]}]}
+	""".utf8)
+	struct Out: Decodable { let suggestions: [RecipeSuggestion] }
+	let s = try HTTP.decode(Out.self, from: json).suggestions[0]
+	#expect(s.recipe.fields.title == "Bolo" && s.recipe.fields.servings == nil && s.recipe.fields.minutes == 40)
+	#expect(s.recipe.fields.ingredients[1].optional && s.recipe.byAI && s.recipe.mine && s.recipe.status == .pending)
+	#expect(s.missing == ["Farinha"])
+}
+
+@Test func encodesRecipeFieldsAsTheAPIReadsThem() throws {
+	var f = RecipeFields()
+	f.title = "Omelete"
+	f.ingredients = [Ingredient(name: "Ovos", amount: "3")]
+	f.steps = ["Bata."]
+	let obj = try JSONSerialization.jsonObject(with: HTTP.body(f)) as! [String: Any]
+	#expect(obj["title"] as? String == "Omelete" && (obj["ingredients"] as? [[String: Any]])?.first?["name"] as? String == "Ovos")
+}

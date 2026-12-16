@@ -155,6 +155,18 @@ type testServer struct {
 	nfce     *fakeNFCe
 	receipts *usecase.Receipts
 	sender   *fakeSender
+	cook     *fakeCook
+}
+
+// fakeCook answers the recipe it holds, and keeps the idea it got.
+type fakeCook struct {
+	idea   usecase.RecipeIdea
+	recipe domain.RecipeFields
+}
+
+func (f *fakeCook) GenerateRecipe(_ context.Context, idea usecase.RecipeIdea) (domain.RecipeFields, error) {
+	f.idea = idea
+	return f.recipe, nil
 }
 
 // syncNotifier delivers at once, so tests see the pushes without waiting for the queue.
@@ -274,7 +286,10 @@ func newTestServerWith(t *testing.T, handles ...string) *testServer {
 	stock := &usecase.Stock{Houses: houses, Repo: stockRepo, Events: hub, Photos: photos, Reader: reader, Notify: notifier}
 	nfce := &fakeNFCe{}
 	receipts := &usecase.Receipts{Houses: houses, Repo: &postgres.Receipts{DB: db}, Stock: stockRepo, Reader: reader, NFCe: nfce, Photos: photos, Events: hub}
+	cook := &fakeCook{}
+	recipes := &usecase.Recipes{Repo: &postgres.Recipes{DB: db}, Houses: houses, Stock: stockRepo, Photos: photos, AI: cook, ConfigAdmins: []string{"ana"}}
 	s := &Server{
+		Recipes:   recipes,
 		Receipts:  receipts,
 		Push:      push,
 		Stock:     stock,
@@ -287,7 +302,7 @@ func newTestServerWith(t *testing.T, handles ...string) *testServer {
 	}
 	srv := httptest.NewServer(s.Handler())
 	t.Cleanup(srv.Close)
-	return &testServer{accounts: accounts, joining: joining, stock: stock, photos: photos, reader: reader, nfce: nfce, receipts: receipts, sender: sender, as: func(handle string) client {
+	return &testServer{accounts: accounts, joining: joining, stock: stock, photos: photos, reader: reader, nfce: nfce, receipts: receipts, sender: sender, cook: cook, as: func(handle string) client {
 		c := client{t: t, url: srv.URL}
 		if handle != "" {
 			c.token = "tok-" + handle

@@ -61,6 +61,16 @@
         }
       }
     },
+    "%lld": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld"
+          }
+        }
+      }
+    },
     "%lld days before": {
       "localizations": {
         "en": {
@@ -177,6 +187,16 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "%lld min": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld min"
           }
         }
       }
@@ -361,6 +381,26 @@
         }
       }
     },
+    "%lld.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld."
+          }
+        }
+      }
+    },
+    "(optional)": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "(opcional)"
+          }
+        }
+      }
+    },
     "0,00": {
       "localizations": {
         "pt-BR": {
@@ -381,12 +421,52 @@
         }
       }
     },
+    "@%@": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "@%@"
+          }
+        }
+      }
+    },
+    "@handle": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "@usuário"
+          }
+        }
+      }
+    },
     "A house keeps its own stock, shopping list and spending. You can be in more than one.": {
       "localizations": {
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Cada casa tem o seu estoque, a sua lista do mercado e os seus gastos. Você pode estar em mais de uma."
+          }
+        }
+      }
+    },
+    "A line about it (optional)": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uma frase sobre ela (opcional)"
+          }
+        }
+      }
+    },
+    "AI": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "IA"
           }
         }
       }
@@ -441,6 +521,16 @@
         }
       }
     },
+    "Add a photo": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adicionar foto"
+          }
+        }
+      }
+    },
     "Add from a photo": {
       "localizations": {
         "pt-BR": {
@@ -451,12 +541,32 @@
         }
       }
     },
+    "Add ingredient": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adicionar ingrediente"
+          }
+        }
+      }
+    },
     "Add item": {
       "localizations": {
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Adicionar item"
+          }
+        }
+      }
+    },
+    "Add step": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adicionar passo"
           }
         }
       }
@@ -511,6 +621,26 @@
         }
       }
     },
+    "Admins": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Admins"
+          }
+        }
+      }
+    },
+    "Admins approve, decline and delete recipes, and name other admins. The person needs to have opened EasyLife once.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Admins aprovam, recusam e apagam receitas, e nomeiam outros admins. A pessoa precisa ter aberto o EasyLife pelo menos uma vez."
+          }
+        }
+      }
+    },
     "All": {
       "localizations": {
         "pt-BR": {
@@ -531,12 +661,32 @@
         }
       }
     },
+    "Anything in mind? (light dinner, no meat…)": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Algum pedido? (jantar leve, sem carne…)"
+          }
+        }
+      }
+    },
     "Approve": {
       "localizations": {
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Aprovar"
+          }
+        }
+      }
+    },
+    "Approving makes the whole recipe, text and photos, public.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aprovar deixa a receita inteira, texto e fotos, visível para todos."
           }
         }
       }
@@ -571,12 +721,32 @@
         }
       }
     },
+    "At home": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tem em casa"
+          }
+        }
+      }
+    },
     "Below the minimum, or marked by hand, the item shows as running low.": {
       "localizations": {
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Abaixo do mínimo, ou marcado à mão, o item aparece como acabando."
+          }
+        }
+      }
+    },
+    "Best fits first": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As que mais combinam primeiro"
           }
         }
       }
@@ -751,12 +921,62 @@
         }
       }
     },
+    "Decline the recipe": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recusar a receita"
+          }
+        }
+      }
+    },
+    "Declined": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recusada"
+          }
+        }
+      }
+    },
+    "Declined: %@": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recusada: %@"
+          }
+        }
+      }
+    },
     "Delete": {
       "localizations": {
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Apagar"
+          }
+        }
+      }
+    },
+    "Delete recipe": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apagar receita"
+          }
+        }
+      }
+    },
+    "Delete this recipe?": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apagar esta receita?"
           }
         }
       }
@@ -831,12 +1051,32 @@
         }
       }
     },
+    "Edit": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Editar"
+          }
+        }
+      }
+    },
     "Edit item": {
       "localizations": {
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Editar item"
+          }
+        }
+      }
+    },
+    "Edit recipe": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Editar receita"
           }
         }
       }
@@ -1051,6 +1291,26 @@
         }
       }
     },
+    "Ingredient": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ingrediente"
+          }
+        }
+      }
+    },
+    "Ingredients": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ingredientes"
+          }
+        }
+      }
+    },
     "Invite": {
       "localizations": {
         "pt-BR": {
@@ -1081,6 +1341,16 @@
         }
       }
     },
+    "It writes a recipe with what's at home, starting with what's about to expire. It's yours, and goes to the admins for approval.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ela cria uma receita com o que tem em casa, começando pelo que está para vencer. A receita fica com você e vai para a aprovação dos admins."
+          }
+        }
+      }
+    },
     "Item icon": {
       "localizations": {
         "pt-BR": {
@@ -1107,6 +1377,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Os itens que a casa já tem começam desmarcados. Dá para ajustar quantidade e validade no estoque depois."
+          }
+        }
+      }
+    },
+    "Its photos go too. This can't be undone.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As fotos vão junto. Não dá para desfazer."
           }
         }
       }
@@ -1181,6 +1461,16 @@
         }
       }
     },
+    "Make a recipe": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Criar receita"
+          }
+        }
+      }
+    },
     "Market": {
       "localizations": {
         "pt-BR": {
@@ -1221,6 +1511,46 @@
         }
       }
     },
+    "Minutes": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Minutos"
+          }
+        }
+      }
+    },
+    "Missing": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Falta"
+          }
+        }
+      }
+    },
+    "Missing: %@": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Falta: %@"
+          }
+        }
+      }
+    },
+    "More": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mais"
+          }
+        }
+      }
+    },
     "NFC-e QR code": {
       "localizations": {
         "pt-BR": {
@@ -1237,6 +1567,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nome"
+          }
+        }
+      }
+    },
+    "Name an admin": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nomear um admin"
+          }
+        }
+      }
+    },
+    "Name them as you'd call them at home, so the app can tell what's in your stock.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use os nomes que vocês usam em casa, para o app saber o que tem no estoque."
           }
         }
       }
@@ -1281,6 +1631,46 @@
         }
       }
     },
+    "New recipe": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nova receita"
+          }
+        }
+      }
+    },
+    "No recipe fits the stock yet. Write one, or ask the AI below.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nenhuma receita combina com o estoque ainda. Escreva uma, ou peça à IA aqui embaixo."
+          }
+        }
+      }
+    },
+    "No recipe with that name.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nenhuma receita com esse nome."
+          }
+        }
+      }
+    },
+    "No recipes yet. Write the first one.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ainda não há receitas. Escreva a primeira."
+          }
+        }
+      }
+    },
     "No unit": {
       "localizations": {
         "pt-BR": {
@@ -1311,12 +1701,32 @@
         }
       }
     },
+    "Nothing fits? Ask the AI": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nada serve? Peça à IA"
+          }
+        }
+      }
+    },
     "Nothing in stock yet": {
       "localizations": {
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Nada no estoque ainda"
+          }
+        }
+      }
+    },
+    "Nothing waiting for review.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nada esperando revisão."
           }
         }
       }
@@ -1337,6 +1747,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Na nota: %@"
+          }
+        }
+      }
+    },
+    "On the shopping list": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Na lista do mercado"
+          }
+        }
+      }
+    },
+    "Open a house to see what you can cook with its stock.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abra uma casa para ver o que dá para cozinhar com o estoque dela."
           }
         }
       }
@@ -1531,6 +1961,46 @@
         }
       }
     },
+    "Put %lld missing on the list": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Put %lld missing item on the list"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Put %lld missing on the list"
+                }
+              }
+            }
+          }
+        },
+        "pt-BR": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Pôr %lld que falta na lista"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Pôr %lld que faltam na lista"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "Put %lld on the list": {
       "localizations": {
         "en": {
@@ -1701,12 +2171,32 @@
         }
       }
     },
+    "Recipe admins": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Admins de receitas"
+          }
+        }
+      }
+    },
     "Recipes": {
       "localizations": {
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Receitas"
+          }
+        }
+      }
+    },
+    "Remove photo": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tirar foto"
           }
         }
       }
@@ -1781,12 +2271,32 @@
         }
       }
     },
+    "Saving sends the recipe to the admins: your house sees it now, everyone else once it's approved. Add photos from the recipe's page.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ao salvar, a receita vai para os admins: sua casa vê na hora, os outros depois que for aprovada. Adicione fotos na página da receita."
+          }
+        }
+      }
+    },
     "Search a product": {
       "localizations": {
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Buscar um produto"
+          }
+        }
+      }
+    },
+    "Search recipes": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buscar receitas"
           }
         }
       }
@@ -1841,6 +2351,66 @@
         }
       }
     },
+    "Serves": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Serve"
+          }
+        }
+      }
+    },
+    "Serves %lld": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Serves %lld"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Serves %lld"
+                }
+              }
+            }
+          }
+        },
+        "pt-BR": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Serve %lld pessoa"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Serve %lld pessoas"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Set on the server": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Definido no servidor"
+          }
+        }
+      }
+    },
     "Share": {
       "localizations": {
         "pt-BR": {
@@ -1857,6 +2427,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Lista do mercado"
+          }
+        }
+      }
+    },
+    "Show": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostrar"
           }
         }
       }
@@ -1897,6 +2477,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Fica fora do estoque"
+          }
+        }
+      }
+    },
+    "Steps": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modo de preparo"
           }
         }
       }
@@ -2021,6 +2611,66 @@
         }
       }
     },
+    "Title": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Título"
+          }
+        }
+      }
+    },
+    "To review": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para aprovar"
+          }
+        }
+      }
+    },
+    "To review (%lld)": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "To review (%lld)"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "To review (%lld)"
+                }
+              }
+            }
+          }
+        },
+        "pt-BR": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Para aprovar (%lld)"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Para aprovar (%lld)"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "To the list": {
       "localizations": {
         "pt-BR": {
@@ -2091,6 +2741,26 @@
         }
       }
     },
+    "Waiting for approval": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aguardando aprovação"
+          }
+        }
+      }
+    },
+    "Waiting for your review": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esperando sua revisão"
+          }
+        }
+      }
+    },
     "We sent a code to %@. Type it here.": {
       "localizations": {
         "pt-BR": {
@@ -2101,12 +2771,42 @@
         }
       }
     },
+    "What to do": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O que fazer"
+          }
+        }
+      }
+    },
+    "What to fix (the author sees it)": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O que corrigir (o autor vê)"
+          }
+        }
+      }
+    },
     "Whoever opens it asks to join, and you approve. It works for 7 days.": {
       "localizations": {
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Quem abrir pede para entrar, e você aprova. Vale por 7 dias."
+          }
+        }
+      }
+    },
+    "With what you have": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Com o que você tem"
           }
         }
       }
@@ -2131,12 +2831,32 @@
         }
       }
     },
+    "Write a recipe": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escrever receita"
+          }
+        }
+      }
+    },
     "Yes, put them in the stock": {
       "localizations": {
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Sim, pôr no estoque"
+          }
+        }
+      }
+    },
+    "You have everything": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Você tem tudo"
           }
         }
       }
@@ -2171,6 +2891,16 @@
         }
       }
     },
+    "Your house already sees it. Everyone else will once an admin approves it.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sua casa já vê. Os outros vão ver quando um admin aprovar."
+          }
+        }
+      }
+    },
     "already in stock": {
       "localizations": {
         "pt-BR": {
@@ -2197,6 +2927,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "caixas"
+          }
+        }
+      }
+    },
+    "by %@": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "por %@"
+          }
+        }
+      }
+    },
+    "by you": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "por você"
           }
         }
       }
@@ -2426,6 +3176,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "até %@"
+          }
+        }
+      }
+    },
+    "—": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "—"
           }
         }
       }

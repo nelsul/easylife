@@ -12,7 +12,19 @@ func (s *Server) handleForgetSession(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) handleMe(w http.ResponseWriter, r *http.Request) {
-	writeJSON(w, 200, person(currentUser(r)))
+	me := struct {
+		personJSON
+		RecipeAdmin bool `json:"recipe_admin"`
+	}{personJSON: person(currentUser(r))}
+	if s.Recipes != nil {
+		admin, err := s.Recipes.IsAdmin(r.Context(), currentUser(r))
+		if err != nil {
+			s.writeError(w, r, err)
+			return
+		}
+		me.RecipeAdmin = admin
+	}
+	writeJSON(w, 200, me)
 }
 
 func (s *Server) handleListHouses(w http.ResponseWriter, r *http.Request) {
