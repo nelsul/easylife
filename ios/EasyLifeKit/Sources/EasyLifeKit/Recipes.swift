@@ -124,8 +124,9 @@ extension API {
 	}
 
 	/// A recipe photo's bytes (the API answers with a short-lived link, which URLSession follows).
-	public static func recipePhoto(_ photoID: String, of id: String) async throws -> Data {
-		try await HTTP.send(HTTP.request(base, "GET", "recipes/\(id)/photos/\(photoID)"))
+	/// A recipe photo (WebP): the full picture, or the 400 px thumbnail for lists.
+	public static func recipePhoto(_ photoID: String, of id: String, thumb: Bool = false) async throws -> Data {
+		try await HTTP.send(HTTP.request(base, "GET", "recipes/\(id)/photos/\(photoID)").sized(thumb))
 	}
 
 	/// The recipes that fit the house's stock best first, each with what's in hand and missing.

@@ -156,7 +156,7 @@ func (s *Server) handleDeleteRecipePhoto(w http.ResponseWriter, r *http.Request)
 }
 
 func (s *Server) handleRecipePhoto(w http.ResponseWriter, r *http.Request) {
-	u, err := s.Recipes.PhotoURL(r.Context(), currentUser(r), chi.URLParam(r, "id"), chi.URLParam(r, "photoId"))
+	u, err := s.Recipes.PhotoURL(r.Context(), currentUser(r), chi.URLParam(r, "id"), chi.URLParam(r, "photoId"), r.URL.Query().Get("size") == "thumb")
 	if err != nil {
 		s.writeError(w, r, err)
 		return

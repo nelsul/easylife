@@ -157,6 +157,19 @@ type testServer struct {
 	sender   *fakeSender
 	cook     *fakeCook
 	status   *usecase.Status
+	db       *pgxpool.Pool
+}
+
+// fakeImages stands in for the WebP encoder (tested in adapter/imaging): each size is the photo
+// with the size it was asked for appended, so tests can tell them apart.
+type fakeImages struct{}
+
+func (fakeImages) Fit(photo []byte, sides ...int) ([]usecase.Picture, error) {
+	out := make([]usecase.Picture, len(sides))
+	for i, side := range sides {
+		out[i] = usecase.Picture{Data: append(append([]byte{}, photo...), fmt.Sprint(side)...), ContentType: "image/webp", Width: side, Height: side}
+	}
+	return out, nil
 }
 
 // fakeCook answers the recipe it holds, and keeps the idea it got.
@@ -284,12 +297,12 @@ func newTestServerWith(t *testing.T, handles ...string) *testServer {
 	photos := &fakePhotos{data: map[string][]byte{}}
 	stockRepo := &postgres.Stock{DB: db}
 	reader := &fakeReader{}
-	stock := &usecase.Stock{Houses: houses, Repo: stockRepo, Events: hub, Photos: photos, Reader: reader, Notify: notifier}
+	stock := &usecase.Stock{Houses: houses, Repo: stockRepo, Events: hub, Photos: photos, Images: fakeImages{}, Reader: reader, Notify: notifier}
 	nfce := &fakeNFCe{}
 	receipts := &usecase.Receipts{Houses: houses, Repo: &postgres.Receipts{DB: db}, Stock: stockRepo, Reader: reader, NFCe: nfce, Photos: photos, Events: hub}
 	cook := &fakeCook{}
-	recipes := &usecase.Recipes{Repo: &postgres.Recipes{DB: db}, Houses: houses, Stock: stockRepo, Photos: photos, AI: cook, ConfigAdmins: []string{"ana"}}
-	status := &usecase.Status{Repo: &postgres.Status{DB: db}, Accounts: accounts, Photos: photos, Recipes: recipes}
+	recipes := &usecase.Recipes{Repo: &postgres.Recipes{DB: db}, Houses: houses, Stock: stockRepo, Photos: photos, Images: fakeImages{}, AI: cook, ConfigAdmins: []string{"ana"}}
+	status := &usecase.Status{Repo: &postgres.Status{DB: db}, Accounts: accounts, Photos: photos, Images: fakeImages{}, Recipes: recipes}
 	s := &Server{
 		Status:    status,
 		Prices:    &usecase.Prices{Houses: houses, Stock: stockRepo, Repo: &postgres.Prices{DB: db}},
@@ -306,7 +319,7 @@ func newTestServerWith(t *testing.T, handles ...string) *testServer {
 	}
 	srv := httptest.NewServer(s.Handler())
 	t.Cleanup(srv.Close)
-	return &testServer{accounts: accounts, joining: joining, stock: stock, photos: photos, reader: reader, nfce: nfce, receipts: receipts, sender: sender, cook: cook, status: status, as: func(handle string) client {
+	return &testServer{accounts: accounts, joining: joining, stock: stock, photos: photos, reader: reader, nfce: nfce, receipts: receipts, sender: sender, cook: cook, status: status, db: db, as: func(handle string) client {
 		c := client{t: t, url: srv.URL}
 		if handle != "" {
 			c.token = "tok-" + handle

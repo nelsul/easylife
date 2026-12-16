@@ -165,6 +165,7 @@ final class AppModel: ObservableObject {
 	func signOut() async {
 		await Push.shared.forget()
 		await Accounts.logout()
+		PhotoCache.shared.clear()
 		me = nil
 		houses = []
 		members = []

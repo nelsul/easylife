@@ -173,7 +173,7 @@ func (s *Server) handleSetAudience(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) handleStatusPhoto(w http.ResponseWriter, r *http.Request) {
-	u, err := s.Status.PhotoURL(r.Context(), currentUser(r), chi.URLParam(r, "id"))
+	u, err := s.Status.PhotoURL(r.Context(), currentUser(r), chi.URLParam(r, "id"), r.URL.Query().Get("size") == "thumb")
 	if err != nil {
 		s.writeError(w, r, err)
 		return

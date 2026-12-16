@@ -121,8 +121,9 @@ extension API {
 		try await HTTP.send(HTTP.request(base, "PUT", "status/audience", body: HTTP.body(audience)))
 	}
 
-	public static func statusPhoto(_ id: String) async throws -> Data {
-		try await HTTP.send(HTTP.request(base, "GET", "status/\(id)/photo"))
+	/// A status photo (WebP): the full picture, or the 400 px thumbnail for circles.
+	public static func statusPhoto(_ id: String, thumb: Bool = false) async throws -> Data {
+		try await HTTP.send(HTTP.request(base, "GET", "status/\(id)/photo").sized(thumb))
 	}
 
 	public static func markStatusSeen(_ id: String) async throws {

@@ -112,11 +112,13 @@ In the code:
 | `api/internal/adapter/s3/` | Pictures in the R2 bucket (SeaweedFS locally) |
 | `api/internal/adapter/gemini/` | The AI provider: receipts (photo and NFC-e text), stock photos and recipes, with a JSON Schema for each answer |
 | `api/internal/adapter/sefaz/` | NFC-e pages from the listed SEFAZ hosts (AM, SP, PR) |
+| `api/internal/adapter/imaging/` | Photos for storage: fitted and encoded as WebP |
+| `api/internal/adapter/apns/` | Push notifications through APNs |
 
 Tests: the rules with in-memory fakes in `usecase/`; the HTTP API against a real Postgres in `httpapi/` (skipped without `TEST_DATABASE_URL`).
 
 - **Live changes** are Server-Sent Events from an in-memory hub (`httpapi/events.go`, the `usecase.Events` port): fine for the one API process in production. More processes would need a shared channel (Postgres `LISTEN`/`NOTIFY`).
-- **Item photos** go through the API (512 px JPEGs, at most 1 MiB) and are read through a members-only redirect to a short-lived link. They're kept when their item changes or goes.
+- **Photos** go through the API: the apps send JPEGs (iOS can't write WebP), and `adapter/imaging` stores them as **WebP** (pure Go, libwebp in WebAssembly, no cgo), without metadata. Item photos at 512 px; recipe and status photos at 1600 px plus a **400 px thumbnail** (`?size=thumb`). They're read through a redirect to a short-lived link, and the iOS app keeps them in a **disk cache** (`UI/PhotoCache.swift`), emptied on sign-out. Item photos are kept when their item changes or goes; those stored as JPEG before keep their `.jpg` key.
 
 The AI provider today is **Gemini**, behind ports such as a receipt reader, a stock photo reader and a recipe generator; Nelson may replace it. Only the adapter knows Gemini exists. The apps never call Gemini or hold its key: they send the photo to the API.
 

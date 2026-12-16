@@ -95,7 +95,7 @@ struct StatusCircle: View {
 		VStack(spacing: 6) {
 			Group {
 				if let postID {
-					StatusPhoto(postID: postID, fill: true)
+					StatusPhoto(postID: postID, fill: true, thumb: true)
 				} else {
 					Avatar(name: placeholder ?? name, size: 64)
 				}
@@ -117,7 +117,10 @@ struct StatusCircle: View {
 struct StatusPhoto: View {
 	let postID: String
 	var fill = false
+	/// The 400 px thumbnail, for circles.
+	var thumb = false
 	@State private var image: UIImage?
+	@State private var failed = false
 
 	var body: some View {
 		ZStack {
@@ -125,10 +128,17 @@ struct StatusPhoto: View {
 				if fill { Image(uiImage: image).resizable().scaledToFill() } else { Image(uiImage: image).resizable().scaledToFit() }
 			} else {
 				Theme.field
-				ProgressView()
+				if failed {
+					Image(systemName: "photo").foregroundColor(Theme.muted)
+				} else {
+					ProgressView()
+				}
 			}
 		}
 		.clipped()
-		.task(id: postID) { image = await PhotoCache.shared.statusImage(postID) }
+		.task(id: postID) {
+			image = await PhotoCache.shared.statusImage(postID, thumb: thumb)
+			failed = image == nil
+		}
 	}
 }

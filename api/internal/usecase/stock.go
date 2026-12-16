@@ -17,6 +17,8 @@ type Stock struct {
 	Repo   StockRepository
 	Events Events
 	Photos PhotoStore
+	// Images turns uploaded photos into what's stored.
+	Images ImageProcessor
 	// Reader finds items in photos; nil when no AI is set up.
 	Reader StockPhotoReader
 	// Notify tells the house about expiring items; nil tells nobody.
@@ -414,30 +416,38 @@ func (s *Stock) AddPhoto(ctx context.Context, userID, houseID string, jpeg []byt
 	if len(jpeg) == 0 || len(jpeg) > PhotoMax || len(jpeg) < 3 || jpeg[0] != 0xFF || jpeg[1] != 0xD8 || jpeg[2] != 0xFF {
 		return "", domain.ErrBadPhoto
 	}
+	pics, err := s.Images.Fit(jpeg, ItemPhotoSide)
+	if err != nil {
+		return "", err
+	}
 	id := newUUID()
-	if err := s.Photos.Put(ctx, photoKey(houseID, id), jpeg, "image/jpeg"); err != nil {
+	if err := s.Photos.Put(ctx, photoKey(houseID, id, ""), pics[0].Data, pics[0].ContentType); err != nil {
 		return "", err
 	}
 	return id, s.Repo.AddPhoto(ctx, houseID, id, userID)
 }
+
+// ItemPhotoSide is an item photo's longest side, in pixels: the apps show it at most 120 pt.
+const ItemPhotoSide = 512
 
 // PhotoURL is a short-lived link to one of the house's pictures.
 func (s *Stock) PhotoURL(ctx context.Context, userID, houseID, photoID string) (string, error) {
 	if _, err := s.member(ctx, userID, houseID); err != nil {
 		return "", err
 	}
-	in, err := s.Repo.PhotoInHouse(ctx, houseID, photoID)
+	suffix, found, err := s.Repo.PhotoKeySuffix(ctx, houseID, photoID)
 	if err != nil {
 		return "", err
 	}
-	if !in {
+	if !found {
 		return "", domain.ErrNotFound
 	}
-	return s.Photos.URL(ctx, photoKey(houseID, photoID))
+	return s.Photos.URL(ctx, photoKey(houseID, photoID, suffix))
 }
 
-func photoKey(houseID, photoID string) string {
-	return fmt.Sprintf("houses/%s/photos/%s.jpg", houseID, photoID)
+// photoKey is where an item photo is stored; suffix is ".jpg" for those stored before WebP.
+func photoKey(houseID, photoID, suffix string) string {
+	return fmt.Sprintf("houses/%s/photos/%s%s", houseID, photoID, suffix)
 }
 
 func newUUID() string {
