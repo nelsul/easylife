@@ -218,6 +218,7 @@ class AppModel(private val context: Context, private val scope: CoroutineScope) 
 	suspend fun signOut() {
 		Accounts.logout()
 		Photos.clear(context)
+		LiveShopping.end()
 		me = null
 		houses = emptyList()
 		members = emptyList()

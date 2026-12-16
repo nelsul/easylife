@@ -93,6 +93,7 @@ class HouseStore(val house: House, private val scope: CoroutineScope) {
 			if (e is CancellationException) throw e
 			error = e.messageToShow()
 		}
+		if (topic == "list" || topic == "all") LiveShopping.sync(house.name, list, started = false)
 	}
 
 	private suspend fun loadReceipts() = coroutineScope {
@@ -157,12 +158,16 @@ class HouseStore(val house: House, private val scope: CoroutineScope) {
 	/** Ticks an item at once on screen, then tells the API. */
 	suspend fun toggleCart(item: ListItem) {
 		list = list.map { if (it.id == item.id) it.copy(inCart = !it.inCart) else it }
+		if (!item.inCart) LiveShopping.sync(house.name, list, started = true)
 		run("list") { Api.setInCart(item.id, !item.inCart, houseId) }
 	}
 
 	suspend fun delete(item: ListItem) = run("list") { Api.deleteListItem(item.id, houseId) }
 
-	suspend fun finishShopping(toStock: Boolean) = run(if (toStock) "all" else "list") { Api.finishShopping(houseId, toStock) }
+	suspend fun finishShopping(toStock: Boolean): Boolean {
+		LiveShopping.end()
+		return run(if (toStock) "all" else "list") { Api.finishShopping(houseId, toStock) }
+	}
 
 	// Places and settings
 
