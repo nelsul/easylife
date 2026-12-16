@@ -136,6 +136,7 @@ Other API rules:
 - Fonts: **Nunito** and **Inter** are bundled (SIL OFL, licences next to them in `ios/EasyLife/Resources/Fonts/`).
 - Never log or print the session token; keep it in the Keychain.
 - Never edit signing or the team ID, and add or change capabilities only when Nelson asks.
+- **TestFlight**: "EasyLife by Nelsul" in App Store Connect, internal group "Amigos" (automatic distribution). How to upload a build: [ios/README.md](ios/README.md#testflight).
 
 ### Design
 
