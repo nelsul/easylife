@@ -3,6 +3,7 @@ package domain
 import (
 	"reflect"
 	"testing"
+	"time"
 )
 
 func TestMatch(t *testing.T) {
@@ -32,5 +33,18 @@ func TestRecipeClean(t *testing.T) {
 	}
 	if err := (&RecipeFields{Ingredients: []Ingredient{{Name: "x"}}, Steps: []string{"y"}}).Clean(); err != ErrRecipeTitle {
 		t.Fatalf("no title: %v", err)
+	}
+}
+
+func TestExpiringByBrazilsCalendar(t *testing.T) {
+	tomorrow := time.Date(2026, 12, 16, 0, 0, 0, 0, time.UTC)
+	item := StockItem{ExpiresOn: &tomorrow}
+	// 21:30 in São Paulo on the 15th is already the 16th in UTC: still a day to go.
+	evening := time.Date(2026, 12, 16, 0, 30, 0, 0, time.UTC)
+	if item.Expiring(evening, 0) || !item.Expiring(evening, 1) {
+		t.Fatal("expiring by UTC's date")
+	}
+	if item.Expiring(evening.Add(24*time.Hour), -1) || !item.Expiring(evening.Add(48*time.Hour), -1) {
+		t.Fatal("expired only once its day has passed")
 	}
 }

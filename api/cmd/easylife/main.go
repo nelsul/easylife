@@ -152,21 +152,25 @@ func run(log *slog.Logger) error {
 	stock := &postgres.Stock{DB: db}
 	receipts := &usecase.Receipts{Houses: houses, Repo: &postgres.Receipts{DB: db}, Stock: stock, Reader: reader,
 		NFCe: sefaz.New(), Photos: photos, Events: hub}
+	recipes := &usecase.Recipes{Repo: &postgres.Recipes{DB: db}, Houses: houses, Stock: stock, Photos: photos, AI: cook,
+		ConfigAdmins: cfg.RecipeAdmins}
+	status := &usecase.Status{Repo: &postgres.Status{DB: db}, Accounts: directory, Photos: photos, Recipes: recipes}
 	api := &httpapi.Server{
-		Sessions: &usecase.Sessions{Accounts: directory, Users: users},
-		Houses:   &usecase.Houses{Repo: houses},
-		Joining:  &usecase.Joining{Houses: houses, Joins: &postgres.Joins{DB: db}, Accounts: directory, Users: users, Notify: push},
-		Stock:    &usecase.Stock{Houses: houses, Repo: stock, Events: hub, Photos: photos, Reader: stockReader, Notify: push},
-		Receipts: receipts,
-		Push:     push,
-		Recipes: &usecase.Recipes{Repo: &postgres.Recipes{DB: db}, Houses: houses, Stock: stock, Photos: photos, AI: cook,
-			ConfigAdmins: cfg.RecipeAdmins},
+		Sessions:  &usecase.Sessions{Accounts: directory, Users: users},
+		Houses:    &usecase.Houses{Repo: houses},
+		Joining:   &usecase.Joining{Houses: houses, Joins: &postgres.Joins{DB: db}, Accounts: directory, Users: users, Notify: push},
+		Stock:     &usecase.Stock{Houses: houses, Repo: stock, Events: hub, Photos: photos, Reader: stockReader, Notify: push},
+		Receipts:  receipts,
+		Push:      push,
+		Recipes:   recipes,
+		Status:    status,
 		Hub:       hub,
 		PublicURL: cfg.PublicURL,
 		Log:       log,
 	}
 	go cleanDrafts(ctx, receipts, log)
 	go push.Run(ctx)
+	go cleanStatus(ctx, status, log)
 	go tellExpiring(ctx, api.Stock, log)
 	srv := &http.Server{Addr: cfg.Addr, Handler: api.Handler(), ReadHeaderTimeout: 10 * time.Second}
 	go func() {
@@ -201,11 +205,7 @@ func cleanDrafts(ctx context.Context, receipts *usecase.Receipts, log *slog.Logg
 // tellExpiring tells each house, once a day from 9:00 in Brazil (São Paulo's clock), about the
 // items that started expiring. Each item is told once per date, so a restart doesn't repeat it.
 func tellExpiring(ctx context.Context, stock *usecase.Stock, log *slog.Logger) {
-	brazil, err := time.LoadLocation("America/Sao_Paulo")
-	if err != nil {
-		log.Error("expiring notices off", "err", err)
-		return
-	}
+	brazil := domain.Brazil
 	tick := time.NewTicker(15 * time.Minute)
 	defer tick.Stop()
 	lastDay := ""
@@ -217,6 +217,22 @@ func tellExpiring(ctx context.Context, stock *usecase.Stock, log *slog.Logger) {
 			} else {
 				lastDay = day
 			}
+		}
+		select {
+		case <-ctx.Done():
+			return
+		case <-tick.C:
+		}
+	}
+}
+
+// cleanStatus deletes for good, every ten minutes, the food status posts past their 24 hours.
+func cleanStatus(ctx context.Context, status *usecase.Status, log *slog.Logger) {
+	tick := time.NewTicker(10 * time.Minute)
+	defer tick.Stop()
+	for {
+		if err := status.CleanExpired(ctx); err != nil && ctx.Err() == nil {
+			log.Error("clean food status", "err", err)
 		}
 		select {
 		case <-ctx.Done():

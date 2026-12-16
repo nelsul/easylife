@@ -6,6 +6,7 @@ struct HomeView: View {
 	@Binding var tab: Tab
 	@EnvironmentObject private var model: AppModel
 	@State private var creating = false
+	@StateObject private var status = StatusModel()
 
 	var body: some View {
 		ScrollView {
@@ -14,6 +15,7 @@ struct HomeView: View {
 				Text("Hi, \(model.me?.firstName ?? "")")
 					.font(Type.display(32))
 					.foregroundColor(Theme.text)
+				StatusStrip(status: status, me: model.me)
 				ForEach(model.invites) { invite in
 					InviteCard(invite: invite)
 				}
@@ -36,7 +38,11 @@ struct HomeView: View {
 		}
 		.tabBarClearance()
 		.background(Theme.bg.ignoresSafeArea())
-		.refreshable { await model.load() }
+		.refreshable {
+			await model.load()
+			await status.load()
+		}
+		.task { await status.load() }
 		.sheet(isPresented: $creating) { NewHouseView() }
 		.sheet(item: $model.peopleOf) { PeopleView(house: $0) }
 	}

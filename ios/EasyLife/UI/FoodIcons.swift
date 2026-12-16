@@ -202,6 +202,13 @@ final class PhotoCache {
 
 	func put(_ image: UIImage, for id: String) { images[id] = image }
 
+	func statusImage(_ id: String) async -> UIImage? {
+		if let hit = images[id] { return hit }
+		guard let data = try? await API.statusPhoto(id), let image = UIImage(data: data) else { return nil }
+		images[id] = image
+		return image
+	}
+
 	func recipeImage(_ id: String, of recipeID: String) async -> UIImage? {
 		if let hit = images[id] { return hit }
 		guard let data = try? await API.recipePhoto(id, of: recipeID), let image = UIImage(data: data) else { return nil }

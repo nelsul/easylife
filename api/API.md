@@ -42,6 +42,12 @@ Apps on people's phones run older versions: **add fields, never rename or remove
 | `admin_only` | 403 | Only recipe admins can do this |
 | `empty_stock` | 422 | The AI needs something in the house's stock |
 | `recipe_ai_unavailable` | 503 | The AI couldn't write a recipe now |
+| `caption` | 400 | A status caption has at most 150 characters |
+| `bad_audience` | 400 | The audience's mode is `all`, `except` or `only` |
+| `no_audience` | 422 | Nobody would see the status |
+| `bad_reaction` | 400 | Not one of the reactions offered |
+| `reply` | 400 | A reply has 1 to 300 characters |
+| `own_status` | 409 | People don't view, react to or reply to their own status |
 | `bad_request` | 400 | The body isn't valid JSON |
 | `server` | 500 | Something failed on the server |
 
@@ -376,3 +382,36 @@ Admins only. `decline` takes `{"note": "..."}` (at most 300 characters), which t
 
 #### `POST /recipes/admins` · `DELETE /recipes/admins/{userId}`
 `POST {"handle": "@ana"}` names someone who has signed in to EasyLife (`201` with the Person, or `not_found`). `DELETE` takes the role away (`204`; `not_found` for a configured admin). Admins only.
+
+## Food status
+
+Photos of food friends see for 24 hours, then deleted for good with their views, reactions and replies. Friends are the account service's. Who sees a person's posts is their saved **audience**: all friends (until they choose), all except some, or only some (by account id); a post can have its own.
+
+### Shapes
+
+**StatusPost**: `{"id", "author": Person, "caption", "recipe": {"id", "title"}|null, "created_at", "expires_at", "seen": bool, "reaction": emoji|"", "view_count": int}`. `recipe` shows only when the person asking may see the recipe; `seen` and `reaction` are theirs; `view_count` comes only on their own posts.
+
+**Audience**: `{"mode": "all"|"except"|"only", "people": [account id]}`.
+
+### Endpoints
+
+#### `GET /status`
+`{"mine": [StatusPost], "friends": [{"person": Person, "posts": [StatusPost], "unseen": int, "latest": time}]}`: the caller's live posts and the ones shared with them, oldest first within a person; friends with something unseen first, then the newest.
+
+#### `POST /status`
+`multipart/form-data`: `photo` (a JPEG, at most 4 MiB; the app sends ~1600 px), and optional `caption`, `recipe_id` (a recipe the caller may see) and `audience` (Audience JSON, for this post only). `201` with the StatusPost; `no_audience` when nobody would see it.
+
+#### `GET /status/audience` · `PUT /status/audience`
+`GET` answers the saved Audience plus `"friends": [{"account_id", "name", "handle", "avatar_url"}]`. `PUT` takes an Audience (`204`).
+
+#### `GET /status/{id}/photo`
+Redirects (`302`) to a short-lived link, for the author and the post's viewers while it lives.
+
+#### `POST /status/{id}/seen` · `PUT /status/{id}/reaction` · `POST /status/{id}/replies`
+A viewer saw the post; reacts with `{"emoji"}` (one of 😋 ❤️ 🔥 👏 😂 😮; `""` takes it back); replies with `{"text"}` (`201` with `{"id", "person", "text", "at"}`). Only the author sees reactions and replies. Not on one's own posts (`own_status`).
+
+#### `GET /status/{id}/activity`
+The author only: `{"views": [{"person", "at", "reaction"}], "replies": [{"id", "person", "text", "at"}]}`.
+
+#### `DELETE /status/{id}`
+The author takes the post down at once. `204`.

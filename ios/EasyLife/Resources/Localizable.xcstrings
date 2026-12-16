@@ -71,6 +71,46 @@
         }
       }
     },
+    "%lld characters left": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld character left"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld characters left"
+                }
+              }
+            }
+          }
+        },
+        "pt-BR": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Falta %lld letra"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Faltam %lld letras"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld days before": {
       "localizations": {
         "en": {
@@ -471,6 +511,16 @@
         }
       }
     },
+    "Activity": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atividade"
+          }
+        }
+      }
+    },
     "Add": {
       "localizations": {
         "pt-BR": {
@@ -651,6 +701,76 @@
         }
       }
     },
+    "All except %lld": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "All except %lld"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "All except %lld"
+                }
+              }
+            }
+          }
+        },
+        "pt-BR": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Todos menos %lld"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Todos menos %lld"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "All friends": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todos os amigos"
+          }
+        }
+      }
+    },
+    "All my friends": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todos os meus amigos"
+          }
+        }
+      }
+    },
+    "All my friends except…": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todos os meus amigos, menos…"
+          }
+        }
+      }
+    },
     "Amount": {
       "localizations": {
         "pt-BR": {
@@ -771,12 +891,32 @@
         }
       }
     },
+    "Caption (optional)": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Legenda (opcional)"
+          }
+        }
+      }
+    },
     "Category": {
       "localizations": {
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Categoria"
+          }
+        }
+      }
+    },
+    "Change": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trocar"
           }
         }
       }
@@ -1171,6 +1311,26 @@
         }
       }
     },
+    "Food status": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Status de comida"
+          }
+        }
+      }
+    },
+    "For 24 hours, then it's deleted.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Por 24 horas; depois é apagado."
+          }
+        }
+      }
+    },
     "Freezer": {
       "localizations": {
         "pt-BR": {
@@ -1237,6 +1397,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Oi, %@"
+          }
+        }
+      }
+    },
+    "Hide from": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esconder de"
           }
         }
       }
@@ -1461,6 +1631,16 @@
         }
       }
     },
+    "Made it from a recipe in the app? Friends can open it.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fez com uma receita do app? Os amigos podem abri-la."
+          }
+        }
+      }
+    },
     "Make a recipe": {
       "localizations": {
         "pt-BR": {
@@ -1641,6 +1821,26 @@
         }
       }
     },
+    "New status": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Novo status"
+          }
+        }
+      }
+    },
+    "No friends yet. Add them in your account.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ainda sem amigos. Adicione na sua conta."
+          }
+        }
+      }
+    },
     "No recipe fits the stock yet. Write one, or ask the AI below.": {
       "localizations": {
         "pt-BR": {
@@ -1687,6 +1887,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Não, só tirar da lista"
+          }
+        }
+      }
+    },
+    "Nobody has seen it yet.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ninguém viu ainda."
+          }
+        }
+      }
+    },
+    "None": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nenhuma"
           }
         }
       }
@@ -1757,6 +1977,56 @@
           "stringUnit": {
             "state": "translated",
             "value": "Na lista do mercado"
+          }
+        }
+      }
+    },
+    "Only %lld": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Only %lld"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Only %lld"
+                }
+              }
+            }
+          }
+        },
+        "pt-BR": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Só %lld"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Só %lld"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Only…": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Só…"
           }
         }
       }
@@ -1887,6 +2157,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Locais e avisos"
+          }
+        }
+      }
+    },
+    "Post": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Postar"
           }
         }
       }
@@ -2171,6 +2451,16 @@
         }
       }
     },
+    "Recipe": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Receita"
+          }
+        }
+      }
+    },
     "Recipe admins": {
       "localizations": {
         "pt-BR": {
@@ -2217,6 +2507,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Renomear local"
+          }
+        }
+      }
+    },
+    "Replies": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Respostas"
+          }
+        }
+      }
+    },
+    "Reply sent": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resposta enviada"
+          }
+        }
+      }
+    },
+    "Reply…": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Responder…"
           }
         }
       }
@@ -2341,6 +2661,56 @@
         }
       }
     },
+    "Seen by %lld": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Seen by %lld"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Seen by %lld"
+                }
+              }
+            }
+          }
+        },
+        "pt-BR": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Visto por %lld"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Visto por %lld"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Send": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enviar"
+          }
+        }
+      }
+    },
     "Send code": {
       "localizations": {
         "pt-BR": {
@@ -2421,6 +2791,16 @@
         }
       }
     },
+    "Share what you cooked or ate today. Your friends see it for 24 hours.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compartilhe o que você cozinhou ou comeu hoje. Seus amigos veem por 24 horas."
+          }
+        }
+      }
+    },
     "Shopping list": {
       "localizations": {
         "pt-BR": {
@@ -2437,6 +2817,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mostrar"
+          }
+        }
+      }
+    },
+    "Show to": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostrar para"
           }
         }
       }
@@ -2537,6 +2927,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tirar do carrinho"
+          }
+        }
+      }
+    },
+    "Take this status down?": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tirar este status do ar?"
           }
         }
       }
@@ -2741,6 +3141,16 @@
         }
       }
     },
+    "Use for my next posts too": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usar nos próximos posts também"
+          }
+        }
+      }
+    },
     "Waiting for approval": {
       "localizations": {
         "pt-BR": {
@@ -2787,6 +3197,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "O que corrigir (o autor vê)"
+          }
+        }
+      }
+    },
+    "Who sees it": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quem vê"
           }
         }
       }
@@ -2847,6 +3267,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sim, pôr no estoque"
+          }
+        }
+      }
+    },
+    "You": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Você"
           }
         }
       }
