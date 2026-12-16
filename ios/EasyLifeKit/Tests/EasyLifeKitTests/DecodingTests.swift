@@ -138,3 +138,17 @@ import Testing
 	let obj = try JSONSerialization.jsonObject(with: HTTP.body(f)) as! [String: Any]
 	#expect(obj["title"] as? String == "Omelete" && (obj["ingredients"] as? [[String: Any]])?.first?["name"] as? String == "Ovos")
 }
+
+@Test func decodesTheStatusFeed() throws {
+	let json = Data("""
+	{"mine": [{"id": "p1", "author": {"id": "u1", "name": "Ana", "handle": "ana", "avatar_url": ""}, "caption": "Bolo",
+	  "recipe": {"id": "r1", "title": "Bolo de cenoura"}, "created_at": "2026-12-15T20:00:00Z", "expires_at": "2026-12-16T20:00:00Z",
+	  "seen": false, "reaction": "", "view_count": 2}],
+	 "friends": [{"person": {"id": "u2", "name": "Bruno", "handle": "bruno", "avatar_url": ""}, "unseen": 1, "latest": "2026-12-15T21:00:00Z",
+	  "posts": [{"id": "p2", "author": {"id": "u2", "name": "Bruno", "handle": "bruno", "avatar_url": ""}, "caption": "", "recipe": null,
+	  "created_at": "2026-12-15T21:00:00Z", "expires_at": "2026-12-16T21:00:00Z", "seen": false, "reaction": ""}]}]}
+	""".utf8)
+	let feed = try HTTP.decode(StatusFeed.self, from: json)
+	#expect(feed.mine.first?.viewCount == 2 && feed.mine.first?.recipe?.title == "Bolo de cenoura")
+	#expect(feed.friends.first?.unseen == 1 && feed.friends.first?.posts.first?.viewCount == nil)
+}

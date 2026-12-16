@@ -156,6 +156,7 @@ type testServer struct {
 	receipts *usecase.Receipts
 	sender   *fakeSender
 	cook     *fakeCook
+	status   *usecase.Status
 }
 
 // fakeCook answers the recipe it holds, and keeps the idea it got.
@@ -288,7 +289,9 @@ func newTestServerWith(t *testing.T, handles ...string) *testServer {
 	receipts := &usecase.Receipts{Houses: houses, Repo: &postgres.Receipts{DB: db}, Stock: stockRepo, Reader: reader, NFCe: nfce, Photos: photos, Events: hub}
 	cook := &fakeCook{}
 	recipes := &usecase.Recipes{Repo: &postgres.Recipes{DB: db}, Houses: houses, Stock: stockRepo, Photos: photos, AI: cook, ConfigAdmins: []string{"ana"}}
+	status := &usecase.Status{Repo: &postgres.Status{DB: db}, Accounts: accounts, Photos: photos, Recipes: recipes}
 	s := &Server{
+		Status:    status,
 		Recipes:   recipes,
 		Receipts:  receipts,
 		Push:      push,
@@ -302,7 +305,7 @@ func newTestServerWith(t *testing.T, handles ...string) *testServer {
 	}
 	srv := httptest.NewServer(s.Handler())
 	t.Cleanup(srv.Close)
-	return &testServer{accounts: accounts, joining: joining, stock: stock, photos: photos, reader: reader, nfce: nfce, receipts: receipts, sender: sender, cook: cook, as: func(handle string) client {
+	return &testServer{accounts: accounts, joining: joining, stock: stock, photos: photos, reader: reader, nfce: nfce, receipts: receipts, sender: sender, cook: cook, status: status, as: func(handle string) client {
 		c := client{t: t, url: srv.URL}
 		if handle != "" {
 			c.token = "tok-" + handle

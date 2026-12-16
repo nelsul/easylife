@@ -8,6 +8,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/nelsul/easylife/api/internal/domain"
 )
 
 type stockOut struct {
@@ -95,7 +97,7 @@ func TestStock(t *testing.T) {
 	ts := newTestServerWith(t, "ana", "bruno", "carla")
 	base := newHouse(t, ts)
 	ana, bruno, carla := ts.as("ana"), ts.as("bruno"), ts.as("carla")
-	today := time.Now()
+	today := domain.DateOf(time.Now())
 	in := func(days int) *string { return s(today.AddDate(0, 0, days).Format(time.DateOnly)) }
 
 	var milk stockJSON

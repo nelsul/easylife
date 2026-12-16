@@ -46,7 +46,7 @@ func TestItemFieldsClean(t *testing.T) {
 }
 
 func TestLowAndExpiring(t *testing.T) {
-	today := time.Date(2026, 12, 15, 0, 0, 0, 0, time.UTC)
+	today := time.Date(2026, 12, 15, 12, 0, 0, 0, time.UTC) // 9:00 in São Paulo
 	in := func(days int) *time.Time { d := today.AddDate(0, 0, days); return &d }
 
 	if (StockItem{ItemFields: ItemFields{Quantity: ptr(1)}, MinQuantity: ptr(2)}).Low() != true {

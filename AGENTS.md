@@ -6,7 +6,7 @@ Guide for AI coding agents working in this repo.
 
 **EasyLife** helps a household with its groceries: what is still in the fridge and pantry, what to buy at the market, how much each thing cost at each market, what to cook with what's at home, and photos of the food people made and ate, shared with friends like a WhatsApp status. The owner is Nelson.
 
-Status: built so far, in the API and the iOS app: sign-in through the account service, houses and their members (invites and links), the stock and the shopping list (live between the house's people), places, food icons and item photos, receipts and prices, stock from a photo, push notifications and recipes. The design is on a claude.ai canvas; its page with the mix of proposals A and B is the **approved** look. The app icon is chosen (below).
+Status: built so far, in the API and the iOS app: sign-in through the account service, houses and their members (invites and links), the stock and the shopping list (live between the house's people), places, food icons and item photos, receipts and prices, stock from a photo, push notifications, recipes and the food status. The design is on a claude.ai canvas; its page with the mix of proposals A and B is the **approved** look. The app icon is chosen (below).
 
 | Part | What | Stack |
 |---|---|---|
@@ -44,6 +44,10 @@ Status: built so far, in the API and the iOS app: sign-in through the account se
   - **Suggestions** rank recipes by how many of their ingredients the house has, say what's missing, and offer to put the missing ones on the shopping list.
   - Up to **10 photos** per recipe.
 - **Food status.** Photos of food people made or ate, visible to friends for **24 hours**, like a WhatsApp status. Each person has a saved list of friends who can see their posts, and can change who sees a single post.
+  - Until the person changes it, **all their friends** see their posts; the saved choice is all friends, all except some, or only some (new friends are in for "all" and "all except").
+  - A post has the photo, an optional **caption** (up to 150 characters) and an optional **link to a recipe**.
+  - Friends can **react with an emoji** and **reply with text**; only the author sees reactions and replies. The author sees **who viewed** each post.
+  - After 24 hours the post, its photo, views, reactions and replies are **deleted for good**.
 
 ## Rules
 

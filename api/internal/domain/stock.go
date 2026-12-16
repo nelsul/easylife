@@ -80,9 +80,29 @@ func (s StockItem) Low() bool {
 	return s.MarkedLow || (s.MinQuantity != nil && s.Quantity != nil && *s.Quantity < *s.MinQuantity)
 }
 
-// Expiring tells whether the item expires within days of today (or already did).
-func (s StockItem) Expiring(today time.Time, days int) bool {
-	return s.ExpiresOn != nil && !s.ExpiresOn.After(today.AddDate(0, 0, days))
+// Expiring tells whether the item expires within days of now's date in Brazil (or already did).
+// Dates are compared as calendar days: an item expiring tomorrow isn't expiring today in the
+// evening, when it's already tomorrow in UTC.
+func (s StockItem) Expiring(now time.Time, days int) bool {
+	if s.ExpiresOn == nil {
+		return false
+	}
+	y, m, d := s.ExpiresOn.Date()
+	return !time.Date(y, m, d, 0, 0, 0, 0, time.UTC).After(DateOf(now).AddDate(0, 0, days))
+}
+
+// Brazil is the clock days follow: the houses are in Brazil, on São Paulo's time.
+var Brazil = func() *time.Location {
+	if loc, err := time.LoadLocation("America/Sao_Paulo"); err == nil {
+		return loc
+	}
+	return time.FixedZone("-03", -3*60*60)
+}()
+
+// DateOf is t's calendar day in Brazil, at midnight UTC (how dates come from the database).
+func DateOf(t time.Time) time.Time {
+	y, m, d := t.In(Brazil).Date()
+	return time.Date(y, m, d, 0, 0, 0, 0, time.UTC)
 }
 
 // ListItem is something to buy.
