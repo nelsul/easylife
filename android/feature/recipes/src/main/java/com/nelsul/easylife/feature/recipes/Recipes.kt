@@ -169,25 +169,12 @@ fun RecipesView(store: HouseStore?) {
 	Column(Modifier.fillMaxSize().background(Theme.bg).statusBarsPadding()) {
 		Row(Modifier.fillMaxWidth().heightIn(min = 44.dp).padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
 			if (model.isAdmin) {
-				Row(
-					Modifier
-						.heightIn(min = 44.dp)
-						.pressable {
-							nav.present(Presentation.Push) {
-								ReloadOnClose(::reload)
-								RecipeQueueView(store) { reload() }
-							}
-						}
-						.padding(horizontal = 8.dp),
-					verticalAlignment = Alignment.CenterVertically,
-				) {
-					Icon(RecipeIcons.seal, contentDescription = null, tint = Theme.accent, modifier = Modifier.size(22.dp))
-					Spacer(Modifier.width(6.dp))
-					Text(
-						if (model.waiting > 0) t("To review (%lld)", model.waiting) else t("To review"),
-						style = Type.text(17),
-						color = Theme.accent,
-					)
+				// iOS 26 shows the toolbar's "To review" label as its icon alone, on a round button.
+				IconAction(RecipeIcons.seal, if (model.waiting > 0) t("To review (%lld)", model.waiting) else t("To review")) {
+					nav.present(Presentation.Push) {
+						ReloadOnClose(::reload)
+						RecipeQueueView(store) { reload() }
+					}
 				}
 			}
 			Spacer(Modifier.weight(1f))
@@ -243,7 +230,7 @@ fun RecipesView(store: HouseStore?) {
 							item { ListNote(t("No recipe fits the stock yet. Write one, or ask the AI below.")) }
 						else -> {
 							val list = model.suggestions
-							if (list.isNotEmpty()) item { SectionHeader(t("Best fits first")) }
+							if (list.isNotEmpty()) item { SectionHeader(t("Best fits first"), large = true) }
 							itemsIndexed(list, key = { _, s -> "fit-" + s.id }) { i, s ->
 								val detail = if (s.missing.isEmpty()) t("You have everything") else t("Missing: %@", s.missing.joinToString(", "))
 								GroupRow(first = i == 0, last = i == list.lastIndex, dividerStart = 84.dp, onClick = { open(s.recipe.id, s.missing) }) {

@@ -210,7 +210,7 @@ internal fun RecipeAdminsView(back: String) {
 					}
 				}
 			}
-			SectionHeader(t("Name an admin"))
+			SectionHeader(t("Name an admin"), large = true)
 			FormGroup {
 				Row(
 					Modifier.fillMaxWidth().heightIn(min = 44.dp).padding(start = 16.dp, end = 8.dp),

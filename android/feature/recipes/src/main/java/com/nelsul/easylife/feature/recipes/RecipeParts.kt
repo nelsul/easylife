@@ -141,7 +141,10 @@ internal fun IconAction(icon: ImageVector, label: String, onClick: () -> Unit) {
 		Modifier.size(44.dp).pressable(onClick = onClick).semantics { contentDescription = label },
 		contentAlignment = Alignment.Center,
 	) {
-		Icon(icon, contentDescription = null, tint = Theme.accent, modifier = Modifier.size(24.dp))
+		// iOS 26's toolbar button: the icon on a round glass button.
+		Box(Modifier.size(36.dp).background(Theme.card, CircleShape), contentAlignment = Alignment.Center) {
+			Icon(icon, contentDescription = null, tint = Theme.accent, modifier = Modifier.size(20.dp))
+		}
 	}
 }
 
@@ -164,14 +167,17 @@ internal fun MenuItem(text: String, icon: ImageVector, destructive: Boolean = fa
 	)
 }
 
-/** A grouped list's section header (iOS insetGrouped: small, muted, upper case). */
+/**
+ * A grouped section's header: small and muted in a `Form`, [large] and semibold in a `List` (how
+ * iOS 26 draws a plain `Text` header in each).
+ */
 @Composable
-internal fun SectionHeader(text: String) {
+internal fun SectionHeader(text: String, large: Boolean = false) {
 	Text(
-		text.uppercase(),
-		style = Type.text(13),
+		text,
+		style = if (large) Type.text(17, FontWeight.SemiBold) else Type.text(13),
 		color = Theme.muted,
-		modifier = Modifier.fillMaxWidth().padding(start = 32.dp, end = 32.dp, top = 18.dp, bottom = 7.dp),
+		modifier = Modifier.fillMaxWidth().padding(start = 32.dp, end = 32.dp, top = 18.dp, bottom = if (large) 8.dp else 7.dp),
 	)
 }
 
