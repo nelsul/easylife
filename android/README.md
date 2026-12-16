@@ -260,4 +260,37 @@ rendered to PNGs by `android/scripts/sync-icons.sh` (macOS); to add an icon, dra
 
 - **Push notifications**: the API sends through APNs only; Android would need Firebase (FCM) keys.
   `AppModel.peopleOf`/`recipeRequest`/`tabRequest` are there for when it does.
-- **Widgets, Live Activity, Siri, on-device suggestions**: later (Glance is in the version catalog).
+- **On-device suggestions** (iOS's Foundation Models): no Android equivalent yet.
+
+## Widgets, shortcuts and notifications
+
+The Android side of AGENTS.md's "Newer iOS features", all in `:app`:
+
+- **Widgets** (`widgets/Widgets.kt`, Jetpack Glance), 1:1 with `ios/EasyLifeWidgets`: the shopping list
+  (small, medium, large), items about to expire (small, medium) and the month's spending, light and
+  dark; a tap opens `easylife://open/list|stock|home`. They never call the API or hold the session: the
+  app writes a snapshot (`widgets/WidgetSnapshot.kt`, `files/widget-snapshot.json`) whenever the open
+  house's stock, list or spending change, and asks them to redraw (also every 6 hours and at the daily
+  notice, for "Today" and "Tomorrow"). Signing out clears it. Their words come from `t()` (the widgets'
+  catalog, `ios/EasyLifeWidgets/Localizable.xcstrings`, is read by `sync-strings.py` too); only the
+  widget picker's names are in `res/values*/strings.xml` (the system reads them, in the phone's language).
+  They use the system font (widgets can't use Nunito and Inter).
+- **Launcher shortcuts** (`Shortcuts.kt`, the Siri phrases' counterpart): "Add to the list" (the list
+  with the new item's editor: `easylife://open/list?add=1`), "Shopping list" and "Stock". They're
+  dynamic shortcuts, published by the app, so their labels follow the app's language.
+- **The shopping trip** (`notify/LiveShopping.kt`, iOS's Live Activity): an ongoing, silent notification
+  (channel "shopping") from the first item put in the cart on this phone until the trip is finished or
+  the list empties: what's left to buy, what's in the cart, the next items. A tap opens the list.
+- **The daily expiring notice** (`notify/ExpiringWorker.kt`): Android has no push, so WorkManager runs
+  a job every day from 9:00 local time that loads the open house's stock with the stored session and
+  tells, once per item (and again if its date changes, like the server), what started expiring within
+  the house's warning days, in the words of the push (`push.expiring.*`), on the channel "expiring". A
+  tap opens the stock.
+- The open house tells the app through `HouseStore.onChange` (`SystemSync.kt`); the shell
+  (`SystemHooks`, called from `Root.kt`) asks once after sign-in to post notifications (Android 13+,
+  like iOS asks for push), schedules the notice, and clears all of it on sign-out.
+
+Try them on a phone or emulator: add a widget from the launcher; long-press the app icon for the
+shortcuts; tick an item on the list for the trip's notification; run the notice now with
+`adb shell cmd jobscheduler run -f com.nelsul.easylife.debug <job id>` (`adb shell dumpsys jobscheduler`
+lists it), or wait for 9:00.

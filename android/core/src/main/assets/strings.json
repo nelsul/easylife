@@ -18,6 +18,10 @@
    "one": "%d dia antes",
    "other": "%d dias antes"
   },
+  "%lld in the cart": {
+   "one": "%d no carrinho",
+   "other": "%d no carrinho"
+  },
   "%lld items": {
    "one": "%d item",
    "other": "%d itens"
@@ -59,6 +63,10 @@
      "other": "%2$d mercados"
     }
    }
+  },
+  "%lld to buy": {
+   "one": "%d para comprar",
+   "other": "%d para comprar"
   },
   "%lld.": "%d.",
   "(optional)": "(opcional)",
@@ -157,10 +165,12 @@
   "Estimated": "Estimativa",
   "Every purchase": "Todas as compras",
   "Everything at one market": "Tudo num mercado só",
+  "Everything's in the cart": "Tudo no carrinho",
   "Exact data from SEFAZ: Amazonas, São Paulo and Paraná.": "Dados exatos da SEFAZ: Amazonas, São Paulo e Paraná.",
   "Expired": "Vencido",
   "Expires on": "Vence em",
   "Expiring": "Vencendo",
+  "Expiring soon": "Vencendo",
   "Expiry date": "Validade",
   "Expiry warning": "Aviso de validade",
   "Finish shopping": "Finalizar compra",
@@ -177,6 +187,10 @@
   "Home": "Início",
   "House name": "Nome da casa",
   "Hygiene": "Higiene",
+  "In %lld days": {
+   "one": "Em %d dia",
+   "other": "Em %d dias"
+  },
   "In the cart": "No carrinho",
   "In the freezer: %@.": "No freezer: %s.",
   "In the fridge: %@.": "Na geladeira: %s.",
@@ -234,8 +248,10 @@
   "Nobody has seen it yet.": "Ninguém viu ainda.",
   "None": "Nenhuma",
   "Not low": "Não está acabando",
+  "Nothing expiring": "Nada vencendo",
   "Nothing fits? Ask the AI": "Nada serve? Peça à IA",
   "Nothing in stock yet": "Nada no estoque ainda",
+  "Nothing to buy": "Nada para comprar",
   "Nothing waiting for review.": "Nada esperando revisão.",
   "Notifications follow the iPhone's language.": "As notificações seguem o idioma do iPhone.",
   "Notifications follow the phone's language.": "As notificações seguem o idioma do celular.",
@@ -248,6 +264,7 @@
   },
   "Only…": "Só…",
   "Open EasyLife and sign in first.": "Abra o EasyLife e entre na sua conta primeiro.",
+  "Open EasyLife to see your house here.": "Abra o EasyLife para ver sua casa aqui.",
   "Open a house to see what you can cook with its stock.": "Abra uma casa para ver o que dá para cozinhar com o estoque dela.",
   "Open house": "Abrir a casa",
   "Open settings": "Abrir configurações",
@@ -333,6 +350,7 @@
   "Settings": "Ajustes",
   "Share": "Compartilhar",
   "Share what you cooked or ate today. Your friends see it for 24 hours.": "Compartilhe o que você cozinhou ou comeu hoje. Seus amigos veem por 24 horas.",
+  "Shopping at %@": "Compras · %s",
   "Shopping list": "Lista do mercado",
   "Show": "Mostrar",
   "Show to": "Mostrar para",
@@ -341,6 +359,7 @@
   "Sign out of EasyLife?": "Sair do EasyLife?",
   "Something went wrong (%lld).": "Algo deu errado (%d).",
   "Spent in %@": "Gasto em %s",
+  "Spent this month": "Gasto do mês",
   "Stays out of the stock": "Fica fora do estoque",
   "Steps": "Modo de preparo",
   "Stock": "Estoque",
@@ -361,6 +380,7 @@
   "There's nothing in the freezer, as far as EasyLife knows.": "Não tem nada no freezer, pelo que o EasyLife sabe.",
   "There's nothing in the fridge, as far as EasyLife knows.": "Não tem nada na geladeira, pelo que o EasyLife sabe.",
   "There's nothing in the pantry, as far as EasyLife knows.": "Não tem nada na despensa, pelo que o EasyLife sabe.",
+  "This month's spending": "Gasto do mês",
   "This takes a few seconds.": "Isso leva alguns segundos.",
   "Ticked items go into the stock and leave the shopping list. All of them count for prices.": "Os itens marcados vão para o estoque e saem da lista. Todos contam para os preços.",
   "Title": "Título",
@@ -371,6 +391,8 @@
    "other": "Para aprovar (%d)"
   },
   "To the list": "Para a lista",
+  "Today": "Hoje",
+  "Tomorrow": "Amanhã",
   "Total": "Total",
   "Type one emoji.": "Digite um emoji.",
   "Unexpected answer from the server. Update the app.": "Resposta inesperada do servidor. Atualize o app.",
@@ -383,11 +405,14 @@
   "Waiting for your review": "Esperando sua revisão",
   "We sent a code to %@. Type it here.": "Enviamos um código para %s. Digite aqui.",
   "What should I add?": "O que devo adicionar?",
+  "What the house spent at the market this month.": "Quanto a casa gastou no mercado este mês.",
   "What to do": "O que fazer",
   "What to fix (the author sees it)": "O que corrigir (o autor vê)",
+  "What to use before it goes off.": "O que usar antes de estragar.",
   "What's at home": "O que tem em casa",
   "What's in ${place}": "O que tem ${place}",
   "What's on the shopping list": "O que tem na lista do mercado",
+  "What's still to buy.": "O que ainda falta comprar.",
   "Where to buy": "Onde comprar",
   "Who sees it": "Quem vê",
   "Whoever opens it asks to join, and you approve. It works for 7 days.": "Quem abrir pede para entrar, e você aprova. Vale por 7 dias.",
@@ -452,6 +477,10 @@
    "one": "%d day before",
    "other": "%d days before"
   },
+  "%lld in the cart": {
+   "one": "%d in the cart",
+   "other": "%d in the cart"
+  },
   "%lld items": {
    "one": "%d item",
    "other": "%d items"
@@ -493,6 +522,10 @@
     }
    }
   },
+  "%lld to buy": {
+   "one": "%d to buy",
+   "other": "%d to buy"
+  },
   "Add %lld items": {
    "one": "Add %d item",
    "other": "Add %d items"
@@ -501,6 +534,10 @@
   "All except %lld": {
    "one": "All except %d",
    "other": "All except %d"
+  },
+  "In %lld days": {
+   "one": "In %d day",
+   "other": "In %d days"
   },
   "Only %lld": {
    "one": "Only %d",

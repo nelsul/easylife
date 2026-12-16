@@ -20,5 +20,6 @@ class EasyLifeApp : Application() {
 		Strings.init(this)
 		Photos.init(this)
 		model = AppModel(this, MainScope())
+		SystemSync.install(this)
 	}
 }

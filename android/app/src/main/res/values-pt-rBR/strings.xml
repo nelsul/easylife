@@ -1,4 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 	<string name="app_name">EasyLife</string>
+	<string name="widget_list_name">Lista do mercado</string>
+	<string name="widget_list_description">O que ainda falta comprar.</string>
+	<string name="widget_expiring_name">Vencendo</string>
+	<string name="widget_expiring_description">O que usar antes de estragar.</string>
+	<string name="widget_spending_name">Gasto do mês</string>
+	<string name="widget_spending_description">Quanto a casa gastou no mercado este mês.</string>
 </resources>
