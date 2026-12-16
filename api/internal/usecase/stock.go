@@ -17,6 +17,8 @@ type Stock struct {
 	Repo   StockRepository
 	Events Events
 	Photos PhotoStore
+	// Reader finds items in photos; nil when no AI is set up.
+	Reader StockPhotoReader
 	// Now is the clock; tests replace it.
 	Now func() time.Time
 }
@@ -442,4 +444,101 @@ func newUUID() string {
 	b[6] = b[6]&0x0f | 0x40
 	b[8] = b[8]&0x3f | 0x80
 	return fmt.Sprintf("%x-%x-%x-%x-%x", b[0:4], b[4:6], b[6:8], b[8:10], b[10:])
+}
+
+// Adding from a photo
+
+// Suggestion is an item seen in a photo, ready to add: its place is the house's matching one,
+// and InStock is the stock item with the same name, when the house already has it.
+type Suggestion struct {
+	Item    domain.StockItem
+	InStock *domain.StockItem
+}
+
+// SuggestFromPhoto reads a photo of the fridge, the pantry or the groceries into items to add.
+// Nothing is added: the person picks.
+func (s *Stock) SuggestFromPhoto(ctx context.Context, userID, houseID string, jpeg []byte) ([]Suggestion, error) {
+	if _, err := s.member(ctx, userID, houseID); err != nil {
+		return nil, err
+	}
+	if len(jpeg) < 3 || len(jpeg) > domain.ReceiptPhotoMax || jpeg[0] != 0xFF || jpeg[1] != 0xD8 || jpeg[2] != 0xFF {
+		return nil, domain.ErrBadReceiptPhoto
+	}
+	if s.Reader == nil {
+		return nil, domain.ErrAIUnavailable
+	}
+	stock, err := s.Repo.Stock(ctx, houseID)
+	if err != nil {
+		return nil, err
+	}
+	locations, err := s.Repo.Locations(ctx, houseID)
+	if err != nil {
+		return nil, err
+	}
+	names := make([]string, 0, len(stock))
+	byName := map[string]*domain.StockItem{}
+	for i := range stock {
+		names = append(names, stock[i].Name)
+		byName[strings.ToLower(stock[i].Name)] = &stock[i]
+	}
+	seen, err := s.Reader.ReadStockPhoto(ctx, jpeg, Hints{KnownNames: names})
+	if err != nil {
+		return nil, err
+	}
+	out := []Suggestion{}
+	taken := map[string]bool{}
+	for _, sg := range seen {
+		if len(out) == domain.SuggestionsMax {
+			break
+		}
+		fields, err := sg.ItemFields.Clean()
+		if err != nil {
+			sg.Icon, sg.Unit, sg.Category = "", "", domain.CategoryOther
+			if fields, err = sg.ItemFields.Clean(); err != nil {
+				continue
+			}
+		}
+		key := strings.ToLower(fields.Name)
+		if taken[key] {
+			continue // the same thing seen twice
+		}
+		taken[key] = true
+		item := domain.StockItem{ItemFields: fields}
+		for _, l := range locations {
+			if sg.Location != "" && l.Kind == sg.Location {
+				item.LocationID = l.ID
+			}
+		}
+		out = append(out, Suggestion{Item: item, InStock: byName[key]})
+	}
+	if len(out) == 0 {
+		return nil, domain.ErrNothingSeen
+	}
+	return out, nil
+}
+
+// AddMany adds the items the person picked, checked as AddStock does.
+func (s *Stock) AddMany(ctx context.Context, userID, houseID string, items []domain.StockItem) ([]domain.StockItem, error) {
+	if _, err := s.member(ctx, userID, houseID); err != nil {
+		return nil, err
+	}
+	if len(items) == 0 || len(items) > domain.SuggestionsMax {
+		return nil, domain.ErrBadItem
+	}
+	for i := range items {
+		var err error
+		if items[i], err = s.checkStock(ctx, houseID, items[i]); err != nil {
+			return nil, err
+		}
+	}
+	out := make([]domain.StockItem, 0, len(items))
+	for _, it := range items {
+		added, err := s.Repo.AddStock(ctx, houseID, it, userID)
+		if err != nil {
+			return out, err
+		}
+		out = append(out, added)
+	}
+	s.publish(houseID, "stock")
+	return out, nil
 }

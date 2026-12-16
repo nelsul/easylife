@@ -184,3 +184,9 @@ type ReceiptRepository interface {
 	PriceHistory(ctx context.Context, houseID, name string) ([]domain.PricePoint, error)
 	Spending(ctx context.Context, houseID string, from, to time.Time) (domain.Spending, error)
 }
+
+// StockPhotoReader finds grocery and household items in a photo (the fridge, the pantry, the
+// shopping on the table). Gemini today.
+type StockPhotoReader interface {
+	ReadStockPhoto(ctx context.Context, jpeg []byte, hints Hints) ([]domain.StockSuggestion, error)
+}

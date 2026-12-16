@@ -36,6 +36,7 @@ var messages = map[string]message{
 	domain.ErrNFCeUnavailable.Code:     {502, "O site da SEFAZ não respondeu. Tente de novo daqui a pouco, ou use a foto da nota.", "The SEFAZ site didn't answer. Try again soon, or use a photo of the receipt."},
 	domain.ErrAIUnavailable.Code:       {503, "Não deu para ler a nota agora. Tente de novo daqui a pouco.", "We couldn't read the receipt right now. Try again soon."},
 	domain.ErrBadReceiptPhoto.Code:     {400, "A foto da nota precisa ser um JPEG de até 4 MB.", "The receipt photo must be a JPEG of up to 4 MB."},
+	domain.ErrNothingSeen.Code:         {422, "Não encontrei itens nessa foto. Tente uma foto mais de perto, com boa luz.", "No items found in that photo. Try a closer photo, in good light."},
 	"bad_request":                      {400, "Pedido inválido.", "Invalid request."},
 	"server":                           {500, "Algo deu errado do nosso lado. Tente de novo.", "Something went wrong on our side. Try again."},
 }

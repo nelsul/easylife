@@ -348,3 +348,69 @@ func (s *Server) handlePhoto(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Cache-Control", "private, max-age=600")
 	http.Redirect(w, r, u, http.StatusFound)
 }
+
+// Adding from a photo
+
+func (s *Server) handleStockPhoto(w http.ResponseWriter, r *http.Request) {
+	data, err := io.ReadAll(http.MaxBytesReader(w, r.Body, domain.ReceiptPhotoMax+1))
+	if err != nil {
+		s.writeError(w, r, domain.ErrBadReceiptPhoto)
+		return
+	}
+	list, err := s.Stock.SuggestFromPhoto(r.Context(), currentUser(r).ID, chi.URLParam(r, "id"), data)
+	if err != nil {
+		s.writeError(w, r, err)
+		return
+	}
+	type suggestionJSON struct {
+		itemFieldsJSON
+		LocationID *string `json:"location_id"`
+		InStockID  *string `json:"in_stock_id"`
+	}
+	out := make([]suggestionJSON, 0, len(list))
+	for _, sg := range list {
+		sj := suggestionJSON{itemFieldsJSON: fieldsJSON(sg.Item.ItemFields)}
+		if sg.Item.LocationID != "" {
+			sj.LocationID = &sg.Item.LocationID
+		}
+		if sg.InStock != nil {
+			sj.InStockID = &sg.InStock.ID
+		}
+		out = append(out, sj)
+	}
+	writeJSON(w, 200, map[string]any{"items": out})
+}
+
+func (s *Server) handleAddManyStock(w http.ResponseWriter, r *http.Request) {
+	var in struct {
+		Items []stockInput `json:"items"`
+	}
+	if err := readJSON(r, &in); err != nil {
+		s.writeError(w, r, err)
+		return
+	}
+	items := make([]domain.StockItem, 0, len(in.Items))
+	for _, it := range in.Items {
+		item, err := it.domain("")
+		if err != nil {
+			s.writeError(w, r, err)
+			return
+		}
+		items = append(items, item)
+	}
+	added, err := s.Stock.AddMany(r.Context(), currentUser(r).ID, chi.URLParam(r, "id"), items)
+	if err != nil {
+		s.writeError(w, r, err)
+		return
+	}
+	view, err := s.Stock.Stock(r.Context(), currentUser(r).ID, chi.URLParam(r, "id"))
+	if err != nil {
+		s.writeError(w, r, err)
+		return
+	}
+	out := make([]stockJSON, 0, len(added))
+	for _, it := range added {
+		out = append(out, stockItem(it, view.Today, view.ExpiringDays))
+	}
+	writeJSON(w, 201, map[string]any{"items": out})
+}

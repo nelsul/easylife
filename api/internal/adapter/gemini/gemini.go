@@ -229,3 +229,67 @@ func (c *Client) ReadText(ctx context.Context, text string, hints usecase.Hints)
 	}
 	return a.read()
 }
+
+// Stock photos
+
+func (c *Client) stockSchema() map[string]any {
+	return map[string]any{
+		"type": "object",
+		"properties": map[string]any{
+			"items": map[string]any{"type": "array", "items": map[string]any{
+				"type": "object",
+				"properties": map[string]any{
+					"name":     map[string]any{"type": "string"},
+					"category": map[string]any{"type": "string", "enum": categories},
+					"icon":     map[string]any{"type": "string", "enum": append([]string{""}, c.Icons...)},
+					"quantity": map[string]any{"type": []string{"number", "null"}},
+					"unit":     map[string]any{"type": "string", "enum": append([]string{""}, units...)},
+					"location": map[string]any{"type": "string", "enum": []string{"", "fridge", "freezer", "pantry"}},
+				},
+				"required": []string{"name", "category", "icon", "quantity", "unit", "location"},
+			}},
+		},
+		"required": []string{"items"},
+	}
+}
+
+const stockPrompt = `You list the groceries and household products in a photo, for a household app that keeps the home's stock (fridge, freezer, pantry).
+Answer with the items only, as the JSON schema asks; an empty list when the photo shows none.
+
+- One entry per kind of product you can actually see (six eggs are one entry with quantity 6). Skip what you can't identify, furniture, appliances and packaging without a product.
+- name: what people at home call it, in Brazilian Portuguese, short, sentence case, without brand unless it matters ("Leite integral", "Ovos", "Manteiga", "Detergente"). When the house already has the product (names listed below), use exactly that name.
+- category and icon: from the lists; icon empty when none fits.
+- quantity and unit: only when you can count or read them (6 un, 2 bottle, 1 kg on a label); else null and empty.
+- location: fridge when the photo is the inside of a fridge, freezer for a freezer, pantry for shelves or cupboards; empty for groceries on a table or a bag.`
+
+func (c *Client) ReadStockPhoto(ctx context.Context, jpeg []byte, hints usecase.Hints) ([]domain.StockSuggestion, error) {
+	var a struct {
+		Items []struct {
+			Name     string   `json:"name"`
+			Category string   `json:"category"`
+			Icon     string   `json:"icon"`
+			Quantity *float64 `json:"quantity"`
+			Unit     string   `json:"unit"`
+			Location string   `json:"location"`
+		} `json:"items"`
+	}
+	parts := []part{
+		{InlineData: &inlineData{MimeType: "image/jpeg", Data: base64.StdEncoding.EncodeToString(jpeg)}},
+		{Text: "List the items in this photo. " + knownNames(hints)},
+	}
+	if err := c.generate(ctx, stockPrompt, parts, c.stockSchema(), &a); err != nil {
+		return nil, err
+	}
+	out := make([]domain.StockSuggestion, 0, len(a.Items))
+	for _, it := range a.Items {
+		icon := ""
+		if it.Icon != "" {
+			icon = "icon:" + it.Icon
+		}
+		out = append(out, domain.StockSuggestion{
+			ItemFields: domain.ItemFields{Name: it.Name, Category: domain.Category(it.Category), Icon: icon, Quantity: it.Quantity, Unit: domain.Unit(it.Unit)},
+			Location:   domain.LocationKind(it.Location),
+		})
+	}
+	return out, nil
+}

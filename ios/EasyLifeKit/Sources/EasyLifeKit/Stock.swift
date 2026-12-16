@@ -327,3 +327,37 @@ public func houseEvents(_ houseID: String) -> AsyncStream<String> {
 		continuation.onTermination = { _ in task.cancel() }
 	}
 }
+
+/// An item seen in a photo, ready to add: `inStockID` is the stock item with the same name.
+public struct StockSuggestion: Decodable, Sendable, Hashable, Identifiable {
+	public var fields: ItemFields
+	public var locationID: String?
+	public let inStockID: String?
+	public var id = UUID()
+
+	enum CodingKeys: String, CodingKey { case locationID = "location_id", inStockID = "in_stock_id" }
+
+	public init(from d: Decoder) throws {
+		let c = try d.container(keyedBy: CodingKeys.self)
+		fields = try ItemFields(from: d)
+		locationID = try c.decodeIfPresent(String.self, forKey: .locationID)
+		inStockID = try c.decodeIfPresent(String.self, forKey: .inStockID)
+	}
+}
+
+extension API {
+	/// Finds the items in a photo of the fridge, the pantry or the groceries. Adds nothing.
+	public static func suggestStock(photo jpeg: Data, in houseID: String) async throws -> [StockSuggestion] {
+		struct Out: Decodable { let items: [StockSuggestion] }
+		var r = HTTP.request(base, "POST", "houses/\(houseID)/stock/photo", body: jpeg)
+		r.setValue("image/jpeg", forHTTPHeaderField: "Content-Type")
+		r.timeoutInterval = 90
+		return try await HTTP.json(r, as: Out.self).items
+	}
+
+	/// Adds several stock items at once.
+	public static func addStock(_ items: [StockItem], to houseID: String) async throws {
+		struct In: Encodable { let items: [StockItem] }
+		try await HTTP.send(HTTP.request(base, "POST", "houses/\(houseID)/stock/batch", body: HTTP.body(In(items: items))))
+	}
+}
