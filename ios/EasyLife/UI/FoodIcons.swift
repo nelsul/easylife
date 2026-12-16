@@ -187,32 +187,3 @@ struct HousePhoto: View {
 	}
 }
 
-/// Photos already loaded, by id. They never change: a new picture gets a new id.
-@MainActor
-final class PhotoCache {
-	static let shared = PhotoCache()
-	private var images: [String: UIImage] = [:]
-
-	func image(_ id: String, in houseID: String) async -> UIImage? {
-		if let hit = images[id] { return hit }
-		guard let data = try? await API.photo(id, in: houseID), let image = UIImage(data: data) else { return nil }
-		images[id] = image
-		return image
-	}
-
-	func put(_ image: UIImage, for id: String) { images[id] = image }
-
-	func statusImage(_ id: String) async -> UIImage? {
-		if let hit = images[id] { return hit }
-		guard let data = try? await API.statusPhoto(id), let image = UIImage(data: data) else { return nil }
-		images[id] = image
-		return image
-	}
-
-	func recipeImage(_ id: String, of recipeID: String) async -> UIImage? {
-		if let hit = images[id] { return hit }
-		guard let data = try? await API.recipePhoto(id, of: recipeID), let image = UIImage(data: data) else { return nil }
-		images[id] = image
-		return image
-	}
-}

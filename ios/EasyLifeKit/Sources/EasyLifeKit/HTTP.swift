@@ -111,3 +111,14 @@ public enum HTTP {
 		error is CancellationError || (error as? URLError)?.code == .cancelled
 	}
 }
+
+extension URLRequest {
+	/// Asks for a photo's thumbnail (`?size=thumb`) when `thumb` is set.
+	func sized(_ thumb: Bool) -> URLRequest {
+		guard thumb, let url, var parts = URLComponents(url: url, resolvingAgainstBaseURL: false) else { return self }
+		parts.queryItems = [URLQueryItem(name: "size", value: "thumb")]
+		var r = self
+		r.url = parts.url
+		return r
+	}
+}

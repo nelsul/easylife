@@ -127,6 +127,9 @@ func TestRecipes(t *testing.T) {
 	if photo(ana, omelete.ID, got.Photos[0]) != 302 || photo(carla, omelete.ID, got.Photos[0]) != 404 {
 		t.Fatal("photo reads")
 	}
+	if _, ok := ts.photos.data["recipes/"+omelete.ID+"/"+got.Photos[0]+"/thumb"]; !ok {
+		t.Fatal("recipe thumbnail stored")
+	}
 	for range domain.RecipePhotosMax - 1 {
 		postJPEG(t, bruno, "/api/recipes/"+omelete.ID+"/photos", nil)
 	}

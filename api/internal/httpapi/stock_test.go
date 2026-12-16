@@ -273,8 +273,12 @@ func TestPhotos(t *testing.T) {
 		t.Fatalf("photo icon: %d", code)
 	}
 	noRedirect := &http.Client{CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
-	get := func(c client) *http.Response {
-		req, _ := http.NewRequest("GET", c.url+base+"/photos/"+out["id"], nil)
+	get := func(c client, ids ...string) *http.Response {
+		id := out["id"]
+		if len(ids) > 0 {
+			id = ids[0]
+		}
+		req, _ := http.NewRequest("GET", c.url+base+"/photos/"+id, nil)
 		req.Header.Set("Authorization", "Bearer "+c.token)
 		res, err := noRedirect.Do(req)
 		if err != nil {
@@ -283,8 +287,20 @@ func TestPhotos(t *testing.T) {
 		res.Body.Close()
 		return res
 	}
-	if res := get(ts.as("bruno")); res.StatusCode != 302 || !strings.HasPrefix(res.Header.Get("Location"), "https://photos.example.test/houses/") {
+	if res := get(ts.as("bruno")); res.StatusCode != 302 || !strings.HasSuffix(res.Header.Get("Location"), "/photos/"+out["id"]) {
 		t.Fatalf("member reads: %d %s", res.StatusCode, res.Header.Get("Location"))
+	}
+	if stored := ts.photos.data[strings.TrimPrefix(base, "/api/")+"/photos/"+out["id"]]; !strings.HasSuffix(string(stored), "512") {
+		t.Fatalf("stored fitted to 512 px: %q", stored)
+	}
+	// A photo stored as JPEG before WebP keeps its .jpg key.
+	old := "0b0c7e2a-6d1f-4c3b-9f0e-1a2b3c4d5e6f"
+	if _, err := ts.db.Exec(t.Context(), `INSERT INTO photos (id, house_id, created_by, key_suffix)
+		SELECT $1, house_id, created_by, '.jpg' FROM photos WHERE id = $2`, old, out["id"]); err != nil {
+		t.Fatal(err)
+	}
+	if res := get(ts.as("bruno"), old); res.StatusCode != 302 || !strings.HasSuffix(res.Header.Get("Location"), "/photos/"+old+".jpg") {
+		t.Fatalf("old jpeg: %d %s", res.StatusCode, res.Header.Get("Location"))
 	}
 	if res := get(ts.as("carla")); res.StatusCode != 404 {
 		t.Fatalf("outsider reads: %d", res.StatusCode)

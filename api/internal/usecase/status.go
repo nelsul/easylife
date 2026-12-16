@@ -41,6 +41,7 @@ type Status struct {
 	Repo     StatusRepository
 	Accounts AccountDirectory
 	Photos   PhotoStore
+	Images   ImageProcessor
 	// Recipes checks that a linked recipe can be seen.
 	Recipes *Recipes
 	Now     func() time.Time
@@ -118,13 +119,20 @@ func (st *Status) Post(ctx context.Context, u domain.User, jpeg []byte, caption,
 	if len(viewers) == 0 {
 		return StatusItem{}, domain.ErrNoAudience
 	}
-	id := newUUID()
-	if err := st.Photos.Put(ctx, statusPhotoKey(id), jpeg, "image/jpeg"); err != nil {
+	pics, err := st.Images.Fit(jpeg, PhotoSide, ThumbSide)
+	if err != nil {
 		return StatusItem{}, err
+	}
+	id := newUUID()
+	for i, thumb := range []bool{false, true} {
+		if err := st.Photos.Put(ctx, statusPhotoKey(id, thumb), pics[i].Data, pics[i].ContentType); err != nil {
+			st.forget(ctx, id)
+			return StatusItem{}, err
+		}
 	}
 	now := st.now()
 	if err := st.Repo.CreatePost(ctx, id, u.ID, caption, recipeID, viewers, now); err != nil {
-		_ = st.Photos.Delete(ctx, statusPhotoKey(id))
+		st.forget(ctx, id)
 		return StatusItem{}, err
 	}
 	post, err := st.Repo.Post(ctx, id)
@@ -195,12 +203,12 @@ func (st *Status) friendsPost(ctx context.Context, u domain.User, id string) err
 	return err
 }
 
-// PhotoURL is a short-lived link to the post's photo.
-func (st *Status) PhotoURL(ctx context.Context, u domain.User, id string) (string, error) {
+// PhotoURL is a short-lived link to the post's photo, or its thumbnail.
+func (st *Status) PhotoURL(ctx context.Context, u domain.User, id string, thumb bool) (string, error) {
 	if _, err := st.visible(ctx, u, id); err != nil {
 		return "", err
 	}
-	return st.Photos.URL(ctx, statusPhotoKey(id))
+	return st.Photos.URL(ctx, statusPhotoKey(id, thumb))
 }
 
 // Seen records that the person viewed a friend's post.
@@ -269,7 +277,7 @@ func (st *Status) Delete(ctx context.Context, u domain.User, id string) error {
 	if err := st.Repo.DeletePost(ctx, id); err != nil {
 		return err
 	}
-	_ = st.Photos.Delete(ctx, statusPhotoKey(id))
+	st.forget(ctx, id)
 	return nil
 }
 
@@ -277,11 +285,24 @@ func (st *Status) Delete(ctx context.Context, u domain.User, id string) error {
 func (st *Status) CleanExpired(ctx context.Context) error {
 	ids, err := st.Repo.DeleteExpired(ctx, st.now())
 	for _, id := range ids {
-		if err := st.Photos.Delete(ctx, statusPhotoKey(id)); err != nil {
-			return fmt.Errorf("delete status photo: %w", err)
+		for _, thumb := range []bool{false, true} {
+			if err := st.Photos.Delete(ctx, statusPhotoKey(id, thumb)); err != nil {
+				return fmt.Errorf("delete status photo: %w", err)
+			}
 		}
 	}
 	return err
 }
 
-func statusPhotoKey(id string) string { return "status/" + id + ".jpg" }
+func statusPhotoKey(id string, thumb bool) string {
+	if thumb {
+		return "status/" + id + "/thumb"
+	}
+	return "status/" + id
+}
+
+// forget deletes a post's photo and thumbnail from storage.
+func (st *Status) forget(ctx context.Context, id string) {
+	_ = st.Photos.Delete(ctx, statusPhotoKey(id, false))
+	_ = st.Photos.Delete(ctx, statusPhotoKey(id, true))
+}

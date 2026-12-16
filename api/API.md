@@ -246,6 +246,8 @@ Body `{"to_stock": true|false}`. Takes every item in the cart off the list. With
 
 ### Photos
 
+The apps upload JPEGs; the API stores WebP (lossy, quality 78, without the photo's metadata), a third to half the size. Item photos are fitted in 512 px; recipe and status photos in 1600 px, plus a 400 px thumbnail. A stored picture never changes (a new one gets a new id), so the apps cache them on disk by id. An image the API can't decode, or over 40 megapixels, is `bad_photo`.
+
 #### `POST /houses/{id}/photos`
 Body: a JPEG (`Content-Type: image/jpeg`), at most 1 MiB. The apps send a 512 px square. `201` with `{"id", "icon"}`, where `icon` is `photo:<id>`, ready for an item.
 
@@ -359,7 +361,7 @@ Reading needs to see it (else `not_found`). `PUT` (a recipe body, the author onl
 A JPEG (`Content-Type: image/jpeg`, at most 4 MiB; the app sends ~1600 px). The author only; an approved recipe goes back to `pending`. `201` with the Recipe, or `recipe_photos`.
 
 #### `GET /recipes/{id}/photos/{photoId}` · `DELETE /recipes/{id}/photos/{photoId}`
-`GET` redirects (`302`) to a short-lived link, for whoever sees the recipe. `DELETE`: the author. `204`.
+`GET` redirects (`302`) to a short-lived link, for whoever sees the recipe; `?size=thumb` for the 400 px thumbnail. `DELETE`: the author. `204`.
 
 ### For a house
 
@@ -405,7 +407,7 @@ Photos of food friends see for 24 hours, then deleted for good with their views,
 `GET` answers the saved Audience plus `"friends": [{"account_id", "name", "handle", "avatar_url"}]`. `PUT` takes an Audience (`204`).
 
 #### `GET /status/{id}/photo`
-Redirects (`302`) to a short-lived link, for the author and the post's viewers while it lives.
+Redirects (`302`) to a short-lived link, for the author and the post's viewers while it lives; `?size=thumb` for the 400 px thumbnail (the circles).
 
 #### `POST /status/{id}/seen` · `PUT /status/{id}/reaction` · `POST /status/{id}/replies`
 A viewer saw the post; reacts with `{"emoji"}` (one of 😋 ❤️ 🔥 👏 😂 😮; `""` takes it back); replies with `{"text"}` (`201` with `{"id", "person", "text", "at"}`). Only the author sees reactions and replies. Not on one's own posts (`own_status`).

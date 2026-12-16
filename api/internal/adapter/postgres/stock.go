@@ -289,6 +289,15 @@ func (s *Stock) AddPhoto(ctx context.Context, houseID, photoID, by string) error
 	return err
 }
 
+func (s *Stock) PhotoKeySuffix(ctx context.Context, houseID, photoID string) (string, bool, error) {
+	var suffix string
+	err := s.DB.QueryRow(ctx, `SELECT key_suffix FROM photos WHERE house_id = $1 AND id = $2`, houseID, photoID).Scan(&suffix)
+	if isNoRows(err) || isBadUUID(err) {
+		return "", false, nil
+	}
+	return suffix, err == nil, err
+}
+
 func (s *Stock) PhotoInHouse(ctx context.Context, houseID, photoID string) (bool, error) {
 	var in bool
 	err := s.DB.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM photos WHERE house_id = $1 AND id = $2)`, houseID, photoID).Scan(&in)

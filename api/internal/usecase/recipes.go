@@ -57,6 +57,7 @@ type Recipes struct {
 	Houses HouseRepository
 	Stock  StockRepository
 	Photos PhotoStore
+	Images ImageProcessor
 	// AI is nil when no AI is set up.
 	AI RecipeGenerator
 	// ConfigAdmins are the handles that are always admins (RECIPE_ADMINS).
@@ -256,7 +257,7 @@ func (rc *Recipes) Delete(ctx context.Context, u domain.User, id string) error {
 		return err
 	}
 	for _, p := range photos {
-		_ = rc.Photos.Delete(ctx, recipePhotoKey(id, p)) // a leftover picture is unreachable anyway
+		rc.forget(ctx, id, p) // a leftover picture is unreachable anyway
 	}
 	return nil
 }
@@ -273,12 +274,19 @@ func (rc *Recipes) AddPhoto(ctx context.Context, u domain.User, id string, jpeg 
 	if len(r.Photos) >= domain.RecipePhotosMax {
 		return r, domain.ErrRecipePhotos
 	}
-	photoID := newUUID()
-	if err := rc.Photos.Put(ctx, recipePhotoKey(id, photoID), jpeg, "image/jpeg"); err != nil {
+	pics, err := rc.Images.Fit(jpeg, PhotoSide, ThumbSide)
+	if err != nil {
 		return r, err
 	}
+	photoID := newUUID()
+	for i, thumb := range []bool{false, true} {
+		if err := rc.Photos.Put(ctx, recipePhotoKey(id, photoID, thumb), pics[i].Data, pics[i].ContentType); err != nil {
+			rc.forget(ctx, id, photoID)
+			return r, err
+		}
+	}
 	if err := rc.Repo.AddRecipePhoto(ctx, id, photoID); err != nil {
-		_ = rc.Photos.Delete(ctx, recipePhotoKey(id, photoID))
+		rc.forget(ctx, id, photoID)
 		return r, err
 	}
 	return rc.Repo.Recipe(ctx, id)
@@ -292,26 +300,35 @@ func (rc *Recipes) DeletePhoto(ctx context.Context, u domain.User, id, photoID s
 	if err := rc.Repo.DeleteRecipePhoto(ctx, id, photoID); err != nil {
 		return err
 	}
-	_ = rc.Photos.Delete(ctx, recipePhotoKey(id, photoID))
+	rc.forget(ctx, id, photoID)
 	return nil
 }
 
-// PhotoURL is a short-lived link to a picture of a recipe the person may see.
-func (rc *Recipes) PhotoURL(ctx context.Context, u domain.User, id, photoID string) (string, error) {
+// PhotoURL is a short-lived link to a picture (or its thumbnail) of a recipe the person may see.
+func (rc *Recipes) PhotoURL(ctx context.Context, u domain.User, id, photoID string, thumb bool) (string, error) {
 	r, err := rc.Get(ctx, u, id)
 	if err != nil {
 		return "", err
 	}
 	for _, p := range r.Photos {
 		if p == photoID {
-			return rc.Photos.URL(ctx, recipePhotoKey(id, photoID))
+			return rc.Photos.URL(ctx, recipePhotoKey(id, photoID, thumb))
 		}
 	}
 	return "", domain.ErrNotFound
 }
 
-func recipePhotoKey(recipeID, photoID string) string {
-	return fmt.Sprintf("recipes/%s/%s.jpg", recipeID, photoID)
+func recipePhotoKey(recipeID, photoID string, thumb bool) string {
+	if thumb {
+		return fmt.Sprintf("recipes/%s/%s/thumb", recipeID, photoID)
+	}
+	return fmt.Sprintf("recipes/%s/%s", recipeID, photoID)
+}
+
+// forget deletes a recipe photo and its thumbnail from storage.
+func (rc *Recipes) forget(ctx context.Context, recipeID, photoID string) {
+	_ = rc.Photos.Delete(ctx, recipePhotoKey(recipeID, photoID, false))
+	_ = rc.Photos.Delete(ctx, recipePhotoKey(recipeID, photoID, true))
 }
 
 // Generate asks the AI for a recipe with what the house has (the expiring items first). It is

@@ -134,6 +134,9 @@ type StockRepository interface {
 	// AddPhoto records a picture stored for a house; PhotoInHouse checks one belongs to it.
 	AddPhoto(ctx context.Context, houseID, photoID, by string) error
 	PhotoInHouse(ctx context.Context, houseID, photoID string) (bool, error)
+	// PhotoKeySuffix is the end of the photo's storage key: ".jpg" for the JPEGs stored before
+	// WebP, "" after; found is false when the house has no such photo.
+	PhotoKeySuffix(ctx context.Context, houseID, photoID string) (suffix string, found bool, err error)
 }
 
 // Hints help the AI name items the way the house already does ("Leite integral", not
@@ -195,4 +198,26 @@ type ReceiptRepository interface {
 // shopping on the table). Gemini today.
 type StockPhotoReader interface {
 	ReadStockPhoto(ctx context.Context, jpeg []byte, hints Hints) ([]domain.StockSuggestion, error)
+}
+
+// Picture is a photo ready to store: its bytes, their type, and its size in pixels.
+type Picture struct {
+	Data          []byte
+	ContentType   string
+	Width, Height int
+}
+
+// PhotoSide and ThumbSide are a shared photo's longest sides, in pixels: the full picture, and
+// the thumbnail lists and status circles show.
+const (
+	PhotoSide = 1600
+	ThumbSide = 400
+)
+
+// ImageProcessor prepares the apps' photos for storage.
+type ImageProcessor interface {
+	// Fit decodes the photo once and answers it fitted in each longest side asked (pixels,
+	// never enlarged), re-encoded without its metadata. An undecodable photo is
+	// domain.ErrBadPhoto.
+	Fit(photo []byte, sides ...int) ([]Picture, error)
 }

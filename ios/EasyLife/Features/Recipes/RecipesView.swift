@@ -212,7 +212,7 @@ struct RecipeThumb: View {
 	var body: some View {
 		Group {
 			if let first = recipe.photos.first {
-				RecipePhoto(recipeID: recipe.id, photoID: first)
+				RecipePhoto(recipeID: recipe.id, photoID: first, thumb: true)
 			} else {
 				Image(systemName: "fork.knife").font(.system(size: size * 0.38, weight: .semibold))
 					.foregroundColor(Theme.mintInk)
@@ -229,19 +229,27 @@ struct RecipeThumb: View {
 struct RecipePhoto: View {
 	let recipeID: String
 	let photoID: String
+	/// The 400 px thumbnail, for lists.
+	var thumb = false
 	@State private var image: UIImage?
+	@State private var failed = false
 
 	var body: some View {
 		ZStack {
 			Theme.field
 			if let image {
 				Image(uiImage: image).resizable().scaledToFill()
+			} else if failed {
+				Image(systemName: "photo").foregroundColor(Theme.muted)
 			} else {
 				ProgressView()
 			}
 		}
 		.clipped()
-		.task(id: photoID) { image = await PhotoCache.shared.recipeImage(photoID, of: recipeID) }
+		.task(id: photoID) {
+			image = await PhotoCache.shared.recipeImage(photoID, of: recipeID, thumb: thumb)
+			failed = image == nil
+		}
 	}
 }
 

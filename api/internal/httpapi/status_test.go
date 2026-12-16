@@ -139,6 +139,15 @@ func TestStatus(t *testing.T) {
 	if photo(bruno, first.ID) != 302 || photo(ana, third.ID) != 302 || photo(bruno, third.ID) != 404 || photo(zoe, first.ID) != 404 {
 		t.Fatal("photo access")
 	}
+	// Stored as the full picture and a thumbnail, each fitted by the image processor.
+	if full, thumb := ts.photos.data["status/"+first.ID], ts.photos.data["status/"+first.ID+"/thumb"]; !strings.HasSuffix(string(full), "1600") || !strings.HasSuffix(string(thumb), "400") {
+		t.Fatalf("stored: %q %q", full, thumb)
+	}
+	req, _ := http.NewRequest("GET", bruno.url+"/api/status/"+first.ID+"/photo?size=thumb", nil)
+	req.Header.Set("Authorization", "Bearer "+bruno.token)
+	if res, err := noRedirect.Do(req); err != nil || res.StatusCode != 302 || !strings.HasSuffix(res.Header.Get("Location"), "/status/"+first.ID+"/thumb") {
+		t.Fatalf("thumbnail link: %v %v", err, res.Header.Get("Location"))
+	}
 
 	// Views, reactions and replies; only the author sees them.
 	if code := bruno.do("POST", "/api/status/"+first.ID+"/seen", nil, nil); code != 204 {

@@ -18,6 +18,7 @@ import (
 	"github.com/nelsul/easylife/api/internal/adapter/accounts"
 	"github.com/nelsul/easylife/api/internal/adapter/apns"
 	"github.com/nelsul/easylife/api/internal/adapter/gemini"
+	"github.com/nelsul/easylife/api/internal/adapter/imaging"
 	"github.com/nelsul/easylife/api/internal/adapter/postgres"
 	"github.com/nelsul/easylife/api/internal/adapter/s3"
 	"github.com/nelsul/easylife/api/internal/adapter/sefaz"
@@ -126,6 +127,7 @@ func run(log *slog.Logger) error {
 		return fmt.Errorf("storage: %w", err)
 	}
 	hub := httpapi.NewHub()
+	images := imaging.New()
 	var reader usecase.ReceiptReader
 	var stockReader usecase.StockPhotoReader
 	var cook usecase.RecipeGenerator
@@ -152,14 +154,14 @@ func run(log *slog.Logger) error {
 	stock := &postgres.Stock{DB: db}
 	receipts := &usecase.Receipts{Houses: houses, Repo: &postgres.Receipts{DB: db}, Stock: stock, Reader: reader,
 		NFCe: sefaz.New(), Photos: photos, Events: hub}
-	recipes := &usecase.Recipes{Repo: &postgres.Recipes{DB: db}, Houses: houses, Stock: stock, Photos: photos, AI: cook,
+	recipes := &usecase.Recipes{Repo: &postgres.Recipes{DB: db}, Houses: houses, Stock: stock, Photos: photos, Images: images, AI: cook,
 		ConfigAdmins: cfg.RecipeAdmins}
-	status := &usecase.Status{Repo: &postgres.Status{DB: db}, Accounts: directory, Photos: photos, Recipes: recipes}
+	status := &usecase.Status{Repo: &postgres.Status{DB: db}, Accounts: directory, Photos: photos, Images: images, Recipes: recipes}
 	api := &httpapi.Server{
 		Sessions:  &usecase.Sessions{Accounts: directory, Users: users},
 		Houses:    &usecase.Houses{Repo: houses},
 		Joining:   &usecase.Joining{Houses: houses, Joins: &postgres.Joins{DB: db}, Accounts: directory, Users: users, Notify: push},
-		Stock:     &usecase.Stock{Houses: houses, Repo: stock, Events: hub, Photos: photos, Reader: stockReader, Notify: push},
+		Stock:     &usecase.Stock{Houses: houses, Repo: stock, Events: hub, Photos: photos, Images: images, Reader: stockReader, Notify: push},
 		Receipts:  receipts,
 		Push:      push,
 		Recipes:   recipes,
