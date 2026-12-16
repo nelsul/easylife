@@ -12,6 +12,10 @@ have Java format specifiers (%@ -> %s, %lld -> %d, %1$@ -> %1$s). An entry is a 
 "one": ..., "other": ...}}}). English entries are written only when they differ from the key (the code
 shows a missing key as itself, like iOS).
 
+Text only Android shows (a phone where iOS says iPhone) is in android/scripts/android-strings.json:
+{key: {"pt-BR": ..., "en": ...}} ("en" only when it differs from the key). It is added after the
+catalogs, and a key the catalogs already have is an error (put shared text in the iOS catalog).
+
 Run it after changing the catalogs: python3 android/scripts/sync-strings.py
 """
 import json
@@ -24,6 +28,7 @@ CATALOGS = [
     "ios/EasyLife/Resources/Localizable.xcstrings",
     "ios/EasyLifeKit/Sources/EasyLifeKit/Localizable.xcstrings",
 ]
+ANDROID_ONLY = "android/scripts/android-strings.json"
 OUT = "android/core/src/main/assets/strings.json"
 
 SPEC = re.compile(r"%(\d+\$)?(@|lld|ld|d|lf|f)")
@@ -80,6 +85,16 @@ def main():
                 e = entry(locs["en"])
                 if e is not None and e != convert(key):
                     en[key] = e
+    with open(os.path.join(ROOT, ANDROID_ONLY), encoding="utf-8") as f:
+        android_only = json.load(f)
+    for key, locs in android_only.items():
+        if key.startswith("_"):
+            continue
+        if key in pt or key in en:
+            sys.exit("%s: %r is in the iOS catalogs already" % (ANDROID_ONLY, key))
+        pt[key] = convert(locs["pt-BR"])
+        if "en" in locs and convert(locs["en"]) != convert(key):
+            en[key] = convert(locs["en"])
     out = {"pt-BR": dict(sorted(pt.items())), "en": dict(sorted(en.items()))}
     dest = os.path.join(ROOT, OUT)
     os.makedirs(os.path.dirname(dest), exist_ok=True)

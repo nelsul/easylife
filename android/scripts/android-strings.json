@@ -1,0 +1,5 @@
+{
+ "_comment": "Text only the Android app shows (where iOS says iPhone, Android says phone), with its pt-BR translation. sync-strings.py adds these to strings.json after the iOS catalogs. Keys are in English, like the iOS keys.",
+ "Notifications follow the phone's language.": {"pt-BR": "As notificações seguem o idioma do celular."},
+ "Same as the phone": {"pt-BR": "Igual ao do celular"}
+}

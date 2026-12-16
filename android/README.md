@@ -197,6 +197,10 @@ Text(tPlural("Put the %lld items in the stock?", n, n))  // when the count isn't
   plural form). Text that iOS shows `verbatim:` stays a plain string.
 - A string that isn't in the iOS catalog yet: add it there (with its pt-BR translation) and run
   `sync-strings.py`; commit both. No `strings.xml` for the app's text.
+- Text only Android shows (where iOS says "iPhone", Android says "phone": `t("Same as the phone")`)
+  goes in `android/scripts/android-strings.json` (`{key: {"pt-BR": ...}}`, plus `"en"` only when it
+  differs from the key); `sync-strings.py` adds it after the catalogs, and refuses a key the catalogs
+  already have.
 - The language: `AppLanguage.chosen` (a StateFlow), `AppLanguage.choose(...)` (Settings), `AppLanguage.portuguese`.
   Changing it redraws the whole app at once. Numbers, money and dates: `Formats.money(12.9)` (iOS
   `money`), `Formats.amount(q, unit)` (iOS `amount`, "1 pc"), `Formats.number(x, grouping = false)`
