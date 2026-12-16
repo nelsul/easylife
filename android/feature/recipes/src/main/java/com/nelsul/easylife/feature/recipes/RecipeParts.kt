@@ -122,15 +122,17 @@ internal fun RecipeBar(title: String = "", leading: @Composable () -> Unit = {},
 	}
 }
 
-/** iOS's back button: a chevron and the previous screen's title. */
+/**
+ * iOS 26's back button: the chevron alone (the previous screen's title, [label], is for screen
+ * readers), like the other pushed screens.
+ */
 @Composable
 internal fun BackButton(label: String, onClick: () -> Unit) {
-	Row(
-		Modifier.defaultMinSize(minWidth = 44.dp, minHeight = 44.dp).pressable(onClick = onClick).padding(end = 8.dp),
-		verticalAlignment = Alignment.CenterVertically,
+	Box(
+		Modifier.size(44.dp).pressable(onClick = onClick).semantics { contentDescription = label },
+		contentAlignment = Alignment.Center,
 	) {
-		Icon(AppIcons.back, contentDescription = null, tint = Theme.accent, modifier = Modifier.size(26.dp))
-		Text(label, style = Type.text(17), color = Theme.accent, maxLines = 1)
+		Icon(AppIcons.back, contentDescription = null, tint = Theme.accent, modifier = Modifier.size(24.dp))
 	}
 }
 

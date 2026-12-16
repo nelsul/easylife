@@ -189,7 +189,7 @@ internal fun <T> MenuPicker(
 				Spacer(Modifier.width(6.dp))
 				Icon(chevronUpDown, null, tint = Theme.accent, modifier = Modifier.size(14.dp))
 			}
-			DropdownMenu(expanded = open, onDismissRequest = { open = false }, containerColor = Theme.card) {
+			DropdownMenu(expanded = open, onDismissRequest = { open = false }, containerColor = Theme.card, shape = RoundedCornerShape(14.dp)) {
 				options.forEach { option ->
 					DropdownMenuItem(
 						text = { Text(title(option), style = Type.text(16), color = Theme.text) },

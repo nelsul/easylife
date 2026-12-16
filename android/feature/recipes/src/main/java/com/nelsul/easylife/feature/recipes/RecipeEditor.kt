@@ -145,7 +145,7 @@ internal fun RecipeEditor(recipe: Recipe?, saved: (Recipe) -> Unit) {
 				NumberRow(t("Minutes"), minutes) { minutes = it }
 			}
 
-			SectionHeader(t("Ingredients"))
+			SectionHeader(t("Ingredients"), large = true)
 			FormGroup {
 				lines.forEach { line ->
 					key(line.id) {
@@ -163,7 +163,7 @@ internal fun RecipeEditor(recipe: Recipe?, saved: (Recipe) -> Unit) {
 			}
 			SectionFooter(t("Name them as you'd call them at home, so the app can tell what's in your stock."))
 
-			SectionHeader(t("Steps"))
+			SectionHeader(t("Steps"), large = true)
 			FormGroup {
 				steps.forEachIndexed { i, step ->
 					key(step.id) {

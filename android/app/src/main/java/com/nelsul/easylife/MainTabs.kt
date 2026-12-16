@@ -1,5 +1,6 @@
 package com.nelsul.easylife
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -9,6 +10,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -52,7 +54,9 @@ fun MainTabs(navigator: NavigatorState) {
 	// Each tab keeps its scroll and state while another is shown.
 	val saved = rememberSaveableStateHolder()
 	Box(Modifier.fillMaxSize()) {
-		Box(Modifier.fillMaxSize()) {
+		// Edge to edge, the keyboard doesn't resize the window: the tab shrinks above it instead, so
+		// the field being typed in scrolls into view (the AI's hint at the bottom of Recipes).
+		Box(Modifier.fillMaxSize().imePadding()) {
 			saved.SaveableStateProvider(navigator.tab.name) {
 				when (navigator.tab) {
 					Tab.Home -> HomeView()
@@ -72,6 +76,8 @@ fun MainTabs(navigator: NavigatorState) {
 			)
 		}
 	}
+	// Android's back on another tab returns to Home first (the start of the app), then leaves it.
+	BackHandler(enabled = navigator.tab != Tab.Home && !navigator.presenting) { navigator.select(Tab.Home) }
 	// A link (or a push) asks for a tab.
 	LaunchedEffect(model.tabRequest) {
 		model.tabRequest?.let {

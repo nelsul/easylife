@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -70,10 +71,10 @@ import com.nelsul.easylife.shared.Type
 import com.nelsul.easylife.shared.pressable
 import com.nelsul.easylife.shared.rememberPhotoPicker
 import com.nelsul.easylife.shared.rememberTakePhoto
+import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import kotlin.coroutines.cancellation.CancellationException
 
 /** Posting a food status: the photo, a caption, a recipe it's from, and who sees it (iOS `StatusComposer`). [posted] runs after it's shared. */
 @Composable
@@ -219,7 +220,7 @@ fun StatusComposer(posted: () -> Unit) {
 						Spacer(Modifier.width(4.dp))
 						Icon(StatusIcons.upDown, null, tint = Theme.muted, modifier = Modifier.size(16.dp))
 					}
-					DropdownMenu(expanded = choosingRecipe, onDismissRequest = { choosingRecipe = false }, containerColor = Theme.card, modifier = Modifier.align(Alignment.CenterEnd)) {
+					DropdownMenu(expanded = choosingRecipe, onDismissRequest = { choosingRecipe = false }, containerColor = Theme.card, shape = RoundedCornerShape(14.dp), modifier = Modifier.align(Alignment.CenterEnd)) {
 						MenuChoice(t("None"), recipeId == null) { recipeId = null; choosingRecipe = false }
 						recipes.forEach { r ->
 							MenuChoice(r.fields.title, recipeId == r.id) { recipeId = r.id; choosingRecipe = false }

@@ -169,7 +169,7 @@ internal fun RecipeScreen(
 				if (r != null && (r.mine || isAdmin)) {
 					Box {
 						IconAction(RecipeIcons.more, t("More")) { menu = true }
-						DropdownMenu(expanded = menu, onDismissRequest = { menu = false }, containerColor = Theme.card) {
+						DropdownMenu(expanded = menu, onDismissRequest = { menu = false }, containerColor = Theme.card, shape = RoundedCornerShape(14.dp)) {
 							if (r.mine) {
 								MenuItem(t("Edit"), AppIcons.edit) {
 									menu = false
@@ -342,7 +342,7 @@ private fun Gallery(r: Recipe, removePhoto: (String) -> Unit) {
 					.pointerInput(r.mine) { if (r.mine) detectTapGestures(onLongPress = { menu = true }) },
 			) {
 				RecipePhoto(r.id, photo, Modifier.fillMaxSize())
-				DropdownMenu(expanded = menu, onDismissRequest = { menu = false }, containerColor = Theme.card) {
+				DropdownMenu(expanded = menu, onDismissRequest = { menu = false }, containerColor = Theme.card, shape = RoundedCornerShape(14.dp)) {
 					MenuItem(t("Remove photo"), AppIcons.trash, destructive = true) {
 						menu = false
 						removePhoto(photo)
