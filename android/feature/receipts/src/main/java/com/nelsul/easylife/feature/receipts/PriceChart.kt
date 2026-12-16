@@ -32,16 +32,21 @@ import com.nelsul.easylife.shared.Dyn
 import com.nelsul.easylife.shared.Theme
 import com.nelsul.easylife.shared.Type
 import java.time.ZoneId
+import kotlin.math.ceil
+import kotlin.math.floor
+import kotlin.math.log10
 import kotlin.math.max
+import kotlin.math.pow
+import kotlin.math.roundToInt
 
-/** The series colours, one per market, in order (Swift Charts' default palette, softened for the theme). */
+/** The series colours, one per market, in order: Swift Charts' default palette (the system colours). */
 private val palette = listOf(
-	Dyn(0x2B5F8C, 0xA9CDEE),
-	Dyn(0x2F7A57, 0x8FD4B2),
-	Dyn(0xC0661F, 0xF0B080),
-	Dyn(0x7A4FB5, 0xC6A8F0),
-	Dyn(0xB0436E, 0xF0A0C0),
-	Dyn(0x3E8C8C, 0x93D6D6),
+	Dyn(0x007AFF, 0x0A84FF),
+	Dyn(0x34C759, 0x30D158),
+	Dyn(0xFF9500, 0xFF9F0A),
+	Dyn(0xAF52DE, 0xBF5AF2),
+	Dyn(0xFF3B30, 0xFF453A),
+	Dyn(0x32ADE6, 0x64D2FF),
 )
 
 /**
@@ -61,22 +66,17 @@ internal fun PriceChart(points: List<PricePoint>, modifier: Modifier = Modifier)
 	Column(modifier.fillMaxWidth()) {
 		Canvas(Modifier.fillMaxWidth().height(164.dp)) {
 			if (sorted.isEmpty()) return@Canvas
+			// Like Swift Charts: the price axis starts at zero and ends on a round number, in round steps.
 			val prices = sorted.mapNotNull { it.unitPrice }
-			var low = prices.min()
-			var high = prices.max()
-			if (high - low < 0.01) {
-				low -= 1
-				high += 1
-			}
-			val pad = (high - low) * 0.1
-			low = max(0.0, low - pad)
-			high += pad
+			val step = niceStep(max(prices.maxOrNull() ?: 1.0, 0.01) / 4)
+			val low = 0.0
+			val high = ceil((prices.maxOrNull() ?: 1.0) / step).coerceAtLeast(1.0) * step
 			val start = sorted.first().purchasedAt.toEpochMilli().toDouble()
 			val end = max(sorted.last().purchasedAt.toEpochMilli().toDouble(), start + 1)
 
 			// The price labels on the right (as Swift Charts puts them) and the dates under the plot.
-			val ticks = (0..3).map { low + (high - low) * it / 3 }
-			val tickTexts = ticks.map { measurer.measure(Formats.money(it), label) }
+			val ticks = (0..(high / step).roundToInt()).map { it * step }
+			val tickTexts = ticks.map { measurer.measure(Formats.number(it), label) }
 			val axisWidth = tickTexts.maxOf { it.size.width } + 6.dp.toPx()
 			val firstDate = measurer.measure(Formats.dayMonth(sorted.first().purchasedAt.atZone(ZoneId.systemDefault())), label)
 			val lastDate = measurer.measure(Formats.dayMonth(sorted.last().purchasedAt.atZone(ZoneId.systemDefault())), label)
@@ -121,4 +121,10 @@ internal fun PriceChart(points: List<PricePoint>, modifier: Modifier = Modifier)
 			}
 		}
 	}
+}
+
+/** A round step at least [raw]: 1, 2 or 5 times a power of ten (how Swift Charts picks its ticks). */
+private fun niceStep(raw: Double): Double {
+	val magnitude = 10.0.pow(floor(log10(raw)))
+	return listOf(1.0, 2.0, 5.0, 10.0).first { it * magnitude >= raw } * magnitude
 }
