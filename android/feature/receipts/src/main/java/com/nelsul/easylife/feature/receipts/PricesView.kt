@@ -308,7 +308,7 @@ private fun PriceHistoryView(store: HouseStore, product: ProductPrices) {
 			}
 		}
 		item(key = "latest") {
-			ListSection(header = t("Latest at each market")) {
+			ListSection(header = t("Latest at each market"), largeHeader = true) {
 				product.markets.forEachIndexed { i, p ->
 					if (i > 0) RowDivider()
 					FormRow(minHeight = 52.dp) {
@@ -322,7 +322,7 @@ private fun PriceHistoryView(store: HouseStore, product: ProductPrices) {
 			}
 		}
 		item(key = "every") {
-			ListSection(header = t("Every purchase")) {
+			ListSection(header = t("Every purchase"), largeHeader = true) {
 				points.forEachIndexed { i, p ->
 					if (i > 0) RowDivider()
 					FormRow(minHeight = 52.dp) {

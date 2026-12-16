@@ -66,10 +66,18 @@ internal fun rowShape(first: Boolean, last: Boolean) = RoundedCornerShape(
 	bottomEnd = if (last) groupRadius else 0.dp,
 )
 
-/** A section's header above its rows (iOS `Section("…")`). */
+/**
+ * A section's header above its rows (iOS `Section("…")`): small in a `Form`, [large] and semibold in a
+ * `List` (how iOS 26 draws a plain `Text` header there).
+ */
 @Composable
-internal fun SectionHeader(text: String) {
-	Text(text, style = Type.text(13, FontWeight.SemiBold), color = Theme.muted, modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 6.dp))
+internal fun SectionHeader(text: String, large: Boolean = false) {
+	Text(
+		text,
+		style = if (large) Type.text(17, FontWeight.SemiBold) else Type.text(13, FontWeight.SemiBold),
+		color = Theme.muted,
+		modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = if (large) 8.dp else 6.dp),
+	)
 }
 
 /** A section's footer under its rows. */
@@ -80,9 +88,9 @@ internal fun SectionFooter(text: String) {
 
 /** A whole section: header, its rows on one card, footer. Rows are separated with [RowDivider]. */
 @Composable
-internal fun ListSection(header: String? = null, footer: String? = null, background: Color = Theme.card, content: @Composable ColumnScope.() -> Unit) {
+internal fun ListSection(header: String? = null, footer: String? = null, background: Color = Theme.card, largeHeader: Boolean = false, content: @Composable ColumnScope.() -> Unit) {
 	Column(Modifier.fillMaxWidth()) {
-		if (header != null) SectionHeader(header)
+		if (header != null) SectionHeader(header, largeHeader)
 		Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(groupRadius)).background(background), content = content)
 		if (footer != null) SectionFooter(footer)
 	}
@@ -169,18 +177,17 @@ internal fun <T> MenuPicker(
 ) {
 	var open by remember { mutableStateOf(false) }
 	Row(modifier.fillMaxWidth().heightIn(min = 48.dp).padding(start = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-		if (label != null) {
-			Text(label, style = Type.text(17), color = Theme.text)
-			Spacer(Modifier.weight(1f))
-		}
+		if (label != null) Text(label, style = Type.text(17), color = Theme.text)
+		// The value at the trailing end, in the accent colour (iOS's tint), with or without a label.
+		Spacer(Modifier.weight(1f))
 		Box {
 			Row(
 				Modifier.heightIn(min = 44.dp).pressable { open = true }.padding(horizontal = 16.dp),
 				verticalAlignment = Alignment.CenterVertically,
 			) {
-				Text(title(selected), style = Type.text(17), color = Theme.muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+				Text(title(selected), style = Type.text(17), color = Theme.accent, maxLines = 1, overflow = TextOverflow.Ellipsis)
 				Spacer(Modifier.width(6.dp))
-				Icon(chevronUpDown, null, tint = Theme.muted, modifier = Modifier.size(14.dp))
+				Icon(chevronUpDown, null, tint = Theme.accent, modifier = Modifier.size(14.dp))
 			}
 			DropdownMenu(expanded = open, onDismissRequest = { open = false }, containerColor = Theme.card) {
 				options.forEach { option ->

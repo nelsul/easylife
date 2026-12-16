@@ -192,7 +192,7 @@ private fun ReviewList(store: HouseStore, draft: ReceiptDraft, done: () -> Unit)
 			}
 		}
 		item(key = "items-header") {
-			Box(Modifier.padding(top = 24.dp)) { SectionHeader(t("%lld items", lines.size)) }
+			Box(Modifier.padding(top = 24.dp)) { SectionHeader(t("%lld items", lines.size), large = true) }
 		}
 		itemsIndexed(lines, key = { _, line -> line.id }) { i, line ->
 			SwipeToDelete(onDelete = { lines.removeAll { it.id == line.id } }, first = i == 0, last = i == lines.lastIndex) {
@@ -229,7 +229,7 @@ private fun ReviewList(store: HouseStore, draft: ReceiptDraft, done: () -> Unit)
 		item(key = "actions") {
 			Column(Modifier.padding(top = 24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
 				PrimaryButton(t("Confirm"), { confirm() }, enabled = !busy && lines.isNotEmpty(), busy = busy)
-				TextAction(t("Discard receipt"), { discarding = true }, Modifier.fillMaxWidth(), color = Theme.warn)
+				TextAction(t("Discard receipt"), { discarding = true }, Modifier.fillMaxWidth(), color = Theme.destructive)
 			}
 		}
 	}
@@ -255,8 +255,8 @@ private fun SwipeToDelete(onDelete: () -> Unit, first: Boolean, last: Boolean, c
 		enableDismissFromStartToEnd = false,
 		onDismiss = { if (it == SwipeToDismissBoxValue.EndToStart) onDelete() },
 		backgroundContent = {
-			Box(Modifier.fillMaxSize().background(Theme.warn).padding(end = 24.dp), contentAlignment = Alignment.CenterEnd) {
-				Icon(AppIcons.trash, t("Delete"), tint = Theme.onAccent, modifier = Modifier.size(22.dp))
+			Box(Modifier.fillMaxSize().background(Theme.destructive).padding(end = 24.dp), contentAlignment = Alignment.CenterEnd) {
+				Icon(AppIcons.trash, t("Delete"), tint = Color.White, modifier = Modifier.size(22.dp))
 			}
 		},
 	) {
