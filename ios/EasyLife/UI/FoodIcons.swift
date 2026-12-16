@@ -56,6 +56,39 @@ struct FoodIcon: Identifiable, Hashable {
 		.init(name: "toilet_paper", category: .hygiene, pt: "Papel higiênico", en: "Toilet paper"),
 		.init(name: "soap", category: .hygiene, pt: "Sabonete", en: "Soap"),
 		.init(name: "toothpaste", category: .hygiene, pt: "Pasta de dente", en: "Toothpaste"),
+		.init(name: "grape", category: .produce, pt: "Uva", en: "Grape"),
+		.init(name: "pineapple", category: .produce, pt: "Abacaxi", en: "Pineapple"),
+		.init(name: "watermelon", category: .produce, pt: "Melancia", en: "Watermelon"),
+		.init(name: "mango", category: .produce, pt: "Manga", en: "Mango"),
+		.init(name: "papaya", category: .produce, pt: "Mamão", en: "Papaya"),
+		.init(name: "bell_pepper", category: .produce, pt: "Pimentão", en: "Bell pepper"),
+		.init(name: "cucumber", category: .produce, pt: "Pepino", en: "Cucumber"),
+		.init(name: "corn", category: .produce, pt: "Milho", en: "Corn"),
+		.init(name: "broccoli", category: .produce, pt: "Brócolis", en: "Broccoli"),
+		.init(name: "pumpkin", category: .produce, pt: "Abóbora", en: "Pumpkin"),
+		.init(name: "cassava", category: .produce, pt: "Mandioca", en: "Cassava"),
+		.init(name: "cream", category: .dairyEggs, pt: "Creme de leite", en: "Cream"),
+		.init(name: "condensed_milk", category: .dairyEggs, pt: "Leite condensado", en: "Condensed milk"),
+		.init(name: "pork", category: .meatFish, pt: "Carne de porco", en: "Pork"),
+		.init(name: "sausage", category: .meatFish, pt: "Linguiça", en: "Sausage"),
+		.init(name: "ham", category: .meatFish, pt: "Presunto", en: "Ham"),
+		.init(name: "shrimp", category: .meatFish, pt: "Camarão", en: "Shrimp"),
+		.init(name: "cookies", category: .pantry, pt: "Biscoito", en: "Cookies"),
+		.init(name: "chocolate", category: .pantry, pt: "Chocolate", en: "Chocolate"),
+		.init(name: "tomato_sauce", category: .pantry, pt: "Molho de tomate", en: "Tomato sauce"),
+		.init(name: "salt", category: .pantry, pt: "Sal", en: "Salt"),
+		.init(name: "tea", category: .pantry, pt: "Chá", en: "Tea"),
+		.init(name: "honey", category: .pantry, pt: "Mel", en: "Honey"),
+		.init(name: "cereal", category: .pantry, pt: "Cereal", en: "Cereal"),
+		.init(name: "soda", category: .drinks, pt: "Refrigerante", en: "Soda"),
+		.init(name: "beer", category: .drinks, pt: "Cerveja", en: "Beer"),
+		.init(name: "wine", category: .drinks, pt: "Vinho", en: "Wine"),
+		.init(name: "bleach", category: .cleaning, pt: "Água sanitária", en: "Bleach"),
+		.init(name: "laundry", category: .cleaning, pt: "Sabão em pó", en: "Laundry detergent"),
+		.init(name: "trash_bags", category: .cleaning, pt: "Saco de lixo", en: "Trash bags"),
+		.init(name: "shampoo", category: .hygiene, pt: "Xampu", en: "Shampoo"),
+		.init(name: "toothbrush", category: .hygiene, pt: "Escova de dente", en: "Toothbrush"),
+		.init(name: "diapers", category: .hygiene, pt: "Fralda", en: "Diapers"),
 		.init(name: "box", category: .other, pt: "Outros", en: "Other"),
 	]
 
@@ -63,6 +96,14 @@ struct FoodIcon: Identifiable, Hashable {
 
 	/// The icon whose name best fits what the person typed, to fill in a new item.
 	static func suggestion(for itemName: String) -> FoodIcon? {
+		// The longest icon name the item's name holds as whole words: "Leite condensado" is
+		// condensed milk before milk.
+		let fold = { (t: String) in " " + t.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil) + " " }
+		let item = fold(itemName)
+		if let whole = all.filter({ item.contains(fold($0.pt)) || item.contains(fold($0.en)) })
+			.max(by: { max($0.pt.count, $0.en.count) < max($1.pt.count, $1.en.count) }) {
+			return whole
+		}
 		let words = itemName.split(separator: " ").map(String.init)
 		guard let first = words.first, first.count >= 3 else { return nil }
 		return all.first { $0.matches(first) } ?? words.dropFirst().lazy.compactMap { w in w.count >= 3 ? all.first { $0.matches(w) } : nil }.first
