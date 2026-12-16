@@ -27,19 +27,16 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DatePicker
-import androidx.compose.material3.DatePickerDefaults
-import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.SwipeToDismissBox
 import androidx.compose.material3.SwipeToDismissBoxValue
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
 import androidx.compose.material3.TimePickerDefaults
-import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
@@ -78,6 +75,7 @@ import com.nelsul.easylife.core.t
 import com.nelsul.easylife.shared.AppIcons
 import com.nelsul.easylife.shared.BarButton
 import com.nelsul.easylife.shared.ConfirmDialog
+import com.nelsul.easylife.shared.DayPickerDialog
 import com.nelsul.easylife.shared.HouseStore
 import com.nelsul.easylife.shared.ItemIconView
 import com.nelsul.easylife.shared.LocalNavigator
@@ -89,14 +87,13 @@ import com.nelsul.easylife.shared.Theme
 import com.nelsul.easylife.shared.Type
 import com.nelsul.easylife.shared.closeButton
 import com.nelsul.easylife.shared.pressable
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import java.time.Instant
 import java.time.LocalDateTime
 import java.time.ZoneId
-import java.time.ZoneOffset
 import kotlin.coroutines.cancellation.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
  * Reviewing a receipt before it counts: the market, the date and every line (name, amount, price, and
@@ -322,28 +319,7 @@ private fun DateTimeRow(label: String, value: LocalDateTime, onChange: (LocalDat
 		Spacer(Modifier.width(6.dp))
 		Chip(Formats.date(value, "jmm")) { pickingTime = true }
 	}
-	if (pickingDay) {
-		val state = rememberDatePickerState(initialSelectedDateMillis = value.toLocalDate().atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli())
-		val colors = DatePickerDefaults.colors(containerColor = Theme.card)
-		DatePickerDialog(
-			onDismissRequest = { pickingDay = false },
-			confirmButton = {
-				TextButton(onClick = {
-					state.selectedDateMillis?.let { ms ->
-						val day = Instant.ofEpochMilli(ms).atZone(ZoneOffset.UTC).toLocalDate()
-						onChange(value.with(day))
-					}
-					pickingDay = false
-				}) { Text(t("Done"), style = Type.text(16, FontWeight.SemiBold), color = Theme.accent) }
-			},
-			dismissButton = {
-				TextButton(onClick = { pickingDay = false }) { Text(t("Cancel"), style = Type.text(16, FontWeight.Medium), color = Theme.accent) }
-			},
-			colors = colors,
-		) {
-			DatePicker(state, colors = colors)
-		}
-	}
+	if (pickingDay) DayPickerDialog(value.toLocalDate(), { onChange(value.with(it)) }, { pickingDay = false })
 	if (pickingTime) {
 		val state = rememberTimePickerState(value.hour, value.minute, android.text.format.DateFormat.is24HourFormat(context))
 		AlertDialog(

@@ -1,6 +1,5 @@
 package com.nelsul.easylife.feature.stock
 
-import android.content.res.Configuration
 import android.graphics.BitmapFactory
 import android.net.Uri
 import androidx.compose.animation.AnimatedVisibility
@@ -28,16 +27,11 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DatePicker
-import androidx.compose.material3.DatePickerDialog
-import androidx.compose.material3.DatePickerDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -55,7 +49,6 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -64,7 +57,6 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.nelsul.easylife.core.AppLanguage
 import com.nelsul.easylife.core.Formats
 import com.nelsul.easylife.core.ItemCategory
 import com.nelsul.easylife.core.ItemFields
@@ -77,6 +69,7 @@ import com.nelsul.easylife.core.t
 import com.nelsul.easylife.shared.AppTextField
 import com.nelsul.easylife.shared.BarButton
 import com.nelsul.easylife.shared.Card
+import com.nelsul.easylife.shared.DayPickerDialog
 import com.nelsul.easylife.shared.FoodIcon
 import com.nelsul.easylife.shared.HouseStore
 import com.nelsul.easylife.shared.ItemIconView
@@ -90,12 +83,10 @@ import com.nelsul.easylife.shared.Theme
 import com.nelsul.easylife.shared.Type
 import com.nelsul.easylife.shared.pressable
 import com.nelsul.easylife.shared.rememberPhotoPicker
+import java.time.LocalDate
+import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import java.time.Instant
-import java.time.LocalDate
-import java.time.ZoneOffset
-import kotlin.coroutines.cancellation.CancellationException
 
 private enum class EditorKind { Stock, List }
 
@@ -260,30 +251,7 @@ private fun Editor(store: HouseStore, kind: EditorKind, stock: StockItem?, list:
 		}
 	}
 
-	if (pickingDate) {
-		val state = rememberDatePickerState(initialSelectedDateMillis = expiry.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli())
-		DatePickerDialog(
-			onDismissRequest = { pickingDate = false },
-			confirmButton = {
-				TextButton(onClick = {
-					state.selectedDateMillis?.let { expiry = Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate() }
-					pickingDate = false
-				}) { Text(t("Done"), style = Type.text(16, FontWeight.SemiBold), color = Theme.accent) }
-			},
-			dismissButton = {
-				TextButton(onClick = { pickingDate = false }) { Text(t("Cancel"), style = Type.text(16, FontWeight.Medium), color = Theme.accent) }
-			},
-			colors = DatePickerDefaults.colors(containerColor = Theme.card),
-		) {
-			// The calendar in the app's language, which can differ from the phone's.
-			val base = LocalConfiguration.current
-			val locale = AppLanguage.locale
-			val configuration = remember(base, locale) { Configuration(base).apply { setLocale(locale) } }
-			CompositionLocalProvider(LocalConfiguration provides configuration) {
-				DatePicker(state, title = null, showModeToggle = false, colors = DatePickerDefaults.colors(containerColor = Theme.card))
-			}
-		}
-	}
+	if (pickingDate) DayPickerDialog(expiry, { expiry = it }, { pickingDate = false })
 }
 
 /** The unit picker's options: none (shown as [none]) and every unit. */
@@ -417,7 +385,7 @@ fun IconPicker(store: HouseStore, icon: ItemIcon, category: ItemCategory, onChos
 				Column {
 					Text(t("Type one emoji."), style = Type.text(15), color = Theme.muted)
 					Spacer(Modifier.height(12.dp))
-					AppTextField(emoji, { emoji = it }, "🍎")
+					AppTextField(emoji, { emoji = it }, "🍎", autofocus = true)
 				}
 			},
 			confirmButton = {
