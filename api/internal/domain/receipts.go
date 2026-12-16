@@ -30,6 +30,12 @@ type ReceiptLine struct {
 	TotalPrice float64
 	// ToStock: on confirming, the item goes into the stock (and leaves the shopping list).
 	ToStock bool
+	// GTIN is the barcode (14 digits), when the receipt shows a valid one. GenericName is the
+	// product as the price base knows it, the same in every house ("Leite integral 1 L").
+	// PriceKey groups the line's prices across houses; it is set on confirming.
+	GTIN        string
+	GenericName string
+	PriceKey    string
 }
 
 // ReceiptRead is what was read from a receipt.

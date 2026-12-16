@@ -26,6 +26,7 @@ type Server struct {
 	Push     *usecase.Push
 	Recipes  *usecase.Recipes
 	Status   *usecase.Status
+	Prices   *usecase.Prices
 	// Hub passes changes to the apps that have a house open; it is also Stock's Events.
 	Hub *Hub
 	// PublicURL is where the API is reached from outside (https://easylife.nelsul.com), for links.
@@ -68,6 +69,7 @@ func (s *Server) Handler() http.Handler {
 			r.Get("/recipes/{id}/photos/{photoId}", s.handleRecipePhoto)
 			r.Delete("/recipes/{id}/photos/{photoId}", s.handleDeleteRecipePhoto)
 			r.Get("/houses/{id}/recipes/suggestions", s.handleRecipeSuggestions)
+			r.Get("/houses/{id}/list/prices", s.handleListPrices)
 
 			// Food status: photos friends see for 24 hours.
 			r.Get("/status", s.handleStatusFeed)

@@ -213,10 +213,13 @@ func (r *Receipts) Confirm(ctx context.Context, userID, houseID, draftID string,
 	}
 	lines := make([]domain.ReceiptLine, len(review.Lines))
 	total := 0.0
+	read := priceIDs(d.Lines)
 	for i, l := range review.Lines {
 		if lines[i], err = l.Clean(); err != nil {
 			return domain.Purchase{}, err
 		}
+		// The barcode and generic name come from the reading, never from the app.
+		lines[i].GTIN, lines[i].GenericName = read(lines[i].RawName)
 		if err := checkIcon(ctx, r.Stock, houseID, lines[i].Icon); err != nil {
 			return domain.Purchase{}, err
 		}
@@ -270,6 +273,9 @@ func (r *Receipts) Confirm(ctx context.Context, userID, houseID, draftID string,
 	name := domain.CleanMarketName(review.MarketName)
 	if name == "" {
 		name = d.MarketName
+	}
+	if err := r.priceKeys(ctx, houseID, lines); err != nil {
+		return domain.Purchase{}, err
 	}
 	p := domain.Purchase{Source: d.Source, Market: domain.Market{CNPJ: d.MarketCNPJ, Name: name}, PurchasedAt: when, Total: total, ItemCount: len(lines)}
 	out, err := r.Repo.ConfirmPurchase(ctx, houseID, draftID, p, d.AccessKey, lines, moves, listIDs, userID)
@@ -331,4 +337,44 @@ func (r *Receipts) Spending(ctx context.Context, userID, houseID string, month t
 	}
 	from := time.Date(month.Year(), month.Month(), 1, 0, 0, 0, 0, month.Location())
 	return r.Repo.Spending(ctx, houseID, from, from.AddDate(0, 1, 0))
+}
+
+// priceIDs hands out the barcode and generic name the reading gave each printed line, matched by
+// the line's printed text, each reading line once.
+func priceIDs(readLines []domain.ReceiptLine) func(rawName string) (gtin, generic string) {
+	used := make([]bool, len(readLines))
+	return func(raw string) (string, string) {
+		for i, l := range readLines {
+			if !used[i] && raw != "" && l.RawName == raw {
+				used[i] = true
+				return l.GTIN, l.GenericName
+			}
+		}
+		return "", ""
+	}
+}
+
+// priceKeys gives each line the key its prices are grouped by. A barcode already known takes
+// the generic name most lines gave it, so the AI's wording doesn't split a product.
+func (r *Receipts) priceKeys(ctx context.Context, houseID string, lines []domain.ReceiptLine) error {
+	var gtins []string
+	for _, l := range lines {
+		if l.GTIN != "" {
+			gtins = append(gtins, l.GTIN)
+		}
+	}
+	known := map[string]string{}
+	if len(gtins) > 0 {
+		var err error
+		if known, err = r.Repo.GenericNames(ctx, gtins); err != nil {
+			return err
+		}
+	}
+	for i, l := range lines {
+		if name := known[l.GTIN]; l.GTIN != "" && name != "" {
+			lines[i].GenericName = name
+		}
+		lines[i].PriceKey = domain.PriceKey(houseID, lines[i].GenericName, l.Name)
+	}
+	return nil
 }

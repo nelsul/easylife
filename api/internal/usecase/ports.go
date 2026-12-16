@@ -180,6 +180,9 @@ type ReceiptRepository interface {
 
 	// KnownNames is the names the house already uses: its stock and the products it bought.
 	KnownNames(ctx context.Context, houseID string) ([]string, error)
+	// GenericNames is, for each barcode, the generic name most purchase lines in any house gave
+	// it, so the same product keeps one name in the price base.
+	GenericNames(ctx context.Context, gtins []string) (map[string]string, error)
 	// Products is what the house bought whose name contains query (all for an empty one), with
 	// the latest price at each market, most recently bought first.
 	Products(ctx context.Context, houseID, query string, limit int) ([]domain.ProductPrices, error)

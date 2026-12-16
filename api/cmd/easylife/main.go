@@ -164,6 +164,7 @@ func run(log *slog.Logger) error {
 		Push:      push,
 		Recipes:   recipes,
 		Status:    status,
+		Prices:    &usecase.Prices{Houses: houses, Stock: stock, Repo: &postgres.Prices{DB: db}},
 		Hub:       hub,
 		PublicURL: cfg.PublicURL,
 		Log:       log,

@@ -292,6 +292,7 @@ func newTestServerWith(t *testing.T, handles ...string) *testServer {
 	status := &usecase.Status{Repo: &postgres.Status{DB: db}, Accounts: accounts, Photos: photos, Recipes: recipes}
 	s := &Server{
 		Status:    status,
+		Prices:    &usecase.Prices{Houses: houses, Stock: stockRepo, Repo: &postgres.Prices{DB: db}},
 		Recipes:   recipes,
 		Receipts:  receipts,
 		Push:      push,
