@@ -76,7 +76,7 @@ struct StatusViewer: View {
 				}
 			}
 			HStack(spacing: 10) {
-				Avatar(name: pages.person.name, size: 36)
+				Avatar(name: pages.person.name, size: 36, url: pages.person.avatarURL)
 				VStack(alignment: .leading, spacing: 1) {
 					Text(pages.mine ? String(localized: "You") : pages.person.name).font(Type.text(15, .semibold)).foregroundColor(.white)
 					Text(ago(post.createdAt)).font(Type.text(12)).foregroundColor(.white.opacity(0.75))
@@ -250,7 +250,7 @@ struct StatusActivityView: View {
 						}
 						ForEach(activity.views, id: \.person.id) { v in
 							HStack(spacing: 12) {
-								Avatar(name: v.person.name, size: 36)
+								Avatar(name: v.person.name, size: 36, url: v.person.avatarURL)
 								Text(v.person.name).font(Type.text(16))
 								Spacer()
 								if !v.reaction.isEmpty { Text(v.reaction).font(.system(size: 24)) }

@@ -95,7 +95,7 @@ struct PeopleView: View {
 				.foregroundColor(Theme.text)
 			ForEach(requests) { p in
 				HStack(spacing: 12) {
-					PersonRow(name: p.name, handle: p.handle)
+					PersonRow(name: p.name, handle: p.handle, avatarURL: p.avatarURL)
 					Button { act(p.id) { try await API.declineRequest(p.id, in: house.id) } } label: {
 						Image(systemName: "xmark").font(.system(size: 15, weight: .bold))
 					}
@@ -131,7 +131,7 @@ struct PeopleView: View {
 			}
 			ForEach(friends) { f in
 				HStack(spacing: 12) {
-					PersonRow(name: f.name, handle: f.handle)
+					PersonRow(name: f.name, handle: f.handle, avatarURL: f.avatarURL)
 					friendAction(f)
 				}
 				.disabled(busy != nil)
@@ -207,10 +207,11 @@ struct PeopleView: View {
 struct PersonRow: View {
 	let name: String
 	let handle: String
+	var avatarURL = ""
 
 	var body: some View {
 		HStack(spacing: 12) {
-			Avatar(name: name.isEmpty ? handle : name, size: 36)
+			Avatar(name: name.isEmpty ? handle : name, size: 36, url: avatarURL)
 			VStack(alignment: .leading, spacing: 2) {
 				Text(name.isEmpty ? handle : name)
 					.font(Type.text(15, .medium))

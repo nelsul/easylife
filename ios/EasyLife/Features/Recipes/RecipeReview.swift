@@ -54,7 +54,7 @@ struct RecipeAdminsView: View {
 			Section {
 				ForEach(admins) { a in
 					HStack(spacing: 12) {
-						Avatar(name: a.person.name, size: 40)
+						Avatar(name: a.person.name, size: 40, url: a.person.avatarURL)
 						VStack(alignment: .leading, spacing: 2) {
 							Text(a.person.name).font(Type.text(16, .medium)).foregroundColor(Theme.text)
 							Text("@\(a.person.handle)").font(Type.text(13)).foregroundColor(Theme.muted)

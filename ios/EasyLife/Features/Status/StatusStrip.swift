@@ -68,7 +68,7 @@ struct StatusStrip: View {
 			if status.mine.isEmpty { composing = true } else if let me { viewing = StatusPages(person: me, posts: status.mine, mine: true) }
 		} label: {
 			StatusCircle(postID: status.mine.last?.id, name: String(localized: "You"), ring: status.mine.isEmpty ? .clear : Theme.divider,
-				placeholder: me?.name ?? "?")
+				placeholder: me?.name ?? "?", avatarURL: me?.avatarURL ?? "")
 				.overlay(alignment: .topTrailing) {
 					Button { composing = true } label: {
 						Image(systemName: "plus").font(.system(size: 12, weight: .bold)).foregroundColor(Theme.onAccent)
@@ -90,6 +90,7 @@ struct StatusCircle: View {
 	let name: String
 	let ring: Color
 	var placeholder: String?
+	var avatarURL = ""
 
 	var body: some View {
 		VStack(spacing: 6) {
@@ -97,7 +98,7 @@ struct StatusCircle: View {
 				if let postID {
 					StatusPhoto(postID: postID, fill: true, thumb: true)
 				} else {
-					Avatar(name: placeholder ?? name, size: 64)
+					Avatar(name: placeholder ?? name, size: 64, url: avatarURL)
 				}
 			}
 			.frame(width: 64, height: 64)

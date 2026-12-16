@@ -6,6 +6,7 @@ struct HomeView: View {
 	@Binding var tab: Tab
 	@EnvironmentObject private var model: AppModel
 	@State private var creating = false
+	@State private var settings = false
 	@StateObject private var status = StatusModel()
 
 	var body: some View {
@@ -44,6 +45,7 @@ struct HomeView: View {
 		}
 		.task { await status.load() }
 		.sheet(isPresented: $creating) { NewHouseView() }
+		.sheet(isPresented: $settings) { SettingsView() }
 		.sheet(item: $model.peopleOf) { PeopleView(house: $0) }
 	}
 
@@ -55,15 +57,11 @@ struct HomeView: View {
 			}
 			Spacer(minLength: 8)
 			if !model.houses.isEmpty { housePicker }
-			Menu {
-				if let me = model.me { Text(verbatim: "\(me.name) · @\(me.handle)") }
-				Button(role: .destructive) { Task { await model.signOut() } } label: {
-					Label("Sign out", systemImage: "rectangle.portrait.and.arrow.right")
-				}
-			} label: {
-				Avatar(name: model.me?.name ?? "?", size: 44)
+			Button { settings = true } label: {
+				Avatar(name: model.me?.name ?? "?", size: 44, url: model.me?.avatarURL ?? "")
 			}
-			.accessibilityLabel(Text("Profile"))
+			.buttonStyle(.plain)
+			.accessibilityLabel(Text("Settings"))
 		}
 		.frame(minHeight: 44)
 	}
@@ -125,7 +123,7 @@ private struct HouseCard: View {
 				.foregroundColor(Theme.muted)
 				.padding(.top, 4)
 			ForEach(members) { m in
-				PersonRow(name: m.name, handle: m.handle)
+				PersonRow(name: m.name, handle: m.handle, avatarURL: m.avatarURL)
 			}
 			.padding(.top, 8)
 			if house.role == .owner {

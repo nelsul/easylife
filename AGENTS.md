@@ -50,6 +50,8 @@ Status: built so far, in the API and the iOS app: sign-in through the account se
   - A post has the photo, an optional **caption** (up to 150 characters) and an optional **link to a recipe**.
   - Friends can **react with an emoji** and **reply with text**; only the author sees reactions and replies. The author sees **who viewed** each post.
   - After 24 hours the post, its photo, views, reactions and replies are **deleted for good**.
+- **Settings** (the profile photo on the home screen opens them): the person changes their **profile photo** (camera or library; it's stored by the account service, so it's the same in every nelsul.com app) and the app's **language** (the iPhone's, Português or English; iOS applies it when the app next opens, and pushes follow the iPhone's language). Signing out is there too.
+- **Adding from a photo**: before adding, each item the AI found shows its **amount**, with – and + (a step that fits the unit) and a tap on the number for the exact amount and unit.
 
 ## Rules
 
