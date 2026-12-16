@@ -216,6 +216,12 @@ var FoodIcons = []string{
 	"milk", "eggs", "cheese", "yogurt", "butter", "chicken", "beef", "fish",
 	"rice", "beans", "pasta", "bread", "coffee", "sugar", "oil", "flour", "water", "juice",
 	"detergent", "sponge", "toilet_paper", "soap", "toothpaste", "box",
+	// Added in the second batch.
+	"grape", "pineapple", "watermelon", "mango", "papaya", "bell_pepper", "cucumber", "corn",
+	"broccoli", "pumpkin", "cassava", "cream", "condensed_milk", "pork", "sausage", "ham",
+	"shrimp", "cookies", "chocolate", "tomato_sauce", "salt", "tea", "honey", "cereal",
+	"soda", "beer", "wine", "bleach", "laundry", "trash_bags", "shampoo", "toothbrush",
+	"diapers",
 }
 
 // StockSuggestion is an item the AI saw in a photo of the fridge, the pantry or the groceries,

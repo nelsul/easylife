@@ -20,6 +20,8 @@ final class AppModel: ObservableObject {
 	@Published var tabRequest: Tab?
 	/// The house whose people screen is open (from the home, or a push about a request to join).
 	@Published var peopleOf: House?
+	/// A recipe a tapped push asks for; the recipes tab opens it.
+	@Published var recipeRequest: String?
 	/// The open house, kept between launches.
 	@Published var currentHouseID: String? {
 		didSet { UserDefaults.standard.set(currentHouseID, forKey: "currentHouseID") }
@@ -49,7 +51,7 @@ final class AppModel: ObservableObject {
 			async let waiting = API.myInvites()
 			(me, houses, invites) = try await (person, list, waiting)
 			phase = .signedIn
-			Push.shared.open = { [weak self] kind, houseID in Task { await self?.openPush(kind, houseID) } }
+			Push.shared.open = { [weak self] kind, ids in Task { await self?.openPush(kind, ids) } }
 			Task { await Push.shared.askOrRegister() }
 			await loadMembers()
 		} catch let e as APIError where e.isUnauthorized {
@@ -104,7 +106,16 @@ final class AppModel: ObservableObject {
 
 	/// A house's link was opened (easylife://join/<code>).
 	func open(_ url: URL) {
-		if let code = EasyLifeKit.joinCode(from: url) { joinCode = code }
+		if let code = EasyLifeKit.joinCode(from: url) {
+			joinCode = code
+		} else if url.scheme == "easylife", url.host == "open" {
+			// From a widget or the Live Activity: easylife://open/list, /stock or /home.
+			switch url.lastPathComponent {
+			case "list": tabRequest = .list
+			case "stock": tabRequest = .stock
+			default: tabRequest = .home
+			}
+		}
 	}
 
 	/// After joining a house (an invite accepted, a link that let the person in): show it.
@@ -143,7 +154,17 @@ final class AppModel: ObservableObject {
 	}
 
 	/// A tapped push: the house it's about, on the screen that shows it.
-	func openPush(_ kind: String, _ houseID: String) async {
+	func openPush(_ kind: String, _ ids: PushIDs) async {
+		if let recipe = ids.recipe {
+			tabRequest = .recipes
+			recipeRequest = recipe
+			return
+		}
+		if ids.post != nil {
+			tabRequest = .home
+			return
+		}
+		guard let houseID = ids.house else { return }
 		switch kind {
 		case "invited":
 			await load()
@@ -166,6 +187,8 @@ final class AppModel: ObservableObject {
 		await Push.shared.forget()
 		await Accounts.logout()
 		PhotoCache.shared.clear()
+		WidgetSync.clear()
+		LiveShopping.end()
 		me = nil
 		houses = []
 		members = []

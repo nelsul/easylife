@@ -44,6 +44,7 @@ final class RecipesModel: ObservableObject {
 /// the person may see.
 struct RecipesView: View {
 	let store: HouseStore?
+	@EnvironmentObject private var app: AppModel
 	@StateObject private var model = RecipesModel()
 	@State private var path: [RecipeRoute] = []
 	@State private var showingAll = false
@@ -113,10 +114,21 @@ struct RecipesView: View {
 				try? await Task.sleep(nanoseconds: 300_000_000)
 				await model.search(query)
 			}
-			.onAppear { if model.loaded { reload() } }
+			.onAppear {
+				if model.loaded { reload() }
+				openRequested()
+			}
+			.onChange(of: app.recipeRequest) { _ in openRequested() }
 			.refreshable { await model.load(houseID: store?.houseID) }
 			.tabBarClearance()
 		}
+	}
+
+	/// A recipe a push asked for.
+	private func openRequested() {
+		guard let id = app.recipeRequest else { return }
+		app.recipeRequest = nil
+		path = [.recipe(id, missing: nil)]
 	}
 
 	private func reload() {

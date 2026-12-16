@@ -62,7 +62,9 @@ type Recipes struct {
 	AI RecipeGenerator
 	// ConfigAdmins are the handles that are always admins (RECIPE_ADMINS).
 	ConfigAdmins []string
-	Now          func() time.Time
+	// Notify tells authors about reviews; nil tells nobody.
+	Notify Notifier
+	Now    func() time.Time
 }
 
 // Admin is a recipe admin; Configured ones come from the configuration and can't be removed.
@@ -387,7 +389,15 @@ func (rc *Recipes) Review(ctx context.Context, u domain.User, id string, approve
 	if err := rc.Repo.SetStatus(ctx, id, status, u.ID, note); err != nil {
 		return domain.Recipe{}, err
 	}
-	return rc.Repo.Recipe(ctx, id)
+	r, err := rc.Repo.Recipe(ctx, id)
+	if err == nil && r.Author.ID != u.ID {
+		kind := domain.NoticeRecipeApproved
+		if !approve {
+			kind = domain.NoticeRecipeDeclined
+		}
+		notify(rc.Notify, []string{r.Author.ID}, domain.Notice{Kind: kind, RecipeID: r.ID, Recipe: r.Title, Text: note})
+	}
+	return r, err
 }
 
 // Admins lists the recipe admins: the configured ones (who signed in at least once) and the

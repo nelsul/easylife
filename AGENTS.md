@@ -149,10 +149,10 @@ Other API rules:
 
 On the iPhones that have them (the app works without them on older ones):
 
-- **Widgets**: shopping list, items about to expire, the month's spending.
-- **Siri and Shortcuts** (App Intents): "add milk to the list", "what's in the fridge?".
-- **Live Activity**: the shopping list on the lock screen and in the Dynamic Island while at the market.
-- **On-device intelligence** (Foundation Models, iOS 26+): small tasks without sending data to the server, such as suggesting an item's icon and category.
+- **Widgets** (`ios/EasyLifeWidgets`, iOS 16.1+): shopping list, items about to expire, the month's spending. They read a snapshot the app writes into the **App Group** `group.com.nelsul.easylife` (`ios/Shared/WidgetData.swift`, `App/WidgetSync.swift`) and never call the API or hold the session; a tap opens `easylife://open/list|stock|home`.
+- **Siri and Shortcuts** (App Intents, `Intents/EasyLifeIntents.swift`): add to the list (Siri asks what: App Shortcut phrases can't hold free text), what's in the fridge, freezer or pantry, and what's on the list. Phrases in `Resources/<lang>.lproj/AppShortcuts.strings` (the `.xcstrings` form needs iOS 17).
+- **Live Activity** (`App/LiveShopping.swift`): starts when the person puts the first item in the cart, follows the list while the app sees it change, ends on finishing the trip or an empty list. It isn't pushed by the server, so another person's ticks show when this phone's app next sees them.
+- **On-device intelligence** (Foundation Models, iOS 26+ with Apple Intelligence, `Features/Stock/OnDeviceSuggest.swift`): when an item's name matches no icon by its words, the on-device model suggests the category, and an icon only when its own description names it.
 
 ### Design files
 

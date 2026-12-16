@@ -33,6 +33,12 @@ const (
 	NoticeJoinApproved NoticeKind = "join_approved"
 	// NoticeExpiring goes to everyone in a house, once a day, for items that started expiring.
 	NoticeExpiring NoticeKind = "expiring"
+	// NoticeRecipeApproved and NoticeRecipeDeclined go to a recipe's author after a review.
+	NoticeRecipeApproved NoticeKind = "recipe_approved"
+	NoticeRecipeDeclined NoticeKind = "recipe_declined"
+	// NoticeStatusReaction and NoticeStatusReply go to a status's author.
+	NoticeStatusReaction NoticeKind = "status_reaction"
+	NoticeStatusReply    NoticeKind = "status_reply"
 )
 
 // Notice is one push notification, before it is put into words: the app has the words, in the
@@ -45,6 +51,11 @@ type Notice struct {
 	Actor string
 	// Items are the names of the expiring items, soonest first.
 	Items []string
+	// RecipeID and Recipe (its title) for a review; PostID for a status.
+	RecipeID, Recipe string
+	PostID           string
+	// Text is a decline's note or a reply; Emoji a reaction.
+	Text, Emoji string
 }
 
 // ExpiringItem is a stock item that started expiring, for the daily notice.

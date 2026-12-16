@@ -155,8 +155,8 @@ func run(log *slog.Logger) error {
 	receipts := &usecase.Receipts{Houses: houses, Repo: &postgres.Receipts{DB: db}, Stock: stock, Reader: reader,
 		NFCe: sefaz.New(), Photos: photos, Events: hub}
 	recipes := &usecase.Recipes{Repo: &postgres.Recipes{DB: db}, Houses: houses, Stock: stock, Photos: photos, Images: images, AI: cook,
-		ConfigAdmins: cfg.RecipeAdmins}
-	status := &usecase.Status{Repo: &postgres.Status{DB: db}, Accounts: directory, Photos: photos, Images: images, Recipes: recipes}
+		ConfigAdmins: cfg.RecipeAdmins, Notify: push}
+	status := &usecase.Status{Repo: &postgres.Status{DB: db}, Accounts: directory, Photos: photos, Images: images, Recipes: recipes, Notify: push}
 	api := &httpapi.Server{
 		Sessions:  &usecase.Sessions{Accounts: directory, Users: users},
 		Houses:    &usecase.Houses{Repo: houses},

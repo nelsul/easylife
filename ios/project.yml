@@ -24,14 +24,33 @@ settings:
     ENABLE_USER_SCRIPT_SANDBOXING: YES
     LOCALIZATION_PREFERS_STRING_CATALOGS: YES
     SWIFT_EMIT_LOC_STRINGS: YES
+# Declared, so the app's scheme exists next to the widgets' (Xcode only makes one by itself).
+schemes:
+  EasyLife:
+    build:
+      targets:
+        EasyLife: all
+    run:
+      config: Debug
+    archive:
+      config: Release
+  EasyLifeWidgets:
+    build:
+      targets:
+        EasyLifeWidgets: all
+    run:
+      config: Debug
 targets:
   EasyLife:
     type: application
     platform: iOS
     sources:
       - path: EasyLife
+      # Shared with the widgets: the snapshot they read and the Live Activity's attributes.
+      - path: Shared
     dependencies:
       - package: EasyLifeKit
+      - target: EasyLifeWidgets
       # Linked so Xcode's App Intents metadata step finds it instead of warning on every build.
       - sdk: AppIntents.framework
     info:
@@ -59,11 +78,15 @@ targets:
         UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
         NSAppTransportSecurity:
           NSAllowsLocalNetworking: true
+        # The shopping trip on the lock screen (App/LiveShopping.swift).
+        NSSupportsLiveActivities: true
     # Push notifications (App/Push.swift). "development" here; the App Store export signs it as production.
     entitlements:
       path: EasyLife/EasyLife.entitlements
       properties:
         aps-environment: development
+        # Shared with the widgets (approved by Nelson).
+        com.apple.security.application-groups: [group.com.nelsul.easylife]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.nelsul.easylife
@@ -72,3 +95,42 @@ targets:
         CURRENT_PROJECT_VERSION: "1"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         CODE_SIGN_STYLE: Automatic
+
+  # Widgets and the Live Activity. They read the snapshot the app writes into the App Group and
+  # never call the API. ActivityKit needs iOS 16.1, so the extension starts there.
+  EasyLifeWidgets:
+    type: app-extension
+    platform: iOS
+    deploymentTarget: "16.1"
+    sources:
+      - path: EasyLifeWidgets
+      - path: Shared
+      - path: EasyLife/UI/Theme.swift
+      - path: EasyLife/Resources/Fonts
+        buildPhase: resources
+    dependencies:
+      - sdk: WidgetKit.framework
+      - sdk: SwiftUI.framework
+    info:
+      path: EasyLifeWidgets/Info.plist
+      properties:
+        CFBundleDisplayName: EasyLife
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleLocalizations: [en, pt-BR]
+        UIAppFonts: [Nunito.ttf, Inter.ttf]
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    entitlements:
+      path: EasyLifeWidgets/EasyLifeWidgets.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.nelsul.easylife]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.nelsul.easylife.widgets
+        PRODUCT_NAME: EasyLifeWidgets
+        MARKETING_VERSION: "0.1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        CODE_SIGN_STYLE: Automatic
+        SKIP_INSTALL: YES
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: ""

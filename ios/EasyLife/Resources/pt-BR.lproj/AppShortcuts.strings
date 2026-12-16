@@ -1,0 +1,7 @@
+/* Siri phrases (Intents/EasyLifeIntents.swift). */
+"Add to the list in ${applicationName}" = "Pôr na lista do ${applicationName}";
+"Add to my ${applicationName} shopping list" = "Adicionar na lista do ${applicationName}";
+"What's in ${place} in ${applicationName}" = "O que tem ${place} no ${applicationName}";
+"What do I have in ${place} in ${applicationName}" = "O que eu tenho ${place} no ${applicationName}";
+"What's on my ${applicationName} list" = "O que tem na minha lista do ${applicationName}";
+"What do I need to buy in ${applicationName}" = "O que preciso comprar no ${applicationName}";

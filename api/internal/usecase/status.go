@@ -44,7 +44,9 @@ type Status struct {
 	Images   ImageProcessor
 	// Recipes checks that a linked recipe can be seen.
 	Recipes *Recipes
-	Now     func() time.Time
+	// Notify tells authors about reactions and replies; nil tells nobody.
+	Notify Notifier
+	Now    func() time.Time
 }
 
 // StatusItem is a post with the recipe it links to, when the person asking may see it.
@@ -195,12 +197,12 @@ func (st *Status) visible(ctx context.Context, u domain.User, id string) (domain
 }
 
 // friendsPost is a live post someone else shared with the person.
-func (st *Status) friendsPost(ctx context.Context, u domain.User, id string) error {
+func (st *Status) friendsPost(ctx context.Context, u domain.User, id string) (domain.StatusPost, error) {
 	p, err := st.visible(ctx, u, id)
 	if err == nil && p.Author.ID == u.ID {
 		err = domain.ErrOwnStatus
 	}
-	return err
+	return p, err
 }
 
 // PhotoURL is a short-lived link to the post's photo, or its thumbnail.
@@ -213,7 +215,7 @@ func (st *Status) PhotoURL(ctx context.Context, u domain.User, id string, thumb 
 
 // Seen records that the person viewed a friend's post.
 func (st *Status) Seen(ctx context.Context, u domain.User, id string) error {
-	if err := st.friendsPost(ctx, u, id); err != nil {
+	if _, err := st.friendsPost(ctx, u, id); err != nil {
 		return err
 	}
 	return st.Repo.View(ctx, id, u.ID)
@@ -224,13 +226,20 @@ func (st *Status) React(ctx context.Context, u domain.User, id, emoji string) er
 	if emoji != "" && !domain.IsReaction(emoji) {
 		return domain.ErrBadReaction
 	}
-	if err := st.friendsPost(ctx, u, id); err != nil {
+	p, err := st.friendsPost(ctx, u, id)
+	if err != nil {
 		return err
 	}
 	if err := st.Repo.View(ctx, id, u.ID); err != nil {
 		return err
 	}
-	return st.Repo.React(ctx, id, u.ID, emoji)
+	if err := st.Repo.React(ctx, id, u.ID, emoji); err != nil {
+		return err
+	}
+	if emoji != "" {
+		notify(st.Notify, []string{p.Author.ID}, domain.Notice{Kind: domain.NoticeStatusReaction, PostID: id, Actor: u.Name, Emoji: emoji})
+	}
+	return nil
 }
 
 // Reply sends the author a text answer to their post.
@@ -239,13 +248,18 @@ func (st *Status) Reply(ctx context.Context, u domain.User, id, text string) (do
 	if err != nil {
 		return domain.StatusReply{}, err
 	}
-	if err := st.friendsPost(ctx, u, id); err != nil {
+	p, err := st.friendsPost(ctx, u, id)
+	if err != nil {
 		return domain.StatusReply{}, err
 	}
 	if err := st.Repo.View(ctx, id, u.ID); err != nil {
 		return domain.StatusReply{}, err
 	}
-	return st.Repo.Reply(ctx, id, u.ID, text)
+	reply, err := st.Repo.Reply(ctx, id, u.ID, text)
+	if err == nil {
+		notify(st.Notify, []string{p.Author.ID}, domain.Notice{Kind: domain.NoticeStatusReply, PostID: id, Actor: u.Name, Text: text})
+	}
+	return reply, err
 }
 
 // Activity is who viewed the author's post (with their reactions) and the replies.

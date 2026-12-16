@@ -21,6 +21,7 @@ struct ItemEditor: View {
 	@State private var minText: String
 	@State private var pickingIcon = false
 	@State private var iconChosenByHand: Bool
+	@State private var guessing: Task<Void, Never>?
 	@State private var busy = false
 	@FocusState private var nameFocused: Bool
 
@@ -151,10 +152,22 @@ struct ItemEditor: View {
 	}
 
 	/// Fills in the icon and category from the name, until the person picks an icon themself.
+	/// When no icon's name is in it, the on-device model guesses (iOS 26+), after a pause in typing.
 	private func suggestIcon(_ name: String) {
-		guard !iconChosenByHand, let icon = FoodIcon.suggestion(for: name) else { return }
-		fields.itemIcon = .symbol(icon.name)
-		fields.category = icon.category
+		guard !iconChosenByHand else { return }
+		if let icon = FoodIcon.suggestion(for: name) {
+			fields.itemIcon = .symbol(icon.name)
+			fields.category = icon.category
+			return
+		}
+		guard OnDeviceSuggest.isAvailable, name.trimmingCharacters(in: .whitespaces).count >= 3 else { return }
+		guessing?.cancel()
+		guessing = Task {
+			try? await Task.sleep(nanoseconds: 700_000_000)
+			guard !Task.isCancelled, let guess = await OnDeviceSuggest.guess(name), !Task.isCancelled, !iconChosenByHand else { return }
+			if let icon = guess.icon { fields.itemIcon = .symbol(icon.name) }
+			fields.category = guess.category
+		}
 	}
 
 	private func save() {
