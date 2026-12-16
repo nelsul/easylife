@@ -101,6 +101,17 @@ func Alert(n domain.Notice) (key string, args []string) {
 		return "push.join_request", []string{n.Actor, n.House}
 	case domain.NoticeJoinApproved:
 		return "push.join_approved", []string{n.House}
+	case domain.NoticeRecipeApproved:
+		return "push.recipe_approved", []string{n.Recipe}
+	case domain.NoticeRecipeDeclined:
+		if n.Text == "" {
+			return "push.recipe_declined", []string{n.Recipe}
+		}
+		return "push.recipe_declined.note", []string{n.Recipe, n.Text}
+	case domain.NoticeStatusReaction:
+		return "push.status_reaction", []string{n.Actor, n.Emoji}
+	case domain.NoticeStatusReply:
+		return "push.status_reply", []string{n.Actor, n.Text}
 	case domain.NoticeExpiring:
 		switch len(n.Items) {
 		case 0:
@@ -122,15 +133,18 @@ func Payload(n domain.Notice) ([]byte, error) {
 	if key == "" {
 		return nil, fmt.Errorf("no words for notice %q", n.Kind)
 	}
-	return json.Marshal(map[string]any{
-		"aps": map[string]any{
-			"alert":     map[string]any{"loc-key": key, "loc-args": args},
-			"sound":     "default",
-			"thread-id": n.HouseID,
-		},
-		"kind":     n.Kind,
-		"house_id": n.HouseID,
-	})
+	aps := map[string]any{"alert": map[string]any{"loc-key": key, "loc-args": args}, "sound": "default"}
+	body := map[string]any{"aps": aps, "kind": n.Kind}
+	// The thread groups a house's pushes, a recipe's, or a status's; the ids open the screen.
+	for _, kv := range [][2]string{{"house_id", n.HouseID}, {"recipe_id", n.RecipeID}, {"post_id", n.PostID}} {
+		if kv[1] != "" {
+			body[kv[0]] = kv[1]
+			if aps["thread-id"] == nil {
+				aps["thread-id"] = kv[1]
+			}
+		}
+	}
+	return json.Marshal(body)
 }
 
 func (c *Client) Send(ctx context.Context, d domain.Device, n domain.Notice) error {

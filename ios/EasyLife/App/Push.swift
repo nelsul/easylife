@@ -27,8 +27,8 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
 /// arguments, and iOS shows them in the phone's language.
 final class Push: NSObject, UNUserNotificationCenterDelegate {
 	static let shared = Push()
-	/// Where a tapped push leads: what it's about and its house.
-	var open: ((_ kind: String, _ houseID: String) -> Void)?
+	/// Where a tapped push leads: what it's about, and the house, recipe or status it names.
+	var open: ((_ kind: String, _ ids: PushIDs) -> Void)?
 	private(set) var token: String?
 
 	func start() {
@@ -96,8 +96,14 @@ final class Push: NSObject, UNUserNotificationCenterDelegate {
 	nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
 		let info = response.notification.request.content.userInfo
 		let kind = info["kind"] as? String ?? ""
-		let house = info["house_id"] as? String ?? ""
-		guard !house.isEmpty else { return }
-		await MainActor.run { Push.shared.open?(kind, house) }
+		let ids = PushIDs(house: info["house_id"] as? String, recipe: info["recipe_id"] as? String, post: info["post_id"] as? String)
+		await MainActor.run { Push.shared.open?(kind, ids) }
 	}
+}
+
+/// The ids a push carries, to open what it's about.
+struct PushIDs: Sendable {
+	var house: String?
+	var recipe: String?
+	var post: String?
 }

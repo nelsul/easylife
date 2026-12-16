@@ -39,6 +39,11 @@ func TestAlert(t *testing.T) {
 		{domain.Notice{Kind: domain.NoticeJoinRequest, House: "Home", Actor: "Bruno"}, "push.join_request", []string{"Bruno", "Home"}},
 		{domain.Notice{Kind: domain.NoticeJoinApproved, House: "Home"}, "push.join_approved", []string{"Home"}},
 		{domain.Notice{Kind: domain.NoticeExpiring, House: "Home", Items: []string{"Milk"}}, "push.expiring.one", []string{"Milk", "Home"}},
+		{domain.Notice{Kind: domain.NoticeRecipeApproved, Recipe: "Cake"}, "push.recipe_approved", []string{"Cake"}},
+		{domain.Notice{Kind: domain.NoticeRecipeDeclined, Recipe: "Cake"}, "push.recipe_declined", []string{"Cake"}},
+		{domain.Notice{Kind: domain.NoticeRecipeDeclined, Recipe: "Cake", Text: "Amounts"}, "push.recipe_declined.note", []string{"Cake", "Amounts"}},
+		{domain.Notice{Kind: domain.NoticeStatusReaction, Actor: "Ana", Emoji: "🔥"}, "push.status_reaction", []string{"Ana", "🔥"}},
+		{domain.Notice{Kind: domain.NoticeStatusReply, Actor: "Ana", Text: "Yum"}, "push.status_reply", []string{"Ana", "Yum"}},
 		{domain.Notice{Kind: domain.NoticeExpiring, House: "Home", Items: []string{"Milk", "Eggs"}}, "push.expiring.two", []string{"Milk", "Eggs", "Home"}},
 		{domain.Notice{Kind: domain.NoticeExpiring, House: "Home", Items: []string{"Milk", "Eggs", "Ham", "Jam"}}, "push.expiring.many", []string{"Milk", "Eggs", "2", "Home"}},
 	}
@@ -107,5 +112,14 @@ func TestSend(t *testing.T) {
 	status, reason = 403, "InvalidProviderToken"
 	if err := c.Send(context.Background(), domain.Device{Token: "abcd"}, n); err == nil || errors.Is(err, domain.ErrDeviceGone) {
 		t.Fatalf("a bad key isn't the phone's fault: %v", err)
+	}
+}
+
+func TestPayloadIDs(t *testing.T) {
+	b, _ := Payload(domain.Notice{Kind: domain.NoticeStatusReply, PostID: "p1", Actor: "Ana", Text: "Yum"})
+	var got map[string]any
+	_ = json.Unmarshal(b, &got)
+	if got["post_id"] != "p1" || got["house_id"] != nil || got["aps"].(map[string]any)["thread-id"] != "p1" {
+		t.Fatalf("payload: %s", b)
 	}
 }

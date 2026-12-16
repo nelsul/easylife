@@ -301,8 +301,8 @@ func newTestServerWith(t *testing.T, handles ...string) *testServer {
 	nfce := &fakeNFCe{}
 	receipts := &usecase.Receipts{Houses: houses, Repo: &postgres.Receipts{DB: db}, Stock: stockRepo, Reader: reader, NFCe: nfce, Photos: photos, Events: hub}
 	cook := &fakeCook{}
-	recipes := &usecase.Recipes{Repo: &postgres.Recipes{DB: db}, Houses: houses, Stock: stockRepo, Photos: photos, Images: fakeImages{}, AI: cook, ConfigAdmins: []string{"ana"}}
-	status := &usecase.Status{Repo: &postgres.Status{DB: db}, Accounts: accounts, Photos: photos, Images: fakeImages{}, Recipes: recipes}
+	recipes := &usecase.Recipes{Repo: &postgres.Recipes{DB: db}, Houses: houses, Stock: stockRepo, Photos: photos, Images: fakeImages{}, AI: cook, ConfigAdmins: []string{"ana"}, Notify: notifier}
+	status := &usecase.Status{Repo: &postgres.Status{DB: db}, Accounts: accounts, Photos: photos, Images: fakeImages{}, Recipes: recipes, Notify: notifier}
 	s := &Server{
 		Status:    status,
 		Prices:    &usecase.Prices{Houses: houses, Stock: stockRepo, Repo: &postgres.Prices{DB: db}},

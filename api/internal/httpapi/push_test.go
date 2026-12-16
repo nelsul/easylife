@@ -103,3 +103,44 @@ func TestPush(t *testing.T) {
 		t.Fatalf("after sign-out: %+v", got)
 	}
 }
+
+func TestAuthorPushes(t *testing.T) {
+	ts := newTestServerWith(t, "ana", "bruno", "carla")
+	ana, bruno, carla := ts.as("ana"), ts.as("bruno"), ts.as("carla")
+	brunoPhone, carlaPhone := strings.Repeat("b2", 32), strings.Repeat("c3", 32)
+	bruno.do("POST", "/api/me/devices", map[string]any{"token": brunoPhone}, nil)
+	carla.do("POST", "/api/me/devices", map[string]any{"token": carlaPhone}, nil)
+
+	// Reviews reach the author (Ana is an admin); an admin's own recipe tells nobody.
+	var r recipeJSON
+	bruno.do("POST", "/api/recipes", newRecipe("Bolo", "Ovos"), &r)
+	ana.do("POST", "/api/recipes/"+r.ID+"/decline", map[string]string{"note": "Faltam quantidades"}, nil)
+	want := []sentPush{{brunoPhone, domain.Notice{Kind: domain.NoticeRecipeDeclined, RecipeID: r.ID, Recipe: "Bolo", Text: "Faltam quantidades"}}}
+	if got := ts.sender.take(); !reflect.DeepEqual(got, want) {
+		t.Fatalf("declined: %+v", got)
+	}
+	ana.do("POST", "/api/recipes/"+r.ID+"/approve", nil, nil)
+	if got := ts.sender.take(); len(got) != 1 || got[0].Notice.Kind != domain.NoticeRecipeApproved || got[0].Notice.Text != "" {
+		t.Fatalf("approved: %+v", got)
+	}
+	var own recipeJSON
+	ana.do("POST", "/api/recipes", newRecipe("Pudim", "Leite"), &own)
+	ana.do("POST", "/api/recipes/"+own.ID+"/approve", nil, nil)
+	if got := ts.sender.take(); len(got) != 0 {
+		t.Fatalf("own review: %+v", got)
+	}
+
+	// Reactions and replies reach the status's author; taking a reaction back doesn't.
+	var post statusPostJSON
+	postStatus(t, carla, map[string]string{"caption": "Almoço"}, &post)
+	bruno.do("PUT", "/api/status/"+post.ID+"/reaction", map[string]string{"emoji": "🔥"}, nil)
+	bruno.do("PUT", "/api/status/"+post.ID+"/reaction", map[string]string{"emoji": ""}, nil)
+	bruno.do("POST", "/api/status/"+post.ID+"/replies", map[string]string{"text": "Que delícia!"}, nil)
+	want = []sentPush{
+		{carlaPhone, domain.Notice{Kind: domain.NoticeStatusReaction, PostID: post.ID, Actor: "Bruno", Emoji: "🔥"}},
+		{carlaPhone, domain.Notice{Kind: domain.NoticeStatusReply, PostID: post.ID, Actor: "Bruno", Text: "Que delícia!"}},
+	}
+	if got := ts.sender.take(); !reflect.DeepEqual(got, want) {
+		t.Fatalf("status: %+v", got)
+	}
+}

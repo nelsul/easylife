@@ -3736,6 +3736,96 @@
         }
       }
     },
+    "push.recipe_approved": {
+      "comment": "A push to the author: the recipe title.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your recipe %@ was approved and is public now"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sua receita %@ foi aprovada e já está pública"
+          }
+        }
+      }
+    },
+    "push.recipe_declined": {
+      "comment": "A push to the author: the recipe title.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your recipe %@ was declined"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sua receita %@ foi recusada"
+          }
+        }
+      }
+    },
+    "push.recipe_declined.note": {
+      "comment": "A push to the author: the recipe title and what to fix.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your recipe %1$@ was declined: %2$@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sua receita %1$@ foi recusada: %2$@"
+          }
+        }
+      }
+    },
+    "push.status_reaction": {
+      "comment": "A push to the status author: who, and the emoji.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ reacted %2$@ to your status"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ reagiu com %2$@ ao seu status"
+          }
+        }
+      }
+    },
+    "push.status_reply": {
+      "comment": "A push to the status author: who, and the reply.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ replied to your status: %2$@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ respondeu ao seu status: %2$@"
+          }
+        }
+      }
+    },
     "to buy": {
       "localizations": {
         "pt-BR": {
