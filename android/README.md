@@ -291,6 +291,10 @@ The Android side of AGENTS.md's "Newer iOS features", all in `:app`:
   like iOS asks for push), schedules the notice, and clears all of it on sign-out.
 
 Try them on a phone or emulator: add a widget from the launcher; long-press the app icon for the
-shortcuts; tick an item on the list for the trip's notification; run the notice now with
-`adb shell cmd jobscheduler run -f com.nelsul.easylife.debug <job id>` (`adb shell dumpsys jobscheduler`
-lists it), or wait for 9:00.
+shortcuts; tick an item on the list for the trip's notification. The notice runs once a day from 9:00,
+and WorkManager won't run it any earlier, even when forced: on an emulator, move the clock past its
+next 9:00 (`adb shell settings put global auto_time 0`, then `adb shell cmd alarm set-time <ms>`) and
+run it with `adb shell cmd jobscheduler run -f -n androidx.work.systemjobscheduler com.nelsul.easylife.debug <job id>`
+(`adb shell dumpsys jobscheduler | grep ExpiringWorker` shows the id). It tells each item once a day:
+to see it again, clear `shared_prefs/expiring-notice.xml` (with `run-as`) while the app is stopped.
+`auto_time 1` puts the clock back.
