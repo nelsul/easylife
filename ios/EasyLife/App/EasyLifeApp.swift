@@ -3,6 +3,7 @@ import UIKit
 
 @main
 struct EasyLifeApp: App {
+	@UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
 	@StateObject private var model = AppModel()
 	@Environment(\.scenePhase) private var scenePhase
 

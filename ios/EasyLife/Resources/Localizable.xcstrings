@@ -2292,6 +2292,114 @@
         }
       }
     },
+    "push.expiring.many": {
+      "comment": "A push: two items, how many more (a number), and the house.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, %2$@ and %3$@ more expire soon in %4$@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, %2$@ e mais %3$@ vencem em breve em %4$@"
+          }
+        }
+      }
+    },
+    "push.expiring.one": {
+      "comment": "A push: an item, and the house.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ expires soon in %2$@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ vence em breve em %2$@"
+          }
+        }
+      }
+    },
+    "push.expiring.two": {
+      "comment": "A push: two items, and the house.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ and %2$@ expire soon in %3$@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ e %2$@ vencem em breve em %3$@"
+          }
+        }
+      }
+    },
+    "push.invited": {
+      "comment": "A push: who invited the person, and the house.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ invited you to %2$@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ convidou você para %2$@"
+          }
+        }
+      }
+    },
+    "push.join_approved": {
+      "comment": "A push: the owner let the person into the house.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You're in %@ now"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agora você faz parte de %@"
+          }
+        }
+      }
+    },
+    "push.join_request": {
+      "comment": "A push to the owner: who asked to join through the link, and the house.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ asked to join %2$@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ pediu para entrar em %2$@"
+          }
+        }
+      }
+    },
     "to buy": {
       "localizations": {
         "pt-BR": {

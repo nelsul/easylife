@@ -15,6 +15,8 @@ type Joining struct {
 	Joins    JoinRepository
 	Accounts AccountDirectory
 	Users    UserRepository
+	// Notify tells people about invites, requests and approvals; nil tells nobody.
+	Notify Notifier
 	// Now and NewCode are the clock and the link codes; tests replace them.
 	Now     func() time.Time
 	NewCode func() string
@@ -90,7 +92,8 @@ func (j *Joining) Friends(ctx context.Context, actor domain.User, houseID string
 // Invite asks one of the owner's friends into the house. Someone who already asked through the
 // link is let in at once: both sides want it.
 func (j *Joining) Invite(ctx context.Context, actor domain.User, houseID, accountID string) (domain.User, domain.JoinState, error) {
-	if _, err := j.owned(ctx, actor, houseID); err != nil {
+	house, err := j.owned(ctx, actor, houseID)
+	if err != nil {
 		return domain.User{}, "", err
 	}
 	acc, err := j.Accounts.ByID(ctx, accountID)
@@ -123,7 +126,11 @@ func (j *Joining) Invite(ctx context.Context, actor domain.User, houseID, accoun
 	case domain.JoinInvited:
 		return who, domain.JoinInvited, nil
 	}
-	return who, domain.JoinInvited, j.Joins.Invite(ctx, houseID, who.ID, actor.ID)
+	if err := j.Joins.Invite(ctx, houseID, who.ID, actor.ID); err != nil {
+		return who, "", err
+	}
+	notify(j.Notify, []string{who.ID}, domain.Notice{Kind: domain.NoticeInvited, HouseID: houseID, House: house.Name, Actor: actor.Name})
+	return who, domain.JoinInvited, nil
 }
 
 // CancelInvite takes back an unanswered invite. Owner only.
@@ -144,7 +151,8 @@ func (j *Joining) Waiting(ctx context.Context, actor domain.User, houseID string
 
 // Approve lets in someone who asked through the link. Owner only.
 func (j *Joining) Approve(ctx context.Context, actor domain.User, houseID, userID string) error {
-	if _, err := j.owned(ctx, actor, houseID); err != nil {
+	house, err := j.owned(ctx, actor, houseID)
+	if err != nil {
 		return err
 	}
 	state, err := j.Joins.State(ctx, houseID, userID)
@@ -154,7 +162,11 @@ func (j *Joining) Approve(ctx context.Context, actor domain.User, houseID, userI
 	if state != domain.JoinRequested {
 		return domain.ErrNotFound
 	}
-	return j.Joins.AddMember(ctx, houseID, userID)
+	if err := j.Joins.AddMember(ctx, houseID, userID); err != nil {
+		return err
+	}
+	notify(j.Notify, []string{userID}, domain.Notice{Kind: domain.NoticeJoinApproved, HouseID: houseID, House: house.Name})
+	return nil
 }
 
 // DeclineRequest turns down someone who asked through the link. Owner only.
@@ -257,7 +269,11 @@ func (j *Joining) RequestJoin(ctx context.Context, actor domain.User, code strin
 		return card, domain.JoinMember, nil
 	case domain.JoinNone:
 		// Preview has already refused an expired link.
-		return card, domain.JoinRequested, j.Joins.Request(ctx, card.ID, actor.ID)
+		if err := j.Joins.Request(ctx, card.ID, actor.ID); err != nil {
+			return card, state, err
+		}
+		notify(j.Notify, []string{card.Owner.ID}, domain.Notice{Kind: domain.NoticeJoinRequest, HouseID: card.ID, House: card.Name, Actor: actor.Name})
+		return card, domain.JoinRequested, nil
 	}
 	return card, state, nil
 }

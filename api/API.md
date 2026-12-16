@@ -34,6 +34,7 @@ Apps on people's phones run older versions: **add fields, never rename or remove
 | `ai_unavailable` | 503 | The AI couldn't read the receipt right now |
 | `bad_receipt_photo` | 400 | A receipt or stock photo must be a JPEG of at most 4 MiB |
 | `nothing_seen` | 422 | No grocery or household item was found in the photo |
+| `bad_device` | 400 | A device token must be hex, 32 to 200 characters |
 | `bad_request` | 400 | The body isn't valid JSON |
 | `server` | 500 | Something failed on the server |
 
@@ -300,3 +301,22 @@ Discards the draft and its photo. `204`.
 `{"month", "total", "purchases", "markets"}`: what the house spent in a month (this one by default), on the server's calendar.
 
 Live changes add the topic `purchases`, sent when a receipt is confirmed.
+
+## Push notifications
+
+The phone registers its APNs token after sign-in, and drops it on sign-out. The server sends:
+
+| `kind` | To | When |
+|---|---|---|
+| `invited` | the person invited | the owner invites a friend |
+| `join_request` | the owner | someone asks to join through the link |
+| `join_approved` | the person who asked | the owner lets them in |
+| `expiring` | everyone in the house | once a day from 9:00 (São Paulo time), for items that started expiring (each item once per expiry date) |
+
+The words are in the app: `aps.alert` carries a `loc-key` of the app's String Catalog (`push.invited`, `push.join_request`, `push.join_approved`, `push.expiring.one`, `.two`, `.many`) and its `loc-args` (names, the house, how many more), so iOS shows them in the phone's language. Next to `aps` are `kind` and `house_id`, for the screen a tapped push opens; `thread-id` is the house.
+
+### `POST /me/devices`
+Body `{"token": "<hex>", "sandbox": true}`: `sandbox` for builds signed for development (from Xcode), whose tokens belong to APNs's sandbox. A token belongs to one person: registering it again moves it. `204`, or `bad_device`.
+
+### `DELETE /me/devices/{token}`
+On sign-out, before the session ends. `204`.

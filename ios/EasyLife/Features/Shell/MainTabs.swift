@@ -26,6 +26,12 @@ struct MainTabs: View {
 				.padding(.horizontal, 20)
 				.padding(.bottom, 8)
 		}
+		.onChange(of: model.tabRequest) { request in
+			if let request {
+				tab = request
+				model.tabRequest = nil
+			}
+		}
 		.sheet(isPresented: $scanning) {
 			if let store = model.store { ReceiptScanner(store: store) } else { NoHouse() }
 		}
